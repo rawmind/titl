@@ -90,11 +90,10 @@
         e.stopPropagation();
         toggleReveal();
       });
-      for (const type of ['pointerdown', 'mousedown', 'dblclick']) {
-        primary.addEventListener(type, (e) => {
-          if (root?.classList.contains('ct-blurrable')) e.stopPropagation();
-        });
-      }
+      const keepClick = (e) => {
+        if (root?.classList.contains('ct-blurrable')) e.stopPropagation();
+      };
+      for (const type of ['pointerdown', 'mousedown', 'dblclick']) primary.addEventListener(type, keepClick);
       hintEl = document.createElement('div');
       hintEl.className = 'ct-hint';
       box.append(secondary, primary, hintEl);
@@ -589,6 +588,8 @@
         break;
       case 'translate-to':
         setTranslateTo(msg.translateTo);
+        break;
+      default:
         break;
     }
   });

@@ -30,11 +30,17 @@ function syncEngineRows() {
   $('prepareTranslation').textContent = t(llm ? 'testConnection' : 'downloadModel');
 }
 
+function fieldValue(el) {
+  if (el.type === 'checkbox') return el.checked;
+  if (el.type === 'number') return Number(el.value);
+  return el.value.trim();
+}
+
 function read() {
   const out = {};
   for (const f of FIELDS) {
     const el = $(f);
-    out[f] = el.type === 'checkbox' ? el.checked : el.type === 'number' ? Number(el.value) : el.value.trim();
+    out[f] = fieldValue(el);
   }
   return out;
 }
@@ -200,6 +206,11 @@ async function browserVersion() {
   }
 }
 
+function onOff(value) {
+  if (value == null) return null;
+  return value ? 'on' : 'off';
+}
+
 async function collectDebugInfo() {
   const settings = await loadSettings();
   const manifest = chrome.runtime.getManifest();
@@ -237,7 +248,7 @@ async function collectDebugInfo() {
       ['server', state?.serverUrl],
       ['detected language', settings.language === 'auto' ? state?.language : null],
       ['last request', describeTiming(state?.timing)],
-      ['short audio context', state?.timing ? (state.timing.shortContext ? 'on' : 'off') : null],
+      ['short audio context', onOff(state?.timing ? Boolean(state.timing.shortContext) : null)],
       ['error', state?.error],
     ]],
     ["Chrome's translator", [['availability', translator]]],

@@ -8,7 +8,10 @@ import { DEFAULTS } from '../src/settings.js';
 const SR = 16000;
 const loud = (sec) => Float32Array.from({ length: sec * SR }, (_, i) => 0.3 * Math.sin(i / 5));
 const silent = (sec) => new Float32Array(sec * SR);
-const flush = () => new Promise((r) => setTimeout(r, 0));
+const flush = () =>
+  new Promise((r) => {
+    setTimeout(r, 0);
+  });
 
 function setup(responses) {
   const calls = [];

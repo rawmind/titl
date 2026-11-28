@@ -19,7 +19,9 @@ const CPU_MIN_RATIO = 0.5;
 export function estimateBackend(timing) {
   if (!timing) return 'unknown: start subtitles once, or update the helper for the exact answer';
   const ratio = timing.requestMs / 1000 / timing.audioSec;
-  const guess = ratio <= GPU_MAX_RATIO ? 'probably GPU' : ratio >= CPU_MIN_RATIO ? 'probably CPU' : 'unclear';
+  let guess = 'unclear';
+  if (ratio <= GPU_MAX_RATIO) guess = 'probably GPU';
+  else if (ratio >= CPU_MIN_RATIO) guess = 'probably CPU';
   return `${guess} (estimated from speed, ${ratio.toFixed(2)}× real time; update the helper for the exact answer)`;
 }
 

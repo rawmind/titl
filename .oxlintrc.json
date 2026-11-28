@@ -31,6 +31,90 @@
     "eslint/no-underscore-dangle": "off",
     "eslint/no-unmodified-loop-condition": "off",
     "promise/always-return": "off",
-    "oxc/no-map-spread": "off"
-  }
+    "oxc/no-map-spread": "off",
+    "eslint/no-eval": "error",
+    "eslint/no-implied-eval": "error",
+    "eslint/no-new-func": "error",
+    "eslint/no-script-url": "error",
+    "eslint/no-proto": "error",
+    "eslint/no-extend-native": "error",
+    "eslint/no-global-assign": "error",
+    "unicorn/require-post-message-target-origin": "error",
+    "unicorn/no-document-cookie": "error",
+    "no-unsanitized/method": "error",
+    "no-unsanitized/property": "error",
+    "security/detect-unsafe-regex": "error",
+    "security/detect-non-literal-regexp": "error",
+    "security/detect-eval-with-expression": "error",
+    "security/detect-bidi-characters": "error",
+    "promise/catch-or-return": [
+      "error",
+      {
+        "allowThen": true,
+        "allowFinally": true
+      }
+    ],
+    "eslint/no-promise-executor-return": "error",
+    "eslint/require-await": "error",
+    "eslint/eqeqeq": [
+      "error",
+      "always",
+      {
+        "null": "ignore"
+      }
+    ],
+    "eslint/no-loop-func": "error",
+    "eslint/no-param-reassign": "error",
+    "eslint/default-case": "error",
+    "eslint/no-empty": [
+      "error",
+      {
+        "allowEmptyCatch": true
+      }
+    ],
+    "unicorn/prefer-type-error": "off",
+    "eslint/no-useless-return": "error",
+    "unicorn/no-useless-undefined": [
+      "error",
+      {
+        "checkArguments": false
+      }
+    ],
+    "eslint/no-nested-ternary": "error",
+    "eslint/complexity": [
+      "error",
+      25
+    ],
+    "eslint/max-lines-per-function": [
+      "error",
+      {
+        "max": 80,
+        "skipBlankLines": true
+      }
+    ]
+  },
+  "jsPlugins": [
+    "eslint-plugin-no-unsanitized",
+    "eslint-plugin-security"
+  ],
+  "overrides": [
+    {
+      "files": [
+        "src/i18n.js"
+      ],
+      "rules": {
+        "no-unsanitized/property": "off"
+      }
+    },
+    {
+      "files": [
+        "tests/**"
+      ],
+      "rules": {
+        "security/detect-non-literal-regexp": "off",
+        "eslint/max-lines-per-function": "off",
+        "eslint/require-await": "off"
+      }
+    }
+  ]
 }

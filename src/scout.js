@@ -18,7 +18,10 @@
   let stateTimer = null;
   let orphaned = false;
 
-  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+  const sleep = (ms) =>
+    new Promise((r) => {
+      setTimeout(r, ms);
+    });
   const findPlayer = () => document.querySelector('#movie_player') ?? document.querySelector('.html5-video-player');
   const isAd = () => Boolean(findPlayer()?.classList.contains('ad-showing'));
   const videoId = () => new URL(location.href).searchParams.get('v');

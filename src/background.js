@@ -174,6 +174,8 @@ async function handle(msg, sender) {
     case 'scout-audio':
       if (lookahead && fromTab === lookahead.scoutTabId) lookahead.onScoutAudio(msg);
       return;
+    default:
+      return null;
   }
 }
 
@@ -197,9 +199,12 @@ chrome.tabs.onRemoved.addListener(async (tabId) => {
   if (tabId === mainTabId || tabId === scoutTabId) await stop();
 });
 
-getState().then((state) => {
-  if (state.status === 'running' && state.mode === 'lookahead' && !lookahead) stop();
-});
+getState()
+  .then((state) => {
+    if (state.status === 'running' && state.mode === 'lookahead' && !lookahead) return stop();
+    return null;
+  })
+  .catch(() => {});
 
 async function closeStrayLookaheadTabs() {
   const groups = [

@@ -38,12 +38,17 @@ export function isLocalUrl(url) {
   }
 }
 
+export function validLanguageTag(tag) {
+  const [language, region, ...rest] = tag.split('-');
+  return /^[a-z]{2,3}$/.test(language) && (region === undefined || /^[A-Za-z]{2,4}$/.test(region)) && rest.length === 0;
+}
+
 export function validateSettings(s) {
   if (!isLocalUrl(s.serverUrl)) return 'Server URL must be http://127.0.0.1 or http://localhost';
   if (!/^([a-z]{2,3}|auto)$/.test(s.language)) return 'Language must be a Whisper language code, e.g. "sr"';
   if (!['latin', 'cyrillic', 'original'].includes(s.script)) return 'Unknown script';
   if (!['lookahead', 'live'].includes(s.mode)) return 'Unknown mode';
-  if (!/^([a-z]{2,3}(-[A-Za-z]{2,4})?)?$/.test(s.translateTo)) return 'Unknown translation language';
+  if (s.translateTo && !validLanguageTag(s.translateTo)) return 'Unknown translation language';
   if (!(s.subtitleSize >= 50 && s.subtitleSize <= 300)) return 'Subtitle size must be between 50% and 300%';
   if (!['chrome', 'llm'].includes(s.translationEngine)) return 'Unknown translator';
   if (s.translationEngine === 'llm' && !isLocalUrl(s.llmUrl)) return 'Model API URL must be http://127.0.0.1 or http://localhost';
