@@ -1,0 +1,347 @@
+{
+  "extName": {
+    "message": "Titl"
+  },
+  "extDescription": {
+    "message": "Phụ đề và bản dịch đúng lúc, riêng tư cho YouTube, được chuyển thành văn bản ngay trên máy tính của bạn bằng whisper.cpp."
+  },
+  "optionsTitle": {
+    "message": "Tùy chọn"
+  },
+  "sectionServer": {
+    "message": "Máy chủ whisper.cpp"
+  },
+  "serverUrl": {
+    "message": "URL suy luận"
+  },
+  "serverUrlHint": {
+    "message": "Bạn có thể bỏ qua mục này khi tùy chọn bên dưới đang bật. Mục này chỉ dành cho người tự chạy whisper-server: địa chỉ của nó trên máy tính này (127.0.0.1 hoặc localhost)."
+  },
+  "autoStart": {
+    "message": "Tự động khởi động whisper-server nếu nó chưa chạy (cần <code>titl install</code>)"
+  },
+  "testConnection": {
+    "message": "Kiểm tra kết nối"
+  },
+  "sectionTiming": {
+    "message": "Thời gian"
+  },
+  "mode": {
+    "message": "Chế độ"
+  },
+  "modeLookahead": {
+    "message": "Nghe trước — phụ đề đúng lúc (mở một tab ẩn, tắt tiếng)"
+  },
+  "modeLive": {
+    "message": "Trực tiếp — chuyển thành văn bản nội dung đang phát (phụ đề chậm vài giây)"
+  },
+  "modeHint": {
+    "message": "Chế độ nghe trước nghe trước bạn một chút trong một tab ẩn, tắt tiếng, nên mỗi dòng xuất hiện đúng lúc. Chế độ trực tiếp nghe những gì bạn nghe, nên các dòng đến chậm vài giây. Luồng trực tiếp luôn dùng chế độ trực tiếp."
+  },
+  "skipAds": {
+    "message": "Nhấn \"Bỏ qua quảng cáo\" trong tab nghe trước ẩn khi YouTube cho phép"
+  },
+  "showEarly": {
+    "message": "Hiện sớm (giây)"
+  },
+  "minLead": {
+    "message": "Tạm dừng đến khi sẵn sàng (số giây đi trước, 0 = tắt)"
+  },
+  "sectionTranslation": {
+    "message": "Bản dịch"
+  },
+  "translateTo": {
+    "message": "Dịch sang"
+  },
+  "off": {
+    "message": "Tắt"
+  },
+  "translationHint": {
+    "message": "Chạy trên thiết bị này bằng trình dịch tích hợp của Chrome. Tiếng Serbia được dịch như tiếng Croatia, ngôn ngữ mà Chrome hỗ trợ."
+  },
+  "showOriginal": {
+    "message": "Hiện bản gốc phía trên bản dịch"
+  },
+  "blurTranslation": {
+    "message": "Làm mờ bản dịch cho đến khi bạn mở: nhấn <kbd>V</kbd> hoặc nhấp vào dòng"
+  },
+  "downloadModel": {
+    "message": "Tải mô hình dịch"
+  },
+  "sectionTranscription": {
+    "message": "Chuyển giọng nói thành văn bản"
+  },
+  "spokenLanguage": {
+    "message": "Ngôn ngữ nói"
+  },
+  "detectLanguage": {
+    "message": "Tự động nhận diện"
+  },
+  "detectedLanguage": {
+    "message": "$1 (đã nhận diện)"
+  },
+  "serbianScript": {
+    "message": "Chữ viết tiếng Serbia"
+  },
+  "scriptLatin": {
+    "message": "Latinh (latinica)"
+  },
+  "scriptCyrillic": {
+    "message": "Kirin (ћирилица)"
+  },
+  "scriptOriginal": {
+    "message": "Như Whisper trả về (có thể lẫn lộn)"
+  },
+  "liveWindow": {
+    "message": "Cửa sổ trực tiếp (giây)"
+  },
+  "liveStep": {
+    "message": "Bước trực tiếp (giây)"
+  },
+  "maxWindow": {
+    "message": "Cửa sổ tối đa (giây)"
+  },
+  "lagThreshold": {
+    "message": "Ngưỡng cảnh báo trễ (giây)"
+  },
+  "save": {
+    "message": "Lưu"
+  },
+  "reset": {
+    "message": "Khôi phục mặc định"
+  },
+  "footerFree": {
+    "message": "Titl miễn phí và mã nguồn mở."
+  },
+  "support": {
+    "message": "Ủng hộ trên Ko-fi"
+  },
+  "saved": {
+    "message": "Đã lưu."
+  },
+  "savedApplied": {
+    "message": "Đã lưu và áp dụng cho phụ đề đang chạy."
+  },
+  "savedRestartFailed": {
+    "message": "Đã lưu, nhưng khởi động lại thất bại: $1"
+  },
+  "defaultsRestored": {
+    "message": "Đã khôi phục mặc định."
+  },
+  "testing": {
+    "message": "Đang kiểm tra…"
+  },
+  "reachable": {
+    "message": "Kết nối được (HTTP $1)"
+  },
+  "notLocalUrl": {
+    "message": "Không phải URL http cục bộ"
+  },
+  "pathNotFound": {
+    "message": "Máy chủ đang chạy, nhưng đường dẫn này trả về 404"
+  },
+  "cannotReach": {
+    "message": "Không kết nối được máy chủ"
+  },
+  "chooseTarget": {
+    "message": "Hãy chọn ngôn ngữ cần dịch sang trước"
+  },
+  "translatorUnavailableHere": {
+    "message": "Trình dịch không dùng được ở đây; nó sẽ được tải khi bạn nhấp lần đầu trong một tab YouTube"
+  },
+  "cannotTranslatePair": {
+    "message": "Chrome không thể dịch $1 → $2 trên thiết bị này"
+  },
+  "preparing": {
+    "message": "Đang chuẩn bị…"
+  },
+  "downloading": {
+    "message": "Đang tải… $1%"
+  },
+  "ready": {
+    "message": "Sẵn sàng ($1 → $2): \"$3\" → \"$4\""
+  },
+  "failed": {
+    "message": "Thất bại: $1"
+  },
+  "idle": {
+    "message": "Đang chờ"
+  },
+  "starting": {
+    "message": "Đang khởi động whisper-server…"
+  },
+  "runningLookahead": {
+    "message": "Đang chạy (nghe trước)"
+  },
+  "runningLive": {
+    "message": "Đang chạy (trực tiếp)"
+  },
+  "runningDelayed": {
+    "message": "Đang chạy — trễ ~$1 giây"
+  },
+  "errorPrefix": {
+    "message": "Lỗi: $1"
+  },
+  "openYouTubeFirst": {
+    "message": "Hãy mở một video YouTube trước."
+  },
+  "helperMissing": {
+    "message": "Ứng dụng trợ giúp Titl chưa được cài trên máy tính này."
+  },
+  "downloadHelper": {
+    "message": "Tải về"
+  },
+  "startSubtitles": {
+    "message": "Bật phụ đề"
+  },
+  "stopSubtitles": {
+    "message": "Tắt phụ đề"
+  },
+  "settings": {
+    "message": "Cài đặt"
+  },
+  "preparingSubtitles": {
+    "message": "Đang chuẩn bị phụ đề…"
+  },
+  "reveal": {
+    "message": "hiện"
+  },
+  "hide": {
+    "message": "ẩn"
+  },
+  "delayed": {
+    "message": "Phụ đề trễ ~$1 giây"
+  },
+  "translationNeedsChrome": {
+    "message": "⚠ Dịch cần Chrome 138 trở lên"
+  },
+  "cannotTranslateDevice": {
+    "message": "⚠ Chrome không thể dịch $1 → $2 trên thiết bị này"
+  },
+  "clickToDownload": {
+    "message": "Nhấp vào video một lần để tải mô hình dịch"
+  },
+  "preparingTranslation": {
+    "message": "Đang chuẩn bị bản dịch…"
+  },
+  "downloadingTranslation": {
+    "message": "Đang tải mô hình dịch… $1%"
+  },
+  "installingTranslation": {
+    "message": "Đang cài gói ngôn ngữ…"
+  },
+  "translationStalled": {
+    "message": "⚠ Chrome đã tải gói ngôn ngữ nhưng chưa cài xong. Hãy khởi động lại Chrome và thử lại."
+  },
+  "translatorSettingUp": {
+    "message": "Chrome vẫn đang thiết lập trình dịch. Lần đầu có thể mất vài phút. Hãy thử lại sau một phút."
+  },
+  "translationUnavailable": {
+    "message": "⚠ Không dịch được: $1"
+  },
+  "helperUpdateAvailable": {
+    "message": "Đã có ứng dụng trợ giúp $1"
+  },
+  "updateHelper": {
+    "message": "Cập nhật"
+  },
+  "updatingHelper": {
+    "message": "Đang cập nhật ứng dụng trợ giúp…"
+  },
+  "helperUpdated": {
+    "message": "Đã cập nhật ứng dụng trợ giúp lên $1. Phiên bản này được dùng từ lần bật tiếp theo."
+  },
+  "helperUpdateFailed": {
+    "message": "Cập nhật ứng dụng trợ giúp thất bại: $1"
+  },
+  "releaseNotes": {
+    "message": "Ghi chú phát hành"
+  },
+  "translationEngine": {
+    "message": "Trình dịch"
+  },
+  "engineChrome": {
+    "message": "Tích hợp của Chrome (nhanh, chất lượng cơ bản)"
+  },
+  "engineLlm": {
+    "message": "LLM cục bộ (tốt hơn, dùng ngữ cảnh)"
+  },
+  "llmUrl": {
+    "message": "URL API của mô hình"
+  },
+  "llmModel": {
+    "message": "Tên mô hình (không bắt buộc với llama-server, ví dụ gemma3:4b cho Ollama)"
+  },
+  "llmHint": {
+    "message": "Bất kỳ máy chủ tương thích OpenAI nào trên máy tính này: llama-server (<code>llama-server -hf ggml-org/gemma-3-4b-it-GGUF --port 8081</code>, khoảng 2,5 GB), Ollama (<code>http://127.0.0.1:11434/v1</code>) hoặc LM Studio (<code>http://127.0.0.1:1234/v1</code>). Phải chạy trên 127.0.0.1 hoặc localhost."
+  },
+  "subtitleSize": {
+    "message": "Cỡ phụ đề (%)"
+  },
+  "debugInfo": {
+    "message": "Thông tin gỡ lỗi"
+  },
+  "debugHint": {
+    "message": "Hãy đính kèm thông tin này khi báo lỗi. Nó hiển thị đường dẫn tệp trên máy tính này, có thể chứa tên người dùng của bạn."
+  },
+  "copy": {
+    "message": "Sao chép"
+  },
+  "copied": {
+    "message": "Đã sao chép"
+  },
+  "modelInUse": {
+    "message": "Mô hình giọng nói: $1"
+  },
+  "serbianModelOffer": {
+    "message": "Titl đang dùng Whisper small trên máy tính này. Một phiên bản được tinh chỉnh cho tiếng Serbia và tiếng Croatia mắc ít lỗi hơn khoảng một nửa, và nhanh bằng hoặc nhanh hơn."
+  },
+  "downloadSerbianModel": {
+    "message": "Tải về (264 MB)"
+  },
+  "downloadingSerbianModel": {
+    "message": "Đang tải… Việc này có thể mất vài phút."
+  },
+  "serbianModelReady": {
+    "message": "Đã cài. Titl sẽ dùng nó vào lần tới bạn bật phụ đề."
+  },
+  "serbianModelRestarted": {
+    "message": "Đã cài. Phụ đề đã khởi động lại với mô hình này."
+  },
+  "serbianModelRestartFailed": {
+    "message": "Đã cài, nhưng khởi động lại phụ đề thất bại: $1"
+  },
+  "serbianModelFailed": {
+    "message": "Tải về thất bại: $1. Titl tiếp tục dùng Whisper small."
+  },
+  "autoStartHint": {
+    "message": "Khuyên dùng. Titl khởi động trình nhận dạng giọng nói trên máy tính này khi bạn bật phụ đề. Chỉ tắt nếu bạn tự chạy whisper-server."
+  },
+  "skipAdsHint": {
+    "message": "Chỉ ở chế độ nghe trước. Bỏ qua quảng cáo trong tab ẩn để phụ đề sẵn sàng sớm hơn. Quảng cáo bạn đang xem không bị ảnh hưởng."
+  },
+  "showEarlyHint": {
+    "message": "Chỉ ở chế độ nghe trước. Hiện mỗi dòng sớm hơn một chút trước khi được nói, để bạn có thời gian đọc. Tăng lên nếu thấy các dòng đến muộn."
+  },
+  "minLeadHint": {
+    "message": "Chỉ ở chế độ nghe trước. Nếu phụ đề bị chậm lại, video tạm dừng một chút cho đến khi phụ đề theo kịp. 0 nghĩa là không bao giờ tạm dừng."
+  },
+  "llmUrlHint": {
+    "message": "Địa chỉ để kết nối tới chương trình mô hình ngôn ngữ trên máy tính này."
+  },
+  "llmModelHint": {
+    "message": "Mô hình mà chương trình đó nên dùng. Để trống nếu nó chỉ chạy một mô hình."
+  },
+  "liveWindowHint": {
+    "message": "Chỉ ở chế độ trực tiếp. Số giây âm thanh Titl nghe mỗi lần. Dài hơn thì chính xác hơn nhưng chậm hơn một chút."
+  },
+  "liveStepHint": {
+    "message": "Chỉ ở chế độ trực tiếp. Tần suất cập nhật phụ đề. Nhỏ hơn thì cập nhật thường xuyên hơn nhưng máy tính phải làm việc nhiều hơn."
+  },
+  "maxWindowHint": {
+    "message": "Đoạn âm thanh dài nhất được xử lý một lần. Nếu phụ đề trực tiếp bị chậm hơn nữa, Titl sẽ nhảy lên trước để theo kịp."
+  },
+  "lagThresholdHint": {
+    "message": "Chỉ ở chế độ trực tiếp. Titl báo cho bạn khi phụ đề chậm hơn những gì bạn nghe bằng số giây này."
+  }
+}
