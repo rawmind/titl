@@ -2,6 +2,11 @@
 
 All notable changes to this project. Versions follow [Semantic Versioning](https://semver.org).
 
+## Unreleased
+
+### Added
+- **Turkish:** the extension, its Chrome Web Store description and the website are now in Turkish, so the interface comes in 13 languages. Chrome picks it from the browser language, and Turkish visitors to the website land on `/tr/`.
+
 ## [0.1.23](https://github.com/rawmind/titl/releases/tag/v0.1.23) - 2026-11-28
 
 ### Added
