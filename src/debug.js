@@ -79,7 +79,7 @@ export function describeLookahead(state, info, now = Date.now()) {
   ];
 }
 
-const SERBIAN_MODEL_LANGUAGES = [SERBIAN, CROATIAN];
+export const SERBIAN_MODEL_LANGUAGES = [SERBIAN, CROATIAN];
 
 function fileName(path) {
   return path?.split(/[\\/]/).at(-1);

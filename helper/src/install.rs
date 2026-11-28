@@ -278,6 +278,7 @@ pub fn install(mut opts: Options) -> Result<(), String> {
         extension_ids: extra_ids,
     }
     .save()?;
+    crate::diagnostics::mark_install(&server);
     let exe = install_self(&current)?;
     let registered = register(&exe, &ids)?;
 

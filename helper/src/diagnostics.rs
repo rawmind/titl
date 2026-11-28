@@ -4,11 +4,15 @@ use crate::paths;
 use crate::whisper_cpp;
 use serde_json::{json, Value};
 use std::fs;
+use std::io::{Read, Seek, SeekFrom, Write};
+use std::path::Path;
 
 const START_MARKER: &str = "=== starting ";
 const BACKEND_PREFIX: &str = "whisper_backend_init_gpu: ";
 const THREADS_PREFIX: &str = "system_info: n_threads = ";
 const MODEL_PREFIX: &str = "=== model ";
+const INSTALL_MARKER: &str = "=== installed ";
+const LOG_TAIL: u64 = 1 << 20;
 
 #[derive(Debug, PartialEq)]
 pub struct ServerRun {
@@ -29,11 +33,28 @@ fn backend_of(run: &str) -> Option<String> {
 }
 
 pub fn last_backend(log: &str) -> Option<String> {
-    log.rsplit(START_MARKER).find_map(backend_of)
+    let since_install = log.rsplit_once(INSTALL_MARKER).map_or(log, |(_, after)| after);
+    since_install.rsplit(START_MARKER).find_map(backend_of)
+}
+
+pub fn mark_install(server: &Path) {
+    let path = paths::log_path();
+    if let Ok(mut log) = fs::OpenOptions::new().create(true).append(true).open(&path) {
+        let _ = writeln!(log, "\n{INSTALL_MARKER}{}", server.display());
+    }
+}
+
+fn tail(path: &Path, limit: u64) -> Option<String> {
+    let mut file = fs::File::open(path).ok()?;
+    let len = file.metadata().ok()?.len();
+    file.seek(SeekFrom::Start(len.saturating_sub(limit))).ok()?;
+    let mut bytes = Vec::new();
+    file.read_to_end(&mut bytes).ok()?;
+    Some(String::from_utf8_lossy(&bytes).into_owned())
 }
 
 fn read_log() -> Option<String> {
-    fs::read(paths::log_path()).ok().map(|bytes| String::from_utf8_lossy(&bytes).into_owned())
+    tail(&paths::log_path(), LOG_TAIL)
 }
 
 pub fn logged_gpu() -> Option<bool> {
@@ -157,5 +178,22 @@ mod tests {
         let cpu = format!("{log}=== starting a on port 3\nwhisper_backend_init_gpu: no GPU found\n");
         assert_eq!(last_backend(&cpu).as_deref(), Some("CPU"));
         assert_eq!(last_backend("=== starting a on port 4\n"), None);
+    }
+
+    #[test]
+    fn a_backend_logged_before_the_last_install_is_ignored() {
+        let log = "=== starting a on port 1\nwhisper_backend_init_gpu: using CUDA0 backend\n\n=== installed a\n";
+        assert_eq!(last_backend(log), None);
+        let after = format!("{log}=== starting a on port 2\nwhisper_backend_init_gpu: no GPU found\n");
+        assert_eq!(last_backend(&after).as_deref(), Some("CPU"));
+    }
+
+    #[test]
+    fn only_the_end_of_a_long_log_is_read() {
+        let path = std::env::temp_dir().join(format!("titl-tail-{}", std::process::id()));
+        fs::write(&path, "old run\nlast run\n").unwrap();
+        assert_eq!(tail(&path, 9).as_deref(), Some("last run\n"));
+        assert_eq!(tail(&path, 1000).as_deref(), Some("old run\nlast run\n"));
+        let _ = fs::remove_file(&path);
     }
 }

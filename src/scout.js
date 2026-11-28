@@ -89,6 +89,7 @@
     closeReader();
     stream?.getTracks().forEach((t) => t.stop());
     stream = null;
+    if (run) flush(run.sampleRate);
     dropRun();
     capture.recaptures++;
   }
@@ -213,7 +214,8 @@
         pendingRead ??= reader.read().catch(() => ({ done: true }));
         const result = await Promise.race([pendingRead, sleep(STALL_MS).then(() => null)]);
         if (!result) {
-          if (!video.paused && !video.seeking && video.readyState >= HAVE_FUTURE_DATA && !isAd()) recapture();
+          const missed = run ? video.currentTime - (run.t0 + (run.frames / run.sampleRate) * run.rate) : Infinity;
+          if (!video.paused && !video.seeking && video.readyState >= HAVE_FUTURE_DATA && !isAd() && missed > STALL_MS / 1000) recapture();
           continue;
         }
         pendingRead = null;

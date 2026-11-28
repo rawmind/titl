@@ -4,7 +4,7 @@ import { languageOptions, translationOptions } from './languages.js';
 import { localizePage, t, uiLocale } from './i18n.js';
 import { translateWithLlm } from './llm.js';
 import { HOST_NAME, isServerUp } from './server.js';
-import { browserFromBrands, browserName, describeLookahead, describeTiming, estimateBackend, formatDebugInfo, modelFor, modelName, serbianOffer } from './debug.js';
+import { browserFromBrands, browserName, describeLookahead, describeTiming, estimateBackend, formatDebugInfo, modelFor, modelName, SERBIAN_MODEL_LANGUAGES, serbianOffer } from './debug.js';
 
 const $ = (id) => document.getElementById(id);
 const INSTALL_TIMEOUT_MS = 60_000;
@@ -189,18 +189,18 @@ async function refreshSerbianOffer() {
 async function downloadSerbianModel() {
   const button = $('downloadSerbian');
   const out = $('serbianResult');
-  const language = $('language').value;
   button.disabled = true;
   serbianDownloading = true;
   say(out, t('downloadingSerbianModel'), true);
   try {
     const res = await chrome.runtime.sendNativeMessage(HOST_NAME, { cmd: 'downloadSerbianModel' });
     if (res?.status !== 'downloaded') throw new Error(res?.error ?? 'no answer');
-    serbianHelper = { ...serbianHelper, serbian_model: res.path };
+    serbianHelper = { ...serbianHelper, serbian_model: res.path, serbian_language_model: res.path };
     button.hidden = true;
     syncSerbianOffer();
-    await chrome.storage.local.set({ settings: { ...(await loadSettings()), language } });
     slowDebugInfo = null;
+    const saved = await loadSettings();
+    if (!SERBIAN_MODEL_LANGUAGES.includes(saved.language)) return say(out, t('serbianModelReady'), true);
     const restart = await chrome.runtime.sendMessage({ target: 'background', type: 'restart' }).catch((err) => ({ ok: false, error: err.message }));
     if (restart?.restarted) say(out, t('serbianModelRestarted'), true);
     else if (restart && !restart.ok) say(out, t('serbianModelRestartFailed', restart.error), false);
@@ -333,9 +333,11 @@ async function collectDebugInfo() {
 }
 
 let debugTimer = null;
+let debugRun = 0;
 
 async function showDebugInfo() {
   clearTimeout(debugTimer);
+  const run = ++debugRun;
   if (!$('debug').open) {
     slowDebugInfo = null;
     return;
@@ -343,6 +345,7 @@ async function showDebugInfo() {
   const pre = $('debugText');
   if (!pre.textContent) pre.textContent = '…';
   const text = await collectDebugInfo();
+  if (run !== debugRun || !$('debug').open) return;
   if (pre.textContent !== text) {
     const scroll = pre.scrollTop;
     pre.textContent = text;

@@ -270,8 +270,9 @@ impl Server {
                 Err(Failure::Exited(_)) => exit_cause(&log_since(&paths::log_path(), started.log_offset)),
                 _ => Cause::Unknown,
             };
-            if cause == Cause::Model && started.serbian {
-                model::discard_corrupt_serbian(&paths::models_dir());
+            let dir = paths::models_dir();
+            if cause == Cause::Model && started.model.as_ref().is_some_and(|m| model::serbian_in(&dir).as_ref() == Some(&m.0)) {
+                model::discard_corrupt_serbian(&dir);
             }
             Ok(Attempt { started, outcome, cause })
         })
@@ -314,7 +315,7 @@ impl Server {
                     });
                     let Some((vad, serbian)) = list.next() else {
                         self.remember(&known);
-                        return Err(Failure::Exited(message));
+                        return Err(Failure::Other(message));
                     };
                     self.vad_failed = if vad { Some(server.clone()) } else { known.0.clone() };
                     self.serbian_failed = if serbian { model.clone() } else { known.1.clone() };
@@ -323,7 +324,7 @@ impl Server {
                 }
                 None => {
                     self.remember(&known);
-                    return Err(Failure::Exited(message));
+                    return Err(if cause == Cause::Port { Failure::Exited(message) } else { Failure::Other(message) });
                 }
             }
             last_exit = Some(message);
@@ -383,6 +384,7 @@ impl Server {
 
     fn wait_ready(&mut self, port: u16, deadline: Instant) -> Result<(), Failure> {
         let log = paths::log_path();
+        let began = Instant::now();
         while Instant::now() < deadline {
             if let Some(child) = self.child.as_mut() {
                 if let Ok(Some(status)) = child.try_wait() {
@@ -399,7 +401,7 @@ impl Server {
         self.stop();
         Err(Failure::Other(format!(
             "whisper-server did not start in {} s; see {}",
-            START_TIMEOUT.as_secs(),
+            began.elapsed().as_secs(),
             log.display()
         )))
     }
@@ -639,7 +641,7 @@ mod tests {
         let mut server = Server::default();
         let script = vec![exit(Cause::Unknown), exit(Cause::Unknown), exit(Cause::Unknown), exit(Cause::Unknown)];
         let (result, calls) = run(&mut server, later(), script);
-        assert!(matches!(result, Err(Failure::Exited(m)) if m == "boom"));
+        assert!(matches!(result, Err(Failure::Other(m)) if m == "boom"));
         assert_eq!(calls, 4);
         assert_eq!((server.vad_failed, server.serbian_failed), (None, None));
     }
@@ -652,6 +654,15 @@ mod tests {
         assert_eq!(calls, 2);
         assert_eq!(server.vad_failed, Some(fake("server")));
         assert_eq!(server.serbian_failed, None);
+    }
+
+    #[test]
+    fn only_a_port_clash_is_worth_another_port() {
+        let mut server = Server::default();
+        let plain = Ok(Attempt { started: started(true, false), outcome: Err(Failure::Exited("boom".into())), cause: Cause::Model });
+        let (result, calls) = run(&mut server, later(), vec![plain]);
+        assert!(matches!(result, Err(Failure::Other(m)) if m == "boom"));
+        assert_eq!(calls, 1);
     }
 
     #[test]
