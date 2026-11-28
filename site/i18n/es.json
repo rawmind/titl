@@ -72,6 +72,8 @@
   "faqTitle": "Preguntas",
   "q8": "¿Cómo pongo subtítulos a un vídeo de YouTube que no los tiene?",
   "a8": "Instala Titl y su asistente, abre el vídeo y haz clic en <strong>Titl → Activar subtítulos</strong>. Titl crea los subtítulos a partir del sonido, así que el vídeo no necesita tenerlos. Para leerlos en otro idioma, elígelo en <strong>Opciones → Traducir a</strong>.",
+  "q10": "¿En qué se diferencia Titl de los subtítulos automáticos de YouTube?",
+  "a10": "YouTube crea subtítulos automáticos solo para algunos videos e idiomas, y los traduce en los servidores de Google. Titl crea subtítulos a partir del sonido de casi cualquier video, en unos 100 idiomas, en tu propio ordenador, y también los traduce ahí. Sus líneas aparecen a tiempo, no después de decirse, y el serbio se mantiene en un solo alfabeto. Si un video ya tiene buenos subtítulos, los de YouTube sirven; Titl es para el resto.",
   "q1": "¿Mi audio sale de mi ordenador?",
   "a1": "No. Titl reconoce la voz en tu propio ordenador, así que el audio nunca se envía por internet, ni a nosotros ni a nadie. La traducción también se hace en tu ordenador. Consulta la <a href=\"{privacy}\">política de privacidad</a>.",
   "q2": "¿Por qué se abre una pestaña silenciada?",

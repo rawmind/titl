@@ -72,6 +72,8 @@
   "faqTitle": "Questions",
   "q8": "Comment avoir des sous-titres sur une vidéo YouTube qui n'en a pas ?",
   "a8": "Installez Titl et son assistant, ouvrez la vidéo et cliquez sur <strong>Titl → Activer les sous-titres</strong>. Titl crée les sous-titres à partir du son, la vidéo n'a donc pas besoin d'en avoir. Pour les lire dans une autre langue, choisissez-la dans <strong>Options → Traduire en</strong>.",
+  "q10": "En quoi Titl diffère-t-il des sous-titres automatiques de YouTube ?",
+  "a10": "YouTube ne crée des sous-titres automatiques que pour certaines vidéos et langues, et les traduit sur les serveurs de Google. Titl crée des sous-titres à partir du son de presque n'importe quelle vidéo, dans une centaine de langues, sur votre propre ordinateur, et les y traduit aussi. Ses lignes apparaissent à temps, pas après avoir été prononcées, et le serbe reste dans un seul alphabet. Si une vidéo a déjà de bons sous-titres, ceux de YouTube suffisent ; Titl sert pour tout le reste.",
   "q1": "Mon audio quitte-t-il mon ordinateur ?",
   "a1": "Non. Titl reconnaît la parole sur votre propre ordinateur : le son n'est jamais envoyé sur Internet, ni à nous ni à personne d'autre. La traduction se fait aussi sur votre ordinateur. Voir la <a href=\"{privacy}\">politique de confidentialité</a>.",
   "q2": "Pourquoi un onglet muet s’ouvre-t-il ?",

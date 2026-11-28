@@ -72,6 +72,8 @@
   "faqTitle": "Pitanja",
   "q8": "Kako da dobijem titlove za YouTube video koji ih nema?",
   "a8": "Instalirajte Titl i pomoćni program, otvorite video i kliknite na <strong>Titl → Pokreni titlove</strong>. Titl pravi titlove na osnovu zvuka, pa video ne mora da ih ima. Da biste ih čitali na drugom jeziku, izaberite ga u <strong>Podešavanja → Prevedi na</strong>.",
+  "q10": "Po čemu se Titl razlikuje od automatskih titlova na YouTube-u?",
+  "a10": "YouTube pravi automatske titlove samo za neke video snimke i jezike, a prevodi ih na Google-ovim serverima. Titl pravi titlove iz zvuka skoro svakog video snimka, na oko 100 jezika, na vašem računaru, i tu ih i prevodi. Redovi se pojavljuju na vreme, a ne pošto su izgovoreni, a srpski ostaje u jednom pismu. Ako video već ima dobre titlove, YouTube-ovi su sasvim u redu; Titl je za sve ostale.",
   "q1": "Da li moj zvuk napušta računar?",
   "a1": "Ne. Titl prepoznaje govor na vašem računaru, pa se zvuk nikada ne šalje preko interneta — ni nama ni bilo kome drugom. I prevod se radi na vašem računaru. Više u <a href=\"{privacy}\">politici privatnosti</a>.",
   "q2": "Zašto se otvara utišana kartica?",

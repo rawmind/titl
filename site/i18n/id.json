@@ -72,6 +72,8 @@
   "faqTitle": "Pertanyaan",
   "q8": "Bagaimana cara mendapat subtitle di video YouTube yang tidak punya subtitle?",
   "a8": "Pasang Titl dan helper-nya, buka video, lalu klik <strong>Titl → Mulai subtitel</strong>. Titl membuat subtitle dari suara, jadi videonya tidak perlu punya teks. Untuk membacanya dalam bahasa lain, pilih bahasanya di <strong>Opsi → Terjemahkan ke</strong>.",
+  "q10": "Apa bedanya Titl dengan teks otomatis YouTube?",
+  "a10": "YouTube membuat teks otomatis hanya untuk sebagian video dan bahasa, dan menerjemahkannya di server Google. Titl membuat subtitel dari suara hampir semua video, dalam sekitar 100 bahasa, di komputer Anda sendiri, dan menerjemahkannya di sana juga. Barisnya muncul tepat waktu, bukan setelah diucapkan, dan bahasa Serbia tetap dalam satu aksara. Jika video sudah punya teks yang bagus, teks YouTube sudah cukup; Titl untuk sisanya.",
   "q1": "Apakah audio saya keluar dari komputer?",
   "a1": "Tidak. Titl mengenali ucapan di komputer Anda sendiri, jadi audio tidak pernah dikirim lewat internet, baik ke kami maupun ke siapa pun. Terjemahan juga dilakukan di komputer Anda. Lihat <a href=\"{privacy}\">kebijakan privasi</a>.",
   "q2": "Kenapa ada tab tanpa suara yang terbuka?",

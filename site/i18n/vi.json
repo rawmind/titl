@@ -72,6 +72,8 @@
   "faqTitle": "Câu hỏi",
   "q8": "Làm sao để có phụ đề cho video YouTube không có phụ đề?",
   "a8": "Cài Titl và ứng dụng trợ giúp, mở video và nhấp <strong>Titl → Bật phụ đề</strong>. Titl tạo phụ đề từ âm thanh, nên video không cần có sẵn phụ đề. Để đọc bằng ngôn ngữ khác, hãy chọn trong <strong>Tùy chọn → Dịch sang</strong>.",
+  "q10": "Titl khác gì phụ đề tự động của YouTube?",
+  "a10": "YouTube chỉ tạo phụ đề tự động cho một số video và ngôn ngữ, và dịch chúng trên máy chủ của Google. Titl tạo phụ đề từ âm thanh của hầu hết mọi video, với khoảng 100 ngôn ngữ, ngay trên máy tính của bạn, và cũng dịch ngay tại đó. Các dòng xuất hiện đúng lúc, không phải sau khi được nói, và tiếng Serbia giữ một kiểu chữ. Nếu video đã có phụ đề tốt, phụ đề của YouTube là đủ; Titl dành cho phần còn lại.",
   "q1": "Âm thanh của tôi có rời khỏi máy tính không?",
   "a1": "Không. Titl nhận dạng giọng nói ngay trên máy tính của bạn, nên âm thanh không bao giờ được gửi qua internet, không gửi cho chúng tôi hay bất kỳ ai khác. Việc dịch cũng diễn ra trên máy tính của bạn. Xem <a href=\"{privacy}\">chính sách quyền riêng tư</a>.",
   "q2": "Vì sao một tab tắt tiếng được mở?",

@@ -38,6 +38,8 @@ const LINKS = {
   whisperCpp: 'https://github.com/ggml-org/whisper.cpp',
 };
 
+export const FAQ = ['8', '10', '1', '2', '3', '6', '7', '9', '4', '5'];
+
 const here = dirname(fileURLToPath(import.meta.url));
 const root = join(here, '..');
 
@@ -72,6 +74,20 @@ const jsonLd = (lang, strings) =>
     offers: { '@type': 'Offer', price: 0, priceCurrency: 'USD' },
   }).replace(/</g, '\\u003c');
 
+const plainText = (html) => html.replace(/<[^>]+>/g, '').replace(/&nbsp;/g, ' ').replace(/\s+/g, ' ').trim();
+
+const faqLd = (lang, strings) =>
+  JSON.stringify({
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    inLanguage: lang.htmlLang,
+    mainEntity: FAQ.map((n) => ({
+      '@type': 'Question',
+      name: plainText(strings[`q${n}`]),
+      acceptedAnswer: { '@type': 'Answer', text: plainText(withLinks(strings[`a${n}`])) },
+    })),
+  }).replace(/</g, '\\u003c');
+
 export function render(template, lang, strings) {
   const base = lang.slug === 'en' ? '' : '../';
   const alternates = [
@@ -96,6 +112,8 @@ export function render(template, lang, strings) {
     base,
     alternates,
     jsonLd: jsonLd(lang, strings),
+    faqLd: faqLd(lang, strings),
+    faqItems: FAQ.map((n) => `      <details><summary>${withLinks(strings[`q${n}`])}</summary><p>${withLinks(strings[`a${n}`])}</p></details>`).join('\n'),
     languageLinks,
     languageName: lang.name,
     langsJson: JSON.stringify(LANGUAGES.map(({ slug, match }) => ({ slug, match }))),
@@ -105,6 +123,19 @@ export function render(template, lang, strings) {
   }
   return template.replace(/\{\{(\w+)\}\}/g, (m, key) => {
     if (!(key in values)) throw new Error(`${lang.slug}: missing ${key}`);
+    return values[key];
+  });
+}
+
+export function renderLlms(text) {
+  const values = {
+    ...LINKS,
+    site: SITE,
+    languageCount: String(LANGUAGES.length),
+    languages: LANGUAGES.map((l) => `- ${l.name} (${l.htmlLang}): ${urlFor(l.slug)}`).join('\n'),
+  };
+  return text.replace(/\{\{(\w+)\}\}/g, (m, key) => {
+    if (!(key in values)) throw new Error(`llms.txt: missing ${key}`);
     return values[key];
   });
 }
@@ -130,6 +161,7 @@ export function build(out = join(root, 'dist', 'site')) {
   }
   const sitemap = LANGUAGES.map((l) => `  <url><loc>${urlFor(l.slug)}</loc></url>`).join('\n');
   writeFileSync(join(out, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${sitemap}\n</urlset>\n`);
+  writeFileSync(join(out, 'llms.txt'), renderLlms(readFileSync(join(here, 'llms.txt'), 'utf8')));
   writeFileSync(join(out, 'robots.txt'), `User-agent: *\nAllow: /\nSitemap: ${SITE}sitemap.xml\n`);
   return out;
 }
