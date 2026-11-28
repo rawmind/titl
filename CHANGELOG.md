@@ -2,7 +2,7 @@
 
 All notable changes to this project. Versions follow [Semantic Versioning](https://semver.org).
 
-## Unreleased
+## [0.1.24](https://github.com/rawmind/titl/releases/tag/v0.1.24) - 2026-11-28
 
 ### Added
 - **Turkish and Vietnamese:** the extension, its Chrome Web Store description and the website are now in Turkish and Vietnamese, so the interface comes in 14 languages. Chrome picks the language from the browser, and visitors to the website land on `/tr/` or `/vi/`.
