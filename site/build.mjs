@@ -74,7 +74,15 @@ const jsonLd = (lang, strings) =>
     offers: { '@type': 'Offer', price: 0, priceCurrency: 'USD' },
   }).replace(/</g, '\\u003c');
 
-const plainText = (html) => html.replace(/<[^>]*>/g, '').replace(/[<>]/g, '').replace(/&nbsp;/g, ' ').replace(/\s+/g, ' ').trim();
+function plainText(html) {
+  let text = html;
+  let previous;
+  do {
+    previous = text;
+    text = text.replace(/<[^>]*>/g, '');
+  } while (text !== previous);
+  return text.replace(/&nbsp;/g, ' ').replace(/\s+/g, ' ').trim();
+}
 
 const faqLd = (lang, strings) =>
   JSON.stringify({
