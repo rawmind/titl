@@ -342,10 +342,11 @@ async function showDebugInfo() {
     slowDebugInfo = null;
     return;
   }
+  if (document.hidden) return;
   const pre = $('debugText');
   if (!pre.textContent) pre.textContent = '…';
-  const text = await collectDebugInfo();
-  if (run !== debugRun || !$('debug').open) return;
+  const text = await collectDebugInfo().catch((err) => `Debug info failed: ${err?.message ?? err}`);
+  if (run !== debugRun || !$('debug').open || document.hidden) return;
   if (pre.textContent !== text) {
     const scroll = pre.scrollTop;
     pre.textContent = text;
@@ -355,6 +356,9 @@ async function showDebugInfo() {
 }
 
 $('debug').addEventListener('toggle', showDebugInfo);
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden) showDebugInfo();
+});
 $('copyDebug').addEventListener('click', async () => {
   await navigator.clipboard.writeText($('debugText').textContent);
   say($('copyResult'), t('copied'), true);

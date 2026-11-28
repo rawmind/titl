@@ -12,7 +12,7 @@ const BACKEND_PREFIX: &str = "whisper_backend_init_gpu: ";
 const THREADS_PREFIX: &str = "system_info: n_threads = ";
 const MODEL_PREFIX: &str = "=== model ";
 const INSTALL_MARKER: &str = "=== installed ";
-const LOG_TAIL: u64 = 1 << 20;
+const LOG_CHUNK: u64 = 64 << 10;
 
 #[derive(Debug, PartialEq)]
 pub struct ServerRun {
@@ -44,21 +44,25 @@ pub fn mark_install(server: &Path) {
     }
 }
 
-fn tail(path: &Path, limit: u64) -> Option<String> {
+fn read_back(path: &Path, chunk: u64, enough: impl Fn(&str) -> bool) -> Option<String> {
     let mut file = fs::File::open(path).ok()?;
     let len = file.metadata().ok()?.len();
-    file.seek(SeekFrom::Start(len.saturating_sub(limit))).ok()?;
-    let mut bytes = Vec::new();
-    file.read_to_end(&mut bytes).ok()?;
-    Some(String::from_utf8_lossy(&bytes).into_owned())
-}
-
-fn read_log() -> Option<String> {
-    tail(&paths::log_path(), LOG_TAIL)
+    let mut size = chunk.min(len);
+    loop {
+        file.seek(SeekFrom::Start(len - size)).ok()?;
+        let mut bytes = Vec::new();
+        Read::by_ref(&mut file).take(size).read_to_end(&mut bytes).ok()?;
+        let text = String::from_utf8_lossy(&bytes).into_owned();
+        if size == len || enough(&text) {
+            return Some(text);
+        }
+        size = (size * 2).min(len);
+    }
 }
 
 pub fn logged_gpu() -> Option<bool> {
-    last_backend(&read_log()?).map(|b| b.starts_with("GPU"))
+    let log = read_back(&paths::log_path(), LOG_CHUNK, |t| last_backend(t).is_some() || t.contains(INSTALL_MARKER))?;
+    last_backend(&log).map(|b| b.starts_with("GPU"))
 }
 
 pub fn last_run(log: &str) -> Option<ServerRun> {
@@ -75,7 +79,7 @@ pub fn last_run(log: &str) -> Option<ServerRun> {
 }
 
 pub fn server_run() -> Option<ServerRun> {
-    last_run(&read_log()?)
+    last_run(&read_back(&paths::log_path(), LOG_CHUNK, |t| t.contains(START_MARKER))?)
 }
 
 fn speech_detection(config: &Config) -> &'static str {
@@ -120,7 +124,8 @@ pub fn info_reply() -> Value {
             reply["server"] = json!(describe_server(&c));
             let gpu = crate::host::on_gpu(&c);
             reply["gpu"] = json!(gpu);
-            reply["serbian_language_model"] = json!(crate::host::model_for(&c, model::SERBIAN, None).display().to_string());
+            let failed = crate::host::saved_serbian_failure();
+            reply["serbian_language_model"] = json!(crate::host::model_for(&c, model::SERBIAN, failed.as_ref()).display().to_string());
             if crate::model::is_small(&c.model) && !gpu {
                 let serbian = crate::model::serbian_in(&crate::paths::models_dir());
                 reply["serbian_model"] = json!(serbian.map(|p| p.display().to_string()));
@@ -189,11 +194,14 @@ mod tests {
     }
 
     #[test]
-    fn only_the_end_of_a_long_log_is_read() {
+    fn the_log_is_read_back_until_the_last_run_starts() {
         let path = std::env::temp_dir().join(format!("titl-tail-{}", std::process::id()));
-        fs::write(&path, "old run\nlast run\n").unwrap();
-        assert_eq!(tail(&path, 9).as_deref(), Some("last run\n"));
-        assert_eq!(tail(&path, 1000).as_deref(), Some("old run\nlast run\n"));
+        let content = format!("=== starting x on port 1\n=== model /m/ggml-small.bin\n{}", "request\n".repeat(100));
+        fs::write(&path, &content).unwrap();
+        let log = read_back(&path, 16, |t| t.contains(START_MARKER)).unwrap();
+        assert_eq!(last_run(&log).unwrap().model.as_deref(), Some("/m/ggml-small.bin"));
+        assert_eq!(read_back(&path, 16, |_| true).unwrap().len(), 16);
+        assert_eq!(read_back(&path, 16, |_| false).unwrap(), content);
         let _ = fs::remove_file(&path);
     }
 }

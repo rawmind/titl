@@ -16,6 +16,7 @@ const START_TIMEOUT: Duration = Duration::from_secs(110);
 const MAX_MESSAGE: usize = 1 << 20;
 const PORT_RANGE: (u16, u16) = (10_000, 65_535);
 const START_ATTEMPTS: usize = 3;
+const SERBIAN_FAILED_FILE: &str = "serbian-failed.json";
 
 pub fn read_message(reader: &mut impl Read) -> io::Result<Option<Value>> {
     let mut len = [0u8; 4];
@@ -81,7 +82,7 @@ impl Failure {
     }
 }
 
-type Stamp = (PathBuf, Option<SystemTime>, u64);
+pub type Stamp = (PathBuf, Option<SystemTime>, u64);
 type Guesses = (std::vec::IntoIter<(bool, bool)>, Stamp, Option<Stamp>);
 
 fn stamp(path: &Path) -> Stamp {
@@ -205,6 +206,41 @@ pub fn on_gpu(config: &Config) -> bool {
     gpu_from(cfg!(target_os = "macos"), diagnostics::logged_gpu(), config.gpu)
 }
 
+fn stamp_to_json(stamp: &Stamp) -> Value {
+    let modified = stamp.1.and_then(|t| t.duration_since(UNIX_EPOCH).ok()).map(|d| d.as_nanos().to_string());
+    json!({ "path": stamp.0, "modified_ns": modified, "len": stamp.2 })
+}
+
+fn stamp_from_json(value: &Value) -> Option<Stamp> {
+    let path = PathBuf::from(value.get("path")?.as_str()?);
+    let modified = match value.get("modified_ns")? {
+        Value::Null => None,
+        v => Some(UNIX_EPOCH + Duration::from_nanos(v.as_str()?.parse().ok()?)),
+    };
+    Some((path, modified, value.get("len")?.as_u64()?))
+}
+
+fn serbian_failed_path() -> PathBuf {
+    paths::data_dir().join(SERBIAN_FAILED_FILE)
+}
+
+pub fn saved_serbian_failure() -> Option<Stamp> {
+    let text = std::fs::read_to_string(serbian_failed_path()).ok()?;
+    stamp_from_json(&serde_json::from_str(&text).ok()?)
+}
+
+fn save_serbian_failure(failed: Option<&Stamp>) {
+    let path = serbian_failed_path();
+    match failed {
+        Some(stamp) => {
+            let _ = std::fs::write(&path, stamp_to_json(stamp).to_string());
+        }
+        None => {
+            let _ = std::fs::remove_file(&path);
+        }
+    }
+}
+
 fn still_failed(failed: Option<&Stamp>, path: &Path) -> bool {
     failed.is_some_and(|f| *f == stamp(path))
 }
@@ -262,7 +298,7 @@ impl Server {
 
     fn launch(&mut self, port: u16, language: &str, deadline: Instant) -> Result<(), Failure> {
         self.stop();
-        self.try_configurations(deadline, |server| {
+        let result = self.try_configurations(deadline, |server| {
             let started = server.spawn(port, language)?;
             server.port = Some(port);
             let outcome = server.wait_ready(port, deadline);
@@ -275,7 +311,9 @@ impl Server {
                 model::discard_corrupt_serbian(&dir);
             }
             Ok(Attempt { started, outcome, cause })
-        })
+        });
+        save_serbian_failure(self.serbian_failed.as_ref());
+        result
     }
 
     fn try_configurations(
@@ -419,7 +457,7 @@ impl Server {
 pub fn run() {
     let mut stdin = io::stdin().lock();
     let mut stdout = io::stdout().lock();
-    let mut server = Server::default();
+    let mut server = Server { serbian_failed: saved_serbian_failure(), ..Server::default() };
     update::cleanup();
     while let Ok(Some(message)) = read_message(&mut stdin) {
         let reply = match message.get("cmd").and_then(Value::as_str) {
@@ -541,6 +579,17 @@ mod tests {
         assert!(gpu_from(false, Some(true), Some(false)));
         assert!(!gpu_from(false, Some(false), Some(true)));
         assert!(gpu_from(true, Some(false), None));
+    }
+
+    #[test]
+    fn a_saved_failure_reads_back_as_the_same_stamp() {
+        let path = std::env::temp_dir().join(format!("titl-saved-{}", std::process::id()));
+        std::fs::write(&path, "model").unwrap();
+        let failed = stamp(&path);
+        assert_eq!(stamp_from_json(&stamp_to_json(&failed)), Some(failed));
+        assert_eq!(stamp_from_json(&json!({ "path": "/m.bin", "modified_ns": null, "len": 3 })), Some((PathBuf::from("/m.bin"), None, 3)));
+        assert_eq!(stamp_from_json(&json!({})), None);
+        let _ = std::fs::remove_file(&path);
     }
 
     #[test]
