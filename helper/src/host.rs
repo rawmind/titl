@@ -16,7 +16,6 @@ const START_TIMEOUT: Duration = Duration::from_secs(110);
 const MAX_MESSAGE: usize = 1 << 20;
 const PORT_RANGE: (u16, u16) = (10_000, 65_535);
 const START_ATTEMPTS: usize = 3;
-const SERBIAN_FAILED_FILE: &str = "serbian-failed.json";
 
 pub fn read_message(reader: &mut impl Read) -> io::Result<Option<Value>> {
     let mut len = [0u8; 4];
@@ -49,8 +48,8 @@ fn error(message: impl Into<String>) -> Value {
     json!({ "status": "error", "error": message.into() })
 }
 
-fn ready(port: u16) -> Value {
-    json!({ "status": "ready", "port": port })
+fn ready(port: u16, model: Option<&Path>) -> Value {
+    json!({ "status": "ready", "port": port, "model": model.map(|m| m.display().to_string()) })
 }
 
 pub fn pick_port() -> Option<u16> {
@@ -82,8 +81,9 @@ impl Failure {
     }
 }
 
-pub type Stamp = (PathBuf, Option<SystemTime>, u64);
-type Guesses = (std::vec::IntoIter<(bool, bool)>, Stamp, Option<Stamp>);
+type Stamp = (PathBuf, Option<SystemTime>, u64);
+type Failed = (Stamp, Stamp);
+type Guesses = (std::vec::IntoIter<(bool, bool)>, Stamp, Option<Failed>);
 
 fn stamp(path: &Path) -> Stamp {
     let meta = std::fs::metadata(path).ok();
@@ -96,8 +96,7 @@ struct Server {
     port: Option<u16>,
     model: Option<PathBuf>,
     vad_failed: Option<Stamp>,
-    serbian_failed: Option<Stamp>,
-    serbian_proven: Option<Proof>,
+    serbian_failed: Option<Failed>,
 }
 
 struct Attempt {
@@ -207,49 +206,8 @@ pub fn on_gpu(config: &Config) -> bool {
     gpu_from(cfg!(target_os = "macos"), diagnostics::logged_gpu(), config.gpu)
 }
 
-fn stamp_to_json(stamp: &Stamp) -> Value {
-    let modified = stamp.1.and_then(|t| t.duration_since(UNIX_EPOCH).ok()).map(|d| d.as_nanos().to_string());
-    json!({ "path": stamp.0, "modified_ns": modified, "len": stamp.2 })
-}
-
-fn stamp_from_json(value: &Value) -> Option<Stamp> {
-    let path = PathBuf::from(value.get("path")?.as_str()?);
-    let modified = match value.get("modified_ns")? {
-        Value::Null => None,
-        v => Some(UNIX_EPOCH + Duration::from_nanos(v.as_str()?.parse().ok()?)),
-    };
-    Some((path, modified, value.get("len")?.as_u64()?))
-}
-
-fn serbian_failed_path() -> PathBuf {
-    paths::data_dir().join(SERBIAN_FAILED_FILE)
-}
-
-type Proof = (Stamp, Stamp);
-
-fn proof_to_json((model, server): &Proof) -> Value {
-    json!({ "model": stamp_to_json(model), "server": stamp_to_json(server) })
-}
-
-fn proof_from_json(value: &Value) -> Option<Proof> {
-    Some((stamp_from_json(value.get("model")?)?, stamp_from_json(value.get("server")?)?))
-}
-
-fn proven_for(proof: Option<Proof>, server: &Path) -> Option<Stamp> {
-    proof.filter(|(_, s)| *s == stamp(server)).map(|(model, _)| model)
-}
-
-pub fn saved_serbian_failure(config: &Config) -> Option<Stamp> {
-    let text = std::fs::read_to_string(serbian_failed_path()).ok()?;
-    proven_for(proof_from_json(&serde_json::from_str(&text).ok()?), &config.server)
-}
-
-fn save_serbian_failure(proof: &Proof) {
-    let _ = std::fs::write(serbian_failed_path(), proof_to_json(proof).to_string());
-}
-
-pub fn clear_serbian_failure() {
-    let _ = std::fs::remove_file(serbian_failed_path());
+fn failed_with(failed: Option<&Failed>, server: &Path) -> Option<Stamp> {
+    failed.filter(|(_, s)| *s == stamp(server)).map(|(model, _)| model.clone())
 }
 
 fn still_failed(failed: Option<&Stamp>, path: &Path) -> bool {
@@ -278,18 +236,18 @@ impl Server {
         let deadline = Instant::now() + START_TIMEOUT;
         if let Some(port) = requested {
             if reachable(port) {
-                return ready(port);
+                return ready(port, self.model.as_deref());
             }
             return match self.launch(port, language, deadline) {
-                Ok(()) => ready(port),
+                Ok(()) => ready(port, self.model.as_deref()),
                 Err(f) => error(f.message()),
             };
         }
-        let wanted = Config::load().ok().map(|c| model_for(&c, language, self.serbian_failed.as_ref()));
+        let wanted = Config::load().ok().map(|c| model_for(&c, language, failed_with(self.serbian_failed.as_ref(), &c.server).as_ref()));
         let same_model = wanted.is_none() || self.model == wanted;
         if let Some(port) = self.port.filter(|_| same_model && self.running()) {
             return match self.wait_ready(port, deadline) {
-                Ok(()) => ready(port),
+                Ok(()) => ready(port, self.model.as_deref()),
                 Err(f) => error(f.message()),
             };
         }
@@ -298,18 +256,18 @@ impl Server {
             self.launch(port, language, deadline).map(|()| port)
         };
         match retry_until(deadline, START_ATTEMPTS, attempt) {
-            Ok(port) => ready(port),
+            Ok(port) => ready(port, self.model.as_deref()),
             Err(message) => error(message),
         }
     }
 
-    fn remember(&mut self, flags: &(Option<Stamp>, Option<Stamp>)) {
+    fn remember(&mut self, flags: &(Option<Stamp>, Option<Failed>)) {
         (self.vad_failed, self.serbian_failed) = flags.clone();
     }
 
     fn launch(&mut self, port: u16, language: &str, deadline: Instant) -> Result<(), Failure> {
         self.stop();
-        let result = self.try_configurations(deadline, |server| {
+        self.try_configurations(deadline, |server| {
             let started = server.spawn(port, language)?;
             server.port = Some(port);
             let outcome = server.wait_ready(port, deadline);
@@ -322,11 +280,7 @@ impl Server {
                 model::discard_corrupt_serbian(&dir);
             }
             Ok(Attempt { started, outcome, cause })
-        });
-        if let Some(proof) = self.serbian_proven.take() {
-            save_serbian_failure(&proof);
-        }
-        result
+        })
     }
 
     fn try_configurations(
@@ -359,13 +313,14 @@ impl Server {
             }
             match fallback(&cause, &started) {
                 Some(Fallback::Vad) => known.0 = Some(started.server.clone()),
-                Some(Fallback::Serbian) => {
-                    known.1 = started.model.clone();
-                    self.serbian_proven = started.model.clone().map(|model| (model, started.server.clone()));
-                }
+                Some(Fallback::Serbian) => known.1 = started.model.clone().map(|m| (m, started.server.clone())),
                 None if cause == Cause::Unknown => {
                     let (list, server, model) = guesses.get_or_insert_with(|| {
-                        (unexplained_guesses(started.vad, started.serbian).into_iter(), started.server.clone(), started.model.clone())
+                        (
+                            unexplained_guesses(started.vad, started.serbian).into_iter(),
+                            started.server.clone(),
+                            started.model.clone().map(|m| (m, started.server.clone())),
+                        )
                     });
                     let Some((vad, serbian)) = list.next() else {
                         self.remember(&known);
@@ -388,7 +343,7 @@ impl Server {
 
     fn spawn(&mut self, port: u16, language: &str) -> Result<Started, String> {
         let config = Config::load()?;
-        let model = model_for(&config, language, self.serbian_failed.as_ref());
+        let model = model_for(&config, language, failed_with(self.serbian_failed.as_ref(), &config.server).as_ref());
         let vad_off = still_failed(self.vad_failed.as_ref(), &config.server);
         let vad = model::vad_args(&config.args, config.vad_on() && !vad_off, &paths::models_dir());
         let log_path = paths::log_path();
@@ -473,8 +428,7 @@ impl Server {
 pub fn run() {
     let mut stdin = io::stdin().lock();
     let mut stdout = io::stdout().lock();
-    let saved = Config::load().ok().and_then(|c| saved_serbian_failure(&c));
-    let mut server = Server { serbian_failed: saved, ..Server::default() };
+    let mut server = Server::default();
     update::cleanup();
     while let Ok(Some(message)) = read_message(&mut stdin) {
         let reply = match message.get("cmd").and_then(Value::as_str) {
@@ -599,42 +553,21 @@ mod tests {
     }
 
     #[test]
-    fn a_saved_failure_reads_back_as_the_same_stamp() {
-        let path = std::env::temp_dir().join(format!("titl-saved-{}", std::process::id()));
-        std::fs::write(&path, "model").unwrap();
-        let failed = stamp(&path);
-        assert_eq!(stamp_from_json(&stamp_to_json(&failed)), Some(failed.clone()));
-        assert_eq!(stamp_from_json(&json!({ "path": "/m.bin", "modified_ns": null, "len": 3 })), Some((PathBuf::from("/m.bin"), None, 3)));
-        assert_eq!(stamp_from_json(&json!({})), None);
-        let proof = (failed.clone(), stamp(Path::new("whisper-server")));
-        assert_eq!(proof_from_json(&proof_to_json(&proof)), Some(proof));
-        let _ = std::fs::remove_file(&path);
-    }
-
-    #[test]
-    fn a_saved_failure_counts_only_for_the_server_that_proved_it() {
+    fn a_serbian_failure_counts_only_for_the_server_build_it_happened_with() {
         let server = std::env::temp_dir().join(format!("titl-server-{}", std::process::id()));
         std::fs::write(&server, "old build").unwrap();
-        let model = fake("serbian.bin");
-        let proof = (model.clone(), stamp(&server));
-        assert_eq!(proven_for(Some(proof.clone()), &server), Some(model));
+        let failed = (fake("serbian.bin"), stamp(&server));
+        assert_eq!(failed_with(Some(&failed), &server), Some(fake("serbian.bin")));
         std::fs::write(&server, "updated build").unwrap();
-        assert_eq!(proven_for(Some(proof), &server), None);
-        assert_eq!(proven_for(None, &server), None);
+        assert_eq!(failed_with(Some(&failed), &server), None);
+        assert_eq!(failed_with(None, &server), None);
         let _ = std::fs::remove_file(&server);
     }
 
     #[test]
-    fn only_a_proven_serbian_failure_is_kept_for_saving() {
-        let mut server = Server::default();
-        let (result, _) = run(&mut server, later(), vec![exit(Cause::Unknown), success()]);
-        assert!(result.is_ok());
-        assert_eq!(server.serbian_proven, None);
-
-        let mut server = Server::default();
-        let (result, _) = run(&mut server, later(), vec![exit(Cause::Model), success()]);
-        assert!(result.is_ok());
-        assert_eq!(server.serbian_proven.map(|(model, _)| model), Some(fake("serbian.bin")));
+    fn the_start_reply_names_the_model_in_use() {
+        assert_eq!(ready(4242, Some(Path::new("/m/ggml-small.bin")))["model"], "/m/ggml-small.bin");
+        assert!(ready(4242, None)["model"].is_null());
     }
 
     #[test]
@@ -706,7 +639,7 @@ mod tests {
         let (result, calls) = run(&mut server, later(), vec![exit(Cause::Unknown), success()]);
         assert!(result.is_ok());
         assert_eq!(calls, 2);
-        assert_eq!(server.serbian_failed, Some(fake("serbian.bin")));
+        assert_eq!(server.serbian_failed, Some((fake("serbian.bin"), fake("server"))));
         assert_eq!(server.vad_failed, None);
 
         let mut server = Server::default();

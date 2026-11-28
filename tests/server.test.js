@@ -17,13 +17,13 @@ test('starting the helper sends the spoken language', async () => {
         onDisconnect: listeners(),
         postMessage: (m) => {
           sent.push(m);
-          queueMicrotask(() => onMessage.emit({ status: 'ready', port: 12345 }));
+          queueMicrotask(() => onMessage.emit({ status: 'ready', port: 12345, model: '/m/ggml-small.bin' }));
         },
       }),
     },
   };
   const { resolveServer } = await import('../src/server.js');
-  const url = await resolveServer({ autoStartServer: true, language: SERBIAN, serverUrl: 'http://127.0.0.1:8080/inference' });
-  assert.equal(url, 'http://127.0.0.1:12345/inference');
+  const server = await resolveServer({ autoStartServer: true, language: SERBIAN, serverUrl: 'http://127.0.0.1:8080/inference' });
+  assert.deepEqual(server, { url: 'http://127.0.0.1:12345/inference', model: '/m/ggml-small.bin' });
   assert.deepEqual(sent, [{ cmd: 'start', host: '127.0.0.1', language: SERBIAN }]);
 });

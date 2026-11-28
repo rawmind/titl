@@ -4,7 +4,7 @@ import { languageOptions, translationOptions } from './languages.js';
 import { localizePage, t, uiLocale } from './i18n.js';
 import { translateWithLlm } from './llm.js';
 import { HOST_NAME, isServerUp } from './server.js';
-import { browserFromBrands, browserName, describeLookahead, describeTiming, estimateBackend, formatDebugInfo, modelFor, modelName, SERBIAN_MODEL_LANGUAGES, serbianOffer } from './debug.js';
+import { browserFromBrands, browserName, describeLookahead, describeTiming, estimateBackend, formatDebugInfo, modelInUse, modelName, SERBIAN_MODEL_LANGUAGES, serbianOffer } from './debug.js';
 
 const $ = (id) => document.getElementById(id);
 const INSTALL_TIMEOUT_MS = 60_000;
@@ -170,10 +170,11 @@ $('language').addEventListener('change', syncSerbianOffer);
 $('downloadSerbian').addEventListener('click', downloadSerbianModel);
 
 let serbianHelper = null;
+let serbianState = null;
 let serbianDownloading = false;
 
 function syncSerbianOffer() {
-  const model = modelFor(serbianHelper, $('language').value);
+  const model = modelInUse(serbianHelper, serbianState, $('language').value);
   $('modelInUse').hidden = !model;
   if (model) $('modelInUse').textContent = t('modelInUse', model);
   const { show } = serbianOffer(serbianHelper, $('language').value);
@@ -183,8 +184,15 @@ function syncSerbianOffer() {
 
 async function refreshSerbianOffer() {
   serbianHelper = await helperInfo();
+  ({ state: serbianState } = await chrome.storage.session.get('state'));
   syncSerbianOffer();
 }
+
+chrome.storage.onChanged.addListener((changes, area) => {
+  if (area !== 'session' || !changes.state) return;
+  serbianState = changes.state.newValue;
+  syncSerbianOffer();
+});
 
 async function downloadSerbianModel() {
   const button = $('downloadSerbian');
@@ -308,7 +316,7 @@ async function collectDebugInfo() {
       ['threads', helper.threads],
       ['whisper-server', helper.server],
       ['model', helper.model],
-      ['model for the spoken language', modelFor(helper, $('language').value)],
+      ['model for the spoken language', modelInUse(helper, state, $('language').value)],
       ['model the server last loaded', modelName(helper.server_model)],
       ['Serbian model', offer.model],
       ['Serbian model offer', offer.reason],
@@ -320,6 +328,7 @@ async function collectDebugInfo() {
       ['status', state?.status ?? 'idle'],
       ['mode', state?.mode],
       ['server', state?.serverUrl],
+      ['server model', state?.status === 'running' ? modelName(state.serverModel) : null],
       ['server answers', answers],
       ['detected language', settings.language === AUTO ? state?.language : null],
       ['last request', describeTiming(state?.timing)],

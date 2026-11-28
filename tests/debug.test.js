@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { browserFromBrands, browserName, describeLookahead, describeTiming, estimateBackend, formatDebugInfo, modelFor, modelName, serbianOffer } from '../src/debug.js';
+import { browserFromBrands, browserName, describeLookahead, describeTiming, estimateBackend, formatDebugInfo, modelFor, modelInUse, modelName, serbianOffer } from '../src/debug.js';
 import { CROATIAN, SERBIAN } from '../src/settings.js';
 
 test('debug info is plain text, one section per block, empty values left out', () => {
@@ -118,4 +118,14 @@ test('with a GPU the Serbian model is never offered and Serbian shows the model 
   assert.equal(modelFor(gpu, 'en'), 'small');
   const cpu = { version: '0.1.22', gpu: false, model: '/m/ggml-small.bin', serbian_model: null, serbian_language_model: '/m/ggml-small.bin' };
   assert.equal(serbianOffer(cpu, SERBIAN).show, true);
+});
+
+test('the model in use comes from the running server when it was started for the shown language', () => {
+  const helper = { model: '/m/ggml-small.bin', serbian_model: '/m/ggml-small-sr-distill-v3-q8_0.bin', serbian_language_model: '/m/ggml-small-sr-distill-v3-q8_0.bin' };
+  const running = { status: 'running', serverModel: '/m/ggml-small.bin', serverLanguage: SERBIAN };
+  assert.equal(modelInUse(helper, running, SERBIAN), 'small');
+  assert.equal(modelInUse(helper, running, CROATIAN), 'small-sr-distill-v3-q8_0');
+  assert.equal(modelInUse(helper, { ...running, status: 'idle' }, SERBIAN), 'small-sr-distill-v3-q8_0');
+  assert.equal(modelInUse(helper, { ...running, serverModel: null }, SERBIAN), 'small-sr-distill-v3-q8_0');
+  assert.equal(modelInUse(helper, null, SERBIAN), 'small-sr-distill-v3-q8_0');
 });

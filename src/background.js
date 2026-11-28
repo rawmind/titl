@@ -80,8 +80,9 @@ async function start(tabId) {
   if (invalid) throw new Error(invalid);
 
   await setState({ status: 'starting', language: null, timing: null });
+  let serverModel;
   try {
-    config.serverUrl = await resolveServer(config);
+    ({ url: config.serverUrl, model: serverModel } = await resolveServer(config));
   } catch (err) {
     await setState({ status: 'idle' });
     throw err;
@@ -120,6 +121,8 @@ async function start(tabId) {
     mode,
     scoutTabId: lookahead?.scoutTabId ?? null,
     serverUrl: config.serverUrl,
+    serverModel,
+    serverLanguage: config.language,
     ...(config.language === AUTO ? {} : { language: config.language }),
     status: 'running',
     lag: 0,

@@ -95,6 +95,11 @@ export function modelFor(helper, language) {
   return modelName(helper.serbian_language_model ?? (helper.serbian_model || helper.model));
 }
 
+export function modelInUse(helper, state, language) {
+  if (state?.status === 'running' && state.serverModel && state.serverLanguage === language) return modelName(state.serverModel);
+  return modelFor(helper, language);
+}
+
 export function serbianOffer(helper, language) {
   if (!helper || helper.problem) return { show: false, model: null, reason: `hidden: helper ${helper?.problem ?? 'did not answer'}` };
   if (helper.gpu) return { show: false, model: `not used: whisper-server runs on a GPU, Serbian uses ${modelName(helper.serbian_language_model) ?? 'the configured model'}`, reason: 'hidden: this machine has a GPU' };
