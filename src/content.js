@@ -20,6 +20,9 @@
   const TRANSLATOR_RETRY_MS = 15000;
   const REVEAL_KEY = 'v';
   const AUTO = 'auto';
+  const ENGINE_LLM = 'llm';
+  const MODE_LOOKAHEAD = 'lookahead';
+  const MODE_LIVE = 'live';
   const t = (key, ...subs) => chrome.i18n?.getMessage(key, subs.map(String)) || key;
 
   let root = null;
@@ -94,11 +97,10 @@
         e.stopPropagation();
         toggleReveal();
       });
-      for (const type of ['pointerdown', 'mousedown', 'dblclick']) {
-        primary.addEventListener(type, (e) => {
-          if (root?.classList.contains('ct-blurrable')) e.stopPropagation();
-        });
-      }
+      const keepClick = (e) => {
+        if (root?.classList.contains('ct-blurrable')) e.stopPropagation();
+      };
+      for (const type of ['pointerdown', 'mousedown', 'dblclick']) primary.addEventListener(type, keepClick);
       hintEl = document.createElement('div');
       hintEl.className = 'ct-hint';
       box.append(secondary, primary, hintEl);
@@ -208,7 +210,7 @@
   async function setupTranslator() {
     const target = options.translateTo;
     if (!target) return;
-    if (['llm', 'translategemma'].includes(options.translationEngine)) {
+    if (options.translationEngine === ENGINE_LLM) {
       translator = llmTranslator;
       return;
     }
@@ -234,7 +236,7 @@
 
   function setLanguage(language) {
     if (!options || !language || language === options.language) return;
-    if (['llm', 'translategemma'].includes(options.translationEngine)) {
+    if (options.translationEngine === ENGINE_LLM) {
       options.language = language;
       return;
     }
@@ -262,7 +264,7 @@
     liveHistory = [];
     options = { ...options, translateTo: target };
     setTranslationNotice('');
-    if (mode === 'live') renderLive();
+    if (mode === MODE_LIVE) renderLive();
     setupTranslator().catch((err) => translationFailed(err.message));
     maybeResume();
   }
@@ -473,31 +475,31 @@
     translateChain = Promise.resolve();
   }
 
-  function coveredAhead(t) {
-    const range = coverage.find(([a, b]) => t >= a - 1 && t <= b);
+  function coveredAhead(time) {
+    const range = coverage.find(([a, b]) => time >= a - 1 && time <= b);
     if (!range) return -1;
     let end = range[1];
     if (translator && !skipTranslationWait) {
-      const pending = cues.find((c) => c.end >= t && c.start < end && !translationReady(c));
-      if (pending) end = Math.max(t, pending.start);
+      const pending = cues.find((c) => c.end >= time && c.start < end && !translationReady(c));
+      if (pending) end = Math.max(time, pending.start);
     }
-    return end - t;
+    return end - time;
   }
 
-  function cueAt(t) {
+  function cueAt(time) {
     let lo = 0;
     let hi = cues.length - 1;
     let idx = -1;
     while (lo <= hi) {
       const mid = (lo + hi) >> 1;
-      if (cues[mid].start <= t) {
+      if (cues[mid].start <= time) {
         idx = mid;
         lo = mid + 1;
       } else {
         hi = mid - 1;
       }
     }
-    return idx >= 0 && t < cues[idx].end + CUE_HOLD_SEC ? cues[idx] : null;
+    return idx >= 0 && time < cues[idx].end + CUE_HOLD_SEC ? cues[idx] : null;
   }
 
   function onCues(msg) {
@@ -533,9 +535,9 @@
 
   function attachVideo(video) {
     attachedVideo = video;
-    video.addEventListener('seeked', () => mode === 'lookahead' && pauseUntilReady(video));
+    video.addEventListener('seeked', () => mode === MODE_LOOKAHEAD && pauseUntilReady(video));
     video.addEventListener('play', () => {
-      if (mode !== 'lookahead') return;
+      if (mode !== MODE_LOOKAHEAD) return;
       if (resumingByUs) {
         resumingByUs = false;
       } else if (waiting) {
@@ -545,7 +547,7 @@
       }
     });
     video.addEventListener('playing', () => {
-      if (mode === 'lookahead' && checkOnPlay) {
+      if (mode === MODE_LOOKAHEAD && checkOnPlay) {
         checkOnPlay = false;
         pauseUntilReady(video);
       }
@@ -605,7 +607,7 @@
     window.addEventListener('keydown', onKeyDown, true);
     ensureOverlay();
     setupTranslator().catch((err) => translationFailed(err.message));
-    if (mode !== 'lookahead') return;
+    if (mode !== MODE_LOOKAHEAD) return;
     resetCues(getVideoId());
     timer = setInterval(tick, TICK_MS);
   }
@@ -648,7 +650,7 @@
         if (options) showLiveCaption(msg.text, msg.src);
         break;
       case 'cues':
-        if (mode === 'lookahead') onCues(msg);
+        if (mode === MODE_LOOKAHEAD) onCues(msg);
         break;
       case 'status':
         showStatus(msg);
@@ -658,6 +660,8 @@
         break;
       case 'translate-to':
         setTranslateTo(msg.translateTo);
+        break;
+      default:
         break;
     }
   });

@@ -117,8 +117,8 @@ test('every site file a page refers to is in the built site', () => {
     for (const lang of LANGUAGES) {
       const dir = lang.slug === 'en' ? out : join(out, lang.slug);
       const html = readFileSync(join(dir, 'index.html'), 'utf8');
-      const tags = html.match(/<(?:img src|a class="zoom"|link rel="(?:icon|stylesheet)")[^>]*>/g);
-      const files = tags.flatMap((tag) => [
+      const elements = html.match(/<(?:img src|a class="zoom"|link rel="(?:icon|stylesheet)")[^>]*>/g);
+      const files = elements.flatMap((tag) => [
         ...[...tag.matchAll(/ (?:src|href)="([^"]+)"/g)].map((m) => m[1]),
         ...[...tag.matchAll(/ srcset="([^"]+)"/g)].flatMap((m) => m[1].split(',').map((c) => c.trim().split(' ')[0])),
       ]);

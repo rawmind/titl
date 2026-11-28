@@ -6,6 +6,7 @@
   const BLOCK_SEC = 1;
   const STATE_MS = 500;
   const STALL_MS = 2000;
+  const HAVE_FUTURE_DATA = 3;
 
   let video = null;
   let stream = null;
@@ -22,7 +23,10 @@
   let orphaned = false;
   const capture = { reads: 0, blocks: 0, sent: 0, recaptures: 0, error: null, track: null };
 
-  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+  const sleep = (ms) =>
+    new Promise((r) => {
+      setTimeout(r, ms);
+    });
   const findPlayer = () => document.querySelector('#movie_player') ?? document.querySelector('.html5-video-player');
   const isAd = () => Boolean(findPlayer()?.classList.contains('ad-showing'));
   const videoId = () => new URL(location.href).searchParams.get('v');
@@ -69,11 +73,10 @@
     for (const ev of ['play', 'pause', 'seeked', 'ended', 'ratechange']) {
       v.addEventListener(ev, () => reportState(true));
     }
-    for (const ev of ['loadedmetadata', 'emptied']) {
-      v.addEventListener(ev, () => {
-        if (video === v) recapture();
-      });
-    }
+    const onSwap = () => {
+      if (video === v) recapture();
+    };
+    for (const ev of ['loadedmetadata', 'emptied']) v.addEventListener(ev, onSwap);
   }
 
   function closeReader() {
@@ -88,6 +91,7 @@
     closeReader();
     stream?.getTracks().forEach((t) => t.stop());
     stream = null;
+    if (run) flush(run.sampleRate);
     dropRun();
     capture.recaptures++;
   }
@@ -131,7 +135,10 @@
     sendChain = sendChain
       .then(async () => send({ ...msg, data: await encode(chunks, frames, sampleRate) }))
       .then(
-        () => capture.sent++,
+        () => {
+          capture.sent++;
+          capture.error = null;
+        },
         (err) => {
           capture.error = String(err?.message ?? err);
         },
@@ -193,7 +200,7 @@
           attach(v);
         }
         stream ??= v.captureStream();
-        const track = stream.getAudioTracks().filter((t) => t.readyState === 'live').at(-1);
+        const track = stream.getAudioTracks().findLast((t) => t.readyState === 'live');
         if (!track) {
           closeReader();
           stream = null;
@@ -209,7 +216,8 @@
         pendingRead ??= reader.read().catch(() => ({ done: true }));
         const result = await Promise.race([pendingRead, sleep(STALL_MS).then(() => null)]);
         if (!result) {
-          if (!video.paused && !video.seeking && !isAd()) recapture();
+          const missed = run ? video.currentTime - (run.t0 + (run.frames / run.sampleRate) * run.rate) : Infinity;
+          if (!video.paused && !video.seeking && video.readyState >= HAVE_FUTURE_DATA && !isAd() && missed > STALL_MS / 1000) recapture();
           continue;
         }
         pendingRead = null;

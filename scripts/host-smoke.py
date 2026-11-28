@@ -85,6 +85,7 @@ def main():
     assert reply["status"] == "ready", reply
     port = reply["port"]
     assert 10000 <= port <= 65535, reply
+    assert reply.get("model"), reply
     print(f"whisper-server ready on random port {port} in {time.time() - started:.1f} s")
 
     text = transcribe(port, wav_path, language)
@@ -93,12 +94,12 @@ def main():
 
     send(proc, {"cmd": "start", "host": "127.0.0.1"})
     again = receive(proc)
-    assert again == {"status": "ready", "port": port}, again
+    assert again == {"status": "ready", "port": port, "model": reply["model"]}, again
     print("second start reuses the running server")
 
     send(proc, {"cmd": "start", "host": "127.0.0.1", "port": COMPAT_PORT})
     compat = receive(proc)
-    assert compat == {"status": "ready", "port": COMPAT_PORT}, compat
+    assert (compat["status"], compat["port"]) == ("ready", COMPAT_PORT), compat
     assert expected.lower() in transcribe(COMPAT_PORT, wav_path, language).lower()
     print(f"explicit port {COMPAT_PORT} still honoured")
 

@@ -1,3 +1,5 @@
+import { CROATIAN, MODE, SERBIAN } from './settings.js';
+
 export function formatDebugInfo(sections) {
   return sections
     .map(([title, rows]) => {
@@ -19,7 +21,9 @@ const CPU_MIN_RATIO = 0.5;
 export function estimateBackend(timing) {
   if (!timing) return 'unknown: start subtitles once, or update the helper for the exact answer';
   const ratio = timing.requestMs / 1000 / timing.audioSec;
-  const guess = ratio <= GPU_MAX_RATIO ? 'probably GPU' : ratio >= CPU_MIN_RATIO ? 'probably CPU' : 'unclear';
+  let guess = 'unclear';
+  if (ratio <= GPU_MAX_RATIO) guess = 'probably GPU';
+  else if (ratio >= CPU_MIN_RATIO) guess = 'probably CPU';
   return `${guess} (estimated from speed, ${ratio.toFixed(2)}× real time; update the helper for the exact answer)`;
 }
 
@@ -53,7 +57,7 @@ function playback({ time, paused, ad }) {
 }
 
 export function describeLookahead(state, info, now = Date.now()) {
-  if (state?.mode !== 'lookahead' || state.status !== 'running') return [];
+  if (state?.mode !== MODE.LOOKAHEAD || state.status !== 'running') return [];
   if (!info) return [['problem', 'the background worker has no lookahead session; stop and start subtitles again']];
   const capture = info.scout?.capture;
   const t = info.transcriber ?? {};
@@ -77,7 +81,7 @@ export function describeLookahead(state, info, now = Date.now()) {
   ];
 }
 
-const SERBIAN_MODEL_LANGUAGES = ['sr', 'hr'];
+export const SERBIAN_MODEL_LANGUAGES = [SERBIAN, CROATIAN];
 
 function fileName(path) {
   return path?.split(/[\\/]/).at(-1);
@@ -89,12 +93,18 @@ export function modelName(path) {
 
 export function modelFor(helper, language) {
   if (!helper?.model) return null;
-  const serbian = SERBIAN_MODEL_LANGUAGES.includes(language) && helper.serbian_model;
-  return modelName(serbian || helper.model);
+  if (!SERBIAN_MODEL_LANGUAGES.includes(language)) return modelName(helper.model);
+  return modelName(helper.serbian_language_model ?? (helper.serbian_model || helper.model));
+}
+
+export function modelInUse(helper, state, language) {
+  if (state?.status === 'running' && state.serverModel && state.serverLanguage === language) return modelName(state.serverModel);
+  return modelFor(helper, language);
 }
 
 export function serbianOffer(helper, language) {
   if (!helper || helper.problem) return { show: false, model: null, reason: `hidden: helper ${helper?.problem ?? 'did not answer'}` };
+  if (helper.gpu) return { show: false, model: `not used: whisper-server runs on a GPU, Serbian uses ${modelName(helper.serbian_language_model) ?? 'the configured model'}`, reason: 'hidden: this machine has a GPU' };
   if (!('serbian_model' in helper)) {
     const model = helper.version ? `not used with ${fileName(helper.model) ?? 'this model'} (only with small)` : null;
     return { show: false, model, reason: helper.version ? 'hidden: the helper does not run small' : 'hidden: helper is older than this feature' };
@@ -102,11 +112,4 @@ export function serbianOffer(helper, language) {
   if (helper.serbian_model) return { show: false, model: helper.serbian_model, reason: 'hidden: already downloaded' };
   if (!SERBIAN_MODEL_LANGUAGES.includes(language)) return { show: false, model: 'not downloaded', reason: `hidden: spoken language is ${language}, not sr or hr` };
   return { show: true, model: 'not downloaded', reason: 'shown' };
-}
-
-export function translateGemmaOffer(helper, selected) {
-  const backend = helper?.backend;
-  if (backend?.startsWith('GPU')) return { show: true, reason: `shown: whisper-server runs on ${backend}` };
-  const why = backend ? `whisper-server runs on ${backend}` : 'no GPU detected yet (start subtitles once)';
-  return selected ? { show: true, reason: `shown because it is selected, but ${why}` } : { show: false, reason: `hidden: ${why}` };
 }

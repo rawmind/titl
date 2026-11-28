@@ -8,7 +8,7 @@ import {
   languageOptions,
   translationOptions,
 } from '../src/languages.js';
-import { DEFAULTS, validateSettings } from '../src/settings.js';
+import { DEFAULTS, SERBIAN, validLanguageTag, validateSettings } from '../src/settings.js';
 
 test('every Whisper language is a valid setting and listed once', () => {
   assert.equal(new Set(WHISPER_LANGUAGES).size, WHISPER_LANGUAGES.length);
@@ -16,9 +16,9 @@ test('every Whisper language is a valid setting and listed once', () => {
 });
 
 test('languages get readable names', () => {
-  assert.equal(languageName('sr'), 'Serbian');
+  assert.equal(languageName(SERBIAN), 'Serbian');
   assert.equal(languageName('jw'), 'Javanese');
-  assert.equal(languageLabel('sr'), 'Serbian · српски');
+  assert.equal(languageLabel(SERBIAN), 'Serbian · српски');
   assert.equal(languageLabel('en'), 'English');
   assert.ok(languageOptions().every(({ name, code }) => name !== code), 'every language has a name');
 });
@@ -27,7 +27,7 @@ test('options are sorted by English name and the default detects the language', 
   const names = languageOptions().map((o) => o.name);
   assert.deepEqual(names, [...names].sort((a, b) => a.localeCompare(b, 'en')));
   assert.equal(DEFAULTS.language, 'auto');
-  assert.ok(languageOptions().some((o) => o.code === 'sr'));
+  assert.ok(languageOptions().some((o) => o.code === SERBIAN));
 });
 
 test('translation targets are sorted by name, off by default, and are valid settings', () => {
@@ -42,4 +42,12 @@ test('translation targets are sorted by name, off by default, and are valid sett
     assert.equal(validateSettings({ ...DEFAULTS, translateTo: code }), null, code);
     assert.notEqual(languageName(code), code, code);
   }
+});
+
+test('translation targets are a language code with an optional region', () => {
+  for (const tag of ['en', 'fil', 'pt-BR', 'zh-Hans']) assert.equal(validLanguageTag(tag), true, tag);
+  for (const tag of ['', 'e', 'english', 'EN', 'pt-', 'pt-B', 'pt-BRAZIL', 'zh-Hans-CN', 'pt_BR']) assert.equal(validLanguageTag(tag), false, tag);
+  assert.equal(validateSettings({ ...DEFAULTS, translateTo: '' }), null);
+  assert.equal(validateSettings({ ...DEFAULTS, translateTo: 'pt-BR' }), null);
+  assert.equal(validateSettings({ ...DEFAULTS, translateTo: 'pt-' }), 'Unknown translation language');
 });

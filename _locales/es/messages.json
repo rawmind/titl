@@ -15,7 +15,7 @@
     "message": "URL del servidor"
   },
   "serverUrlHint": {
-    "message": "Solo se usa para un whisper-server que inicies tú, o si el asistente no está instalado. Con el inicio automático, Titl ejecuta su propio servidor en un puerto libre. Debe ser 127.0.0.1 o localhost."
+    "message": "Puedes ignorarlo mientras la opción de abajo esté activada. Solo sirve si ejecutas tu propio whisper-server: su dirección en este equipo (127.0.0.1 o localhost)."
   },
   "autoStart": {
     "message": "Iniciar whisper-server automáticamente si no se está ejecutando (requiere <code>titl install</code>)"
@@ -36,7 +36,7 @@
     "message": "En vivo — transcribe lo que se reproduce (subtítulos unos segundos tarde)"
   },
   "modeHint": {
-    "message": "Las emisiones en directo siempre usan el modo en vivo."
+    "message": "Anticipado escucha el vídeo un poco por delante de ti en una pestaña oculta y silenciada, así cada línea aparece a tiempo. En directo escucha lo mismo que tú, así que las líneas llegan unos segundos tarde. Las emisiones en directo siempre usan el modo en directo."
   },
   "skipAds": {
     "message": "Pulsar «Omitir anuncio» en la pestaña oculta cuando YouTube lo ofrezca"
@@ -272,14 +272,8 @@
   "llmModel": {
     "message": "Nombre del modelo (opcional con llama-server, p. ej. gemma3:4b para Ollama)"
   },
-  "engineTranslateGemma": {
-    "message": "TranslateGemma 4B (local)"
-  },
   "sentenceTranslation": {
     "message": "Experimental: traducir oraciones completas (solo en modo anticipado)"
-  },
-  "translateGemmaHint": {
-    "message": "El modelo abierto de traducción de Google. Usa unos 4 GB de memoria: necesita al menos 8 GB de RAM. Es rápido en Apple Silicon o con una GPU de 4 GB de VRAM o más; solo con la CPU funciona, pero más lento. Traduce cada línea por separado, sin las líneas de alrededor."
   },
   "llmHint": {
     "message": "Cualquier servidor compatible con OpenAI en este equipo: llama-server (<code>llama-server -hf ggml-org/gemma-3-4b-it-GGUF --port 8081</code>, unos 2,5 GB), Ollama (<code>http://127.0.0.1:11434/v1</code>) o LM Studio (<code>http://127.0.0.1:1234/v1</code>). Debe estar en 127.0.0.1 o localhost."
@@ -317,7 +311,40 @@
   "serbianModelRestarted": {
     "message": "Instalado. Los subtítulos se reiniciaron con él."
   },
+  "serbianModelRestartFailed": {
+    "message": "Instalado, pero no se pudieron reiniciar los subtítulos: $1"
+  },
   "serbianModelFailed": {
     "message": "Error al descargar: $1. Titl seguirá usando Whisper small."
+  },
+  "autoStartHint": {
+    "message": "Recomendado. Titl inicia el reconocimiento de voz en este equipo cuando activas los subtítulos. Desactívalo solo si ejecutas whisper-server por tu cuenta."
+  },
+  "skipAdsHint": {
+    "message": "Solo en modo anticipado. Salta los anuncios en la pestaña oculta para que los subtítulos estén listos antes. No afecta a los anuncios que ves tú."
+  },
+  "showEarlyHint": {
+    "message": "Solo en modo anticipado. Muestra cada línea un momento antes de que se diga, para que te dé tiempo a leerla. Súbelo si las líneas llegan tarde."
+  },
+  "minLeadHint": {
+    "message": "Solo en modo anticipado. Si los subtítulos se retrasan, el vídeo se pausa un momento hasta que se ponen al día. 0 significa no pausar nunca."
+  },
+  "llmUrlHint": {
+    "message": "Dónde se encuentra el programa del modelo de lenguaje en este equipo."
+  },
+  "llmModelHint": {
+    "message": "Qué modelo debe usar ese programa. Déjalo vacío si solo tiene uno."
+  },
+  "liveWindowHint": {
+    "message": "Solo en modo en directo. Cuántos segundos de sonido escucha Titl de una vez. Más es más preciso, pero un poco más tarde."
+  },
+  "liveStepHint": {
+    "message": "Solo en modo en directo. Cada cuánto se actualizan los subtítulos. Menos actualiza más a menudo, pero exige más al equipo."
+  },
+  "maxWindowHint": {
+    "message": "El tramo de sonido más largo que se procesa de una vez. Si los subtítulos en directo se retrasan más, Titl salta hacia delante para ponerse al día."
+  },
+  "lagThresholdHint": {
+    "message": "Solo en modo en directo. Titl te avisa cuando los subtítulos van tantos segundos por detrás de lo que oyes."
   }
 }

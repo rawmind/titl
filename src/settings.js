@@ -1,10 +1,17 @@
+export const AUTO = 'auto';
+export const SERBIAN = 'sr';
+export const CROATIAN = 'hr';
+export const ENGINE = Object.freeze({ CHROME: 'chrome', LLM: 'llm' });
+export const MODE = Object.freeze({ LOOKAHEAD: 'lookahead', LIVE: 'live' });
+export const SCRIPT = Object.freeze({ LATIN: 'latin', CYRILLIC: 'cyrillic', ORIGINAL: 'original' });
+
 export const DEFAULTS = {
   serverUrl: 'http://127.0.0.1:8080/inference',
   autoStartServer: true,
-  language: 'auto',
-  script: 'latin',
+  language: AUTO,
+  script: SCRIPT.LATIN,
   translateTo: '',
-  translationEngine: 'chrome',
+  translationEngine: ENGINE.CHROME,
   llmUrl: 'http://127.0.0.1:8081/v1',
   llmModel: '',
   sentenceTranslation: false,
@@ -12,7 +19,7 @@ export const DEFAULTS = {
   blurTranslation: false,
   subtitleSize: 100,
   skipAds: false,
-  mode: 'lookahead',
+  mode: MODE.LOOKAHEAD,
   showEarlySec: 0.3,
   minLeadSec: 3,
   maxLeadSec: 45,
@@ -25,12 +32,8 @@ export const DEFAULTS = {
   requestTimeoutSec: 30,
 };
 
-export const LLM_ENGINES = ['llm', 'translategemma'];
-export const TRANSLATEGEMMA_URL = 'http://127.0.0.1:11434/v1';
-export const TRANSLATEGEMMA_MODEL = 'translategemma:4b';
-
-export function usesLlm(engine) {
-  return LLM_ENGINES.includes(engine);
+export function scriptFor(config) {
+  return config.language === SERBIAN ? config.script : DEFAULTS.script;
 }
 
 export async function loadSettings() {
@@ -47,16 +50,21 @@ export function isLocalUrl(url) {
   }
 }
 
+export function validLanguageTag(tag) {
+  const [language, region, ...rest] = tag.split('-');
+  return /^[a-z]{2,3}$/.test(language) && (region === undefined || /^[A-Za-z]{2,4}$/.test(region)) && rest.length === 0;
+}
+
 export function validateSettings(s) {
   if (!isLocalUrl(s.serverUrl)) return 'Server URL must be http://127.0.0.1 or http://localhost';
   if (!/^([a-z]{2,3}|auto)$/.test(s.language)) return 'Language must be a Whisper language code, e.g. "sr"';
-  if (!['latin', 'cyrillic', 'original'].includes(s.script)) return 'Unknown script';
-  if (!['lookahead', 'live'].includes(s.mode)) return 'Unknown mode';
-  if (!/^([a-z]{2,3}(-[A-Za-z]{2,4})?)?$/.test(s.translateTo)) return 'Unknown translation language';
+  if (!Object.values(SCRIPT).includes(s.script)) return 'Unknown script';
+  if (!Object.values(MODE).includes(s.mode)) return 'Unknown mode';
+  if (s.translateTo && !validLanguageTag(s.translateTo)) return 'Unknown translation language';
   if (!(s.subtitleSize >= 50 && s.subtitleSize <= 300)) return 'Subtitle size must be between 50% and 300%';
-  if (!['chrome', ...LLM_ENGINES].includes(s.translationEngine)) return 'Unknown translator';
-  if (usesLlm(s.translationEngine) && !isLocalUrl(s.llmUrl)) return 'Model API URL must be http://127.0.0.1 or http://localhost';
-  if (usesLlm(s.translationEngine) && !/^[\w.:/@-]*$/.test(s.llmModel)) return 'Model name may only contain letters, digits and . : / @ - _';
+  if (!Object.values(ENGINE).includes(s.translationEngine)) return 'Unknown translator';
+  if (s.translationEngine === ENGINE.LLM && !isLocalUrl(s.llmUrl)) return 'Model API URL must be http://127.0.0.1 or http://localhost';
+  if (s.translationEngine === ENGINE.LLM && !/^[\w.:/@-]*$/.test(s.llmModel)) return 'Model name may only contain letters, digits and . : / @ - _';
   if (!(s.minLeadSec >= 0 && s.maxLeadSec > s.minLeadSec + s.lookaheadWindowSec)) {
     return 'Max lead must exceed min lead plus the lookahead window';
   }
@@ -67,4 +75,4 @@ export function validateSettings(s) {
   return null;
 }
 
-export const TRANSLATOR_SOURCE_FALLBACK = { sr: 'hr', bs: 'hr' };
+export const TRANSLATOR_SOURCE_FALLBACK = { [SERBIAN]: CROATIAN, bs: CROATIAN };

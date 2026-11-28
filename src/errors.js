@@ -26,6 +26,6 @@ export function describeErrors(list) {
   if (!Array.isArray(list)) return [];
   return list
     .slice(-MAX_ERRORS)
-    .reverse()
+    .toReversed()
     .map((e) => [`${clock(e.at)} ${e.source}`, e.count > 1 ? `${e.message} (×${e.count})` : e.message]);
 }

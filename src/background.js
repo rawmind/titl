@@ -1,8 +1,7 @@
-import { loadSettings, validateSettings } from './settings.js';
+import { AUTO, MODE, loadSettings, validateSettings } from './settings.js';
 import { LookaheadSession } from './lookahead.js';
 import { resolveServer } from './server.js';
 import { splitTranslation, translateWithLlm } from './llm.js';
-import { AUTO } from './detect.js';
 import { pushError } from './errors.js';
 
 const OFFSCREEN_URL = 'src/offscreen.html';
@@ -81,8 +80,9 @@ async function start(tabId) {
   if (invalid) throw new Error(invalid);
 
   await setState({ status: 'starting', language: null, timing: null });
+  let serverModel;
   try {
-    config.serverUrl = await resolveServer(config);
+    ({ url: config.serverUrl, model: serverModel } = await resolveServer(config));
   } catch (err) {
     await setState({ status: 'idle' });
     throw err;
@@ -90,7 +90,7 @@ async function start(tabId) {
 
   await ensureContentScript(tabId);
   const info = await chrome.tabs.sendMessage(tabId, { type: 'info' });
-  const mode = config.mode === 'lookahead' && info?.videoId && !info.live ? 'lookahead' : 'live';
+  const mode = config.mode === MODE.LOOKAHEAD && info?.videoId && !info.live ? MODE.LOOKAHEAD : MODE.LIVE;
 
   await sendToTab(tabId, {
     type: 'overlay-start',
@@ -107,7 +107,7 @@ async function start(tabId) {
       subtitleSize: config.subtitleSize,
     },
   });
-  if (mode === 'lookahead') {
+  if (mode === MODE.LOOKAHEAD) {
     lookahead = new LookaheadSession(tabId, config, {
       onLanguage: announceLanguage,
       onTiming: (timing) => setState({ timing }),
@@ -122,6 +122,8 @@ async function start(tabId) {
     mode,
     scoutTabId: lookahead?.scoutTabId ?? null,
     serverUrl: config.serverUrl,
+    serverModel,
+    serverLanguage: config.language,
     ...(config.language === AUTO ? {} : { language: config.language }),
     status: 'running',
     lag: 0,
@@ -145,6 +147,33 @@ async function stop() {
   await sendToTab(tabId, { type: 'overlay-stop' });
 }
 
+async function restart() {
+  const { tabId, status } = await getState();
+  if (status !== 'running' || tabId == null) return { restarted: false };
+  await stop();
+  await start(tabId);
+  return { restarted: true };
+}
+
+async function forwardTranslateTo(translateTo) {
+  const { tabId, status } = await getState();
+  if (status === 'running') await sendToTab(tabId, { type: 'translate-to', translateTo });
+}
+
+async function relayStatus(msg) {
+  if (msg.error) recordError('live transcription', msg.error);
+  const { tabId } = await setState({ lag: msg.lag, delayed: msg.delayed, error: msg.error });
+  return sendToTab(tabId, { type: 'status', lag: msg.lag, delayed: msg.delayed, error: msg.error });
+}
+
+async function translateForTab(msg) {
+  const settings = await loadSettings();
+  const config = { ...settings, language: msg.source ?? settings.language };
+  if (!Array.isArray(msg.parts)) return { translation: await translateWithLlm(config, msg) };
+  const translation = await translateWithLlm(config, { text: msg.parts.join(' '), before: msg.before });
+  return { translations: splitTranslation(translation, msg.parts) };
+}
+
 async function handle(msg, sender) {
   const fromTab = sender.tab?.id;
   switch (msg.type) {
@@ -154,21 +183,11 @@ async function handle(msg, sender) {
       return stop();
     case 'debug':
       return { lookahead: lookahead?.debugInfo() ?? null };
-    case 'restart': {
-      const { tabId, status } = await getState();
-      if (status !== 'running' || tabId == null) return { restarted: false };
-      await stop();
-      await start(tabId);
-      return { restarted: true };
-    }
+    case 'restart':
+      return restart();
 
-    case 'llm-translate': {
-      const settings = await loadSettings();
-      const language = msg.source ?? settings.language;
-      if (!Array.isArray(msg.parts)) return { translation: await translateWithLlm({ ...settings, language }, msg) };
-      const translation = await translateWithLlm({ ...settings, language }, { text: msg.parts.join(' '), before: msg.before });
-      return { translations: splitTranslation(translation, msg.parts) };
-    }
+    case 'llm-translate':
+      return translateForTab(msg);
 
     case 'split-translation': {
       return { translations: splitTranslation(msg.translation, msg.parts) };
@@ -181,21 +200,15 @@ async function handle(msg, sender) {
       await setState({ timing: msg.timing });
       return;
 
-    case 'translate-to': {
-      const { tabId, status } = await getState();
-      if (status === 'running') await sendToTab(tabId, { type: 'translate-to', translateTo: msg.translateTo });
-      return;
-    }
+    case 'translate-to':
+      return forwardTranslateTo(msg.translateTo);
 
     case 'caption': {
       const { tabId } = await getState();
       return sendToTab(tabId, { type: 'caption', text: msg.text, src: msg.src });
     }
-    case 'status': {
-      if (msg.error) recordError('live transcription', msg.error);
-      const { tabId } = await setState({ lag: msg.lag, delayed: msg.delayed, error: msg.error });
-      return sendToTab(tabId, { type: 'status', lag: msg.lag, delayed: msg.delayed, error: msg.error });
-    }
+    case 'status':
+      return relayStatus(msg);
 
     case 'main-state':
       if (lookahead && fromTab === lookahead.mainTabId) lookahead.onMainState(msg);
@@ -209,6 +222,8 @@ async function handle(msg, sender) {
     case 'report-error':
       recordError(msg.source, msg.message);
       return;
+    default:
+      return null;
   }
 }
 
@@ -235,9 +250,12 @@ chrome.tabs.onRemoved.addListener(async (tabId) => {
   if (tabId === mainTabId || tabId === scoutTabId) await stop();
 });
 
-getState().then((state) => {
-  if (state.status === 'running' && state.mode === 'lookahead' && !lookahead) stop();
-});
+getState()
+  .then((state) => {
+    if (state.status === 'running' && state.mode === MODE.LOOKAHEAD && !lookahead) return stop();
+    return null;
+  })
+  .catch((err) => recordError('background', err));
 
 async function closeStrayLookaheadTabs() {
   const groups = [

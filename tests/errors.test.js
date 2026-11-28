@@ -30,7 +30,7 @@ test('long messages, sources and multi-line text are clipped to one bounded line
 
 test('a stored list that is corrupt or oversized is handled', () => {
   assert.equal(pushError(undefined, { source: 's', message: 'm', at: 0 }).length, 1);
-  assert.equal(pushError(Array(50).fill({ source: 'a', message: 'b', at: 0, count: 1 }), { source: 's', message: 'm', at: 0 }).length, MAX_ERRORS);
+  assert.equal(pushError(Array.from({ length: 50 }, () => ({ source: 'a', message: 'b', at: 0, count: 1 })), { source: 's', message: 'm', at: 0 }).length, MAX_ERRORS);
   assert.equal(pushError([], { source: '', message: '', at: 0 })[0].message, 'unknown error');
   assert.deepEqual(describeErrors(null), []);
 });

@@ -1,7 +1,7 @@
 import { RingBuffer, rms } from './audio.js';
 import { Pace, SAMPLE_RATE, transcribe } from './whisper.js';
 import { Transcript, applyScript, cleanText, translationSource } from './text.js';
-import { isLocalUrl } from './settings.js';
+import { SERBIAN, isLocalUrl, scriptFor } from './settings.js';
 import { LanguageLock } from './detect.js';
 
 const TICK_MS = 250;
@@ -88,17 +88,17 @@ function tick() {
   const { config, ring } = s;
   const end = ring.total;
   const overlap = (config.windowSec - config.stepSec) * SAMPLE_RATE;
-  let start = s.lastEnd === 0 ? 0 : s.lastEnd - overlap;
-  if (end - start < config.windowSec * SAMPLE_RATE) return;
+  let from = s.lastEnd === 0 ? 0 : s.lastEnd - overlap;
+  if (end - from < config.windowSec * SAMPLE_RATE) return;
 
   const maxLen = config.maxWindowSec * SAMPLE_RATE;
-  if (end - start > maxLen) {
-    start = end - maxLen;
+  if (end - from > maxLen) {
+    from = end - maxLen;
     s.transcript.reset();
   }
   s.lastEnd = end;
 
-  const samples = ring.slice(start, end);
+  const samples = ring.slice(from, end);
   if (rms(samples) < config.silenceRms) return;
 
   s.busy = true;
@@ -111,7 +111,7 @@ function tick() {
       if (lock.observe(result)) send({ type: 'language', language: lock.current });
       const raw = result.text ?? '';
       const language = lock.current;
-      const scripted = language === 'sr' ? applyScript(raw, config.script) : raw;
+      const scripted = language === SERBIAN ? applyScript(raw, scriptFor(config)) : raw;
       const text = s.transcript.append(cleanText(scripted));
       if (text) send({ type: 'caption', text, src: translationSource(text, language) });
       const lag = (ring.total - end) / SAMPLE_RATE;
