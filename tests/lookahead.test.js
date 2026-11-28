@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { LookaheadTranscriber } from '../src/lookahead.js';
 import { Coverage } from '../src/coverage.js';
 import { splitCue } from '../src/text.js';
-import { DEFAULTS } from '../src/settings.js';
+import { AUTO, DEFAULTS, SCRIPT, SERBIAN } from '../src/settings.js';
 
 const SR = 16000;
 const loud = (sec) => Float32Array.from({ length: sec * SR }, (_, i) => 0.3 * Math.sin(i / 5));
@@ -95,7 +95,7 @@ test('finish flushes a short final window', async () => {
 
 test('Cyrillic cues carry Latin source text for the translator', async () => {
   const t = new LookaheadTranscriber(
-    { ...DEFAULTS, language: 'sr', script: 'cyrillic' },
+    { ...DEFAULTS, language: SERBIAN, script: SCRIPT.CYRILLIC },
     {
       transcribe: async () => ({ segments: [{ start: 0, end: 2, text: 'Dobar dan.' }] }),
       onCues: (cues) => {
@@ -134,7 +134,7 @@ test('auto language: detected Serbian gets the chosen script and is sent until l
   const detected = [];
   const emitted = [];
   const t = new LookaheadTranscriber(
-    { ...DEFAULTS, language: 'auto', script: 'latin' },
+    { ...DEFAULTS, language: AUTO, script: 'latin' },
     {
       transcribe: async (_samples, language) => {
         requested.push(language);
@@ -149,8 +149,8 @@ test('auto language: detected Serbian gets the chosen script and is sent until l
     t.addAudio({ t0: i, rate: 1, samples: loud(1) });
     await flush();
   }
-  assert.deepEqual(requested.slice(0, 4), ['auto', 'auto', 'auto', 'sr']);
-  assert.deepEqual(detected, ['sr']);
+  assert.deepEqual(requested.slice(0, 4), [AUTO, AUTO, AUTO, SERBIAN]);
+  assert.deepEqual(detected, [SERBIAN]);
   assert.equal(emitted[0].text, 'Dobar dan.');
 });
 

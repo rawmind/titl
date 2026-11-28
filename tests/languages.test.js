@@ -8,7 +8,7 @@ import {
   languageOptions,
   translationOptions,
 } from '../src/languages.js';
-import { DEFAULTS, validLanguageTag, validateSettings } from '../src/settings.js';
+import { DEFAULTS, SERBIAN, validLanguageTag, validateSettings } from '../src/settings.js';
 
 test('every Whisper language is a valid setting and listed once', () => {
   assert.equal(new Set(WHISPER_LANGUAGES).size, WHISPER_LANGUAGES.length);
@@ -16,9 +16,9 @@ test('every Whisper language is a valid setting and listed once', () => {
 });
 
 test('languages get readable names', () => {
-  assert.equal(languageName('sr'), 'Serbian');
+  assert.equal(languageName(SERBIAN), 'Serbian');
   assert.equal(languageName('jw'), 'Javanese');
-  assert.equal(languageLabel('sr'), 'Serbian · српски');
+  assert.equal(languageLabel(SERBIAN), 'Serbian · српски');
   assert.equal(languageLabel('en'), 'English');
   assert.ok(languageOptions().every(({ name, code }) => name !== code), 'every language has a name');
 });
@@ -27,7 +27,7 @@ test('options are sorted by English name and the default detects the language', 
   const names = languageOptions().map((o) => o.name);
   assert.deepEqual(names, [...names].sort((a, b) => a.localeCompare(b, 'en')));
   assert.equal(DEFAULTS.language, 'auto');
-  assert.ok(languageOptions().some((o) => o.code === 'sr'));
+  assert.ok(languageOptions().some((o) => o.code === SERBIAN));
 });
 
 test('translation targets are sorted by name, off by default, and are valid settings', () => {

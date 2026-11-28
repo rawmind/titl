@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { buildMessages, chatUrl, cleanTranslation, translateWithLlm } from '../src/llm.js';
-import { DEFAULTS, validateSettings } from '../src/settings.js';
+import { DEFAULTS, SERBIAN, validateSettings } from '../src/settings.js';
 
 test('chat URL accepts a server root, a /v1 base or the full endpoint', () => {
   assert.equal(chatUrl('http://127.0.0.1:8081'), 'http://127.0.0.1:8081/v1/chat/completions');
@@ -14,7 +14,7 @@ test('prompt names both languages and carries the surrounding lines', () => {
     text: 'da je ovo veoma važno',
     before: [{ text: 'Mislim', translation: 'I think' }, { text: 'Dobro veče', translation: '' }],
     after: ['za našu ekonomiju.'],
-    source: 'sr',
+    source: SERBIAN,
     target: 'en',
   });
   assert.match(system.content, /from Serbian to English/);
@@ -33,7 +33,7 @@ test('prompt names both languages and carries the surrounding lines', () => {
 });
 
 test('prompt without context is just the current line', () => {
-  const [, user] = buildMessages({ text: 'Zdravo', source: 'sr', target: 'en' });
+  const [, user] = buildMessages({ text: 'Zdravo', source: SERBIAN, target: 'en' });
   assert.equal(user.content, 'Current line (translate this):\nZdravo');
 });
 

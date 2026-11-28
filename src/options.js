@@ -1,9 +1,10 @@
-import { DEFAULTS, TRANSLATOR_SOURCE_FALLBACK, isLocalUrl, loadSettings, validateSettings } from './settings.js';
+import { describeErrors } from './errors.js';
+import { AUTO, DEFAULTS, ENGINE, SERBIAN, TRANSLATOR_SOURCE_FALLBACK, isLocalUrl, loadSettings, validateSettings } from './settings.js';
 import { languageOptions, translationOptions } from './languages.js';
 import { localizePage, t, uiLocale } from './i18n.js';
 import { translateWithLlm } from './llm.js';
-import { HOST_NAME } from './server.js';
-import { browserFromBrands, browserName, describeTiming, estimateBackend, formatDebugInfo } from './debug.js';
+import { HOST_NAME, isServerUp } from './server.js';
+import { browserFromBrands, browserName, describeLookahead, describeTiming, estimateBackend, formatDebugInfo, modelInUse, modelName, SERBIAN_MODEL_LANGUAGES, serbianOffer } from './debug.js';
 
 const $ = (id) => document.getElementById(id);
 const INSTALL_TIMEOUT_MS = 60_000;
@@ -18,14 +19,14 @@ function fill(settings) {
   }
 }
 
-const SCRIPT_ROW_LANGUAGES = new Set(['sr', 'auto']);
 
 function syncScriptRow() {
-  $('scriptRow').hidden = !SCRIPT_ROW_LANGUAGES.has($('language').value);
+  $('scriptRow').hidden = $('language').value !== SERBIAN;
 }
 
 function syncEngineRows() {
-  const llm = $('translationEngine').value === 'llm';
+  const engine = $('translationEngine').value;
+  const llm = engine === ENGINE.LLM;
   $('llmRows').hidden = !llm;
   $('llmUrl').disabled = $('llmModel').disabled = !llm;
   $('chromeHint').hidden = llm;
@@ -60,6 +61,7 @@ $('form').addEventListener('submit', async (e) => {
   await chrome.storage.local.set({ settings });
   say($('message'), t('saved'), true);
   const res = await chrome.runtime.sendMessage({ target: 'background', type: 'restart' }).catch(() => null);
+  slowDebugInfo = null;
   if (res?.restarted) say($('message'), t('savedApplied'), true);
   else if (res && !res.ok) say($('message'), t('savedRestartFailed', res.error), false);
 });
@@ -99,10 +101,10 @@ $('prepareTranslation').addEventListener('click', async () => {
 async function prepareTranslation() {
   const out = $('translationResult');
   const chosen = $('language').value.trim();
-  const language = chosen === 'auto' ? 'sr' : chosen;
+  const language = chosen === AUTO ? SERBIAN : chosen;
   const target = $('translateTo').value;
   if (!target) return say(out, t('chooseTarget'), false);
-  if ($('translationEngine').value === 'llm') return testLlm(out, language, target);
+  if ($('translationEngine').value === ENGINE.LLM) return testLlm(out, language, target);
   if (!('Translator' in self)) return say(out, t('translatorUnavailableHere'), false);
   try {
     let pair = null;
@@ -164,13 +166,76 @@ async function testLlm(out, language, target) {
 }
 
 localizePage();
-$('language').add(new Option(t('detectLanguage'), 'auto'));
+$('language').add(new Option(t('detectLanguage'), AUTO));
 for (const { code, label } of languageOptions(uiLocale())) $('language').add(new Option(label, code));
 for (const { code, label } of translationOptions(uiLocale())) $('translateTo').add(new Option(label, code));
 fill(await loadSettings());
 syncScriptRow();
 syncEngineRows();
 $('language').addEventListener('change', syncScriptRow);
+$('language').addEventListener('change', syncSerbianOffer);
+$('downloadSerbian').addEventListener('click', downloadSerbianModel);
+
+let serbianHelper = null;
+let serbianState = null;
+let serbianDownloading = false;
+
+function syncSerbianOffer() {
+  const model = modelInUse(serbianHelper, serbianState, $('language').value);
+  $('modelInUse').hidden = !model;
+  if (model) $('modelInUse').textContent = t('modelInUse', model);
+  const { show } = serbianOffer(serbianHelper, $('language').value);
+  $('serbianOffer').hidden = !show && !serbianDownloading;
+  if (show && !serbianDownloading) $('downloadSerbian').hidden = false;
+}
+
+async function refreshSerbianOffer() {
+  serbianHelper = await helperInfo();
+  ({ state: serbianState } = await chrome.storage.session.get('state'));
+  syncSerbianOffer();
+}
+
+const MODEL_STATE_KEYS = ['status', 'serverModel', 'serverLanguage'];
+
+chrome.storage.onChanged.addListener((changes, area) => {
+  if (area !== 'session' || !changes.state) return;
+  const { oldValue: before, newValue: after } = changes.state;
+  if (MODEL_STATE_KEYS.every((key) => before?.[key] === after?.[key])) return;
+  serbianState = after;
+  syncSerbianOffer();
+});
+
+async function downloadSerbianModel() {
+  const button = $('downloadSerbian');
+  const out = $('serbianResult');
+  button.disabled = true;
+  serbianDownloading = true;
+  say(out, t('downloadingSerbianModel'), true);
+  try {
+    const res = await chrome.runtime.sendNativeMessage(HOST_NAME, { cmd: 'downloadSerbianModel' });
+    if (res?.status !== 'downloaded') throw new Error(res?.error ?? 'no answer');
+    serbianHelper = { ...serbianHelper, serbian_model: res.path, serbian_language_model: res.path };
+    button.hidden = true;
+    syncSerbianOffer();
+    slowDebugInfo = null;
+    const saved = await loadSettings();
+    if (!SERBIAN_MODEL_LANGUAGES.includes(saved.language)) return say(out, t('serbianModelReady'), true);
+    const restart = await chrome.runtime.sendMessage({ target: 'background', type: 'restart' }).catch((err) => ({ ok: false, error: err.message }));
+    if (restart?.restarted) say(out, t('serbianModelRestarted'), true);
+    else if (restart && !restart.ok) say(out, t('serbianModelRestartFailed', restart.error), false);
+    else say(out, t('serbianModelReady'), true);
+  } catch (err) {
+    say(out, t('serbianModelFailed', err.message), false);
+  } finally {
+    button.disabled = false;
+    serbianDownloading = false;
+  }
+}
+
+refreshSerbianOffer();
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible' && !serbianDownloading) refreshSerbianOffer();
+});
 $('translationEngine').addEventListener('change', syncEngineRows);
 
 async function helperInfo() {
@@ -185,8 +250,8 @@ async function helperInfo() {
 
 async function translatorInfo(settings) {
   if (!('Translator' in self)) return 'not available in this browser';
-  if (!settings.translateTo || settings.translationEngine !== 'chrome') return 'not in use';
-  const language = settings.language === 'auto' ? 'sr' : settings.language;
+  if (!settings.translateTo || settings.translationEngine !== ENGINE.CHROME) return 'not in use';
+  const language = settings.language === AUTO ? SERBIAN : settings.language;
   const results = [];
   for (const source of [language, TRANSLATOR_SOURCE_FALLBACK[language]]) {
     if (!source || source === settings.translateTo) continue;
@@ -213,57 +278,120 @@ function onOff(value) {
   return value ? 'on' : 'off';
 }
 
+async function lookaheadInfo() {
+  try {
+    const res = await chrome.runtime.sendMessage({ target: 'background', type: 'debug' });
+    return res?.lookahead ?? null;
+  } catch {
+    return null;
+  }
+}
+
+async function serverAnswers(serverUrl) {
+  if (!serverUrl) return null;
+  return (await isServerUp(serverUrl)) ? 'yes' : 'no';
+}
+
+const SLOW_DEBUG_MS = 10_000;
+let slowDebugInfo = null;
+let slowDebugAt = 0;
+
+function helperRows(helper, state) {
+  const offer = serbianOffer(helper, $('language').value);
+  return [
+    ['problem', helper.problem],
+    ['version', helper.version],
+    ['processor', helper.arch],
+    ['helper build', helper.helper_arch && helper.helper_arch !== helper.arch ? `${helper.helper_arch} (emulated)` : null],
+    ['runs on', helper.backend ?? (helper.version ? 'unknown (start subtitles once)' : estimateBackend(state?.timing))],
+    ['threads', helper.threads],
+    ['whisper-server', helper.server],
+    ['model', helper.model],
+    ['model for the spoken language', modelInUse(helper, state, $('language').value)],
+    ['model the server last loaded', modelName(helper.server_model)],
+    ['Serbian model', offer.model],
+    ['Serbian model offer', offer.reason],
+    ['extra flags', helper.args?.join(' ')],
+    ['setup problem', helper.config_error],
+    ['log', helper.log],
+  ];
+}
+
+function sessionRows(settings, state, answers) {
+  return [
+    ['status', state?.status ?? 'idle'],
+    ['mode', state?.mode],
+    ['server', state?.serverUrl],
+    ['server model', state?.status === 'running' ? modelName(state.serverModel) : null],
+    ['server answers', answers],
+    ['detected language', settings.language === AUTO ? state?.language : null],
+    ['last request', describeTiming(state?.timing)],
+    ['short audio context', onOff(state?.timing ? Boolean(state.timing.shortContext) : null)],
+    ['error', state?.error],
+  ];
+}
+
 async function collectDebugInfo() {
   const settings = await loadSettings();
   const manifest = chrome.runtime.getManifest();
   const platform = await chrome.runtime.getPlatformInfo();
-  const { state } = await chrome.storage.session.get('state');
-  const [helper, translator, browser] = await Promise.all([helperInfo(), translatorInfo(settings), browserVersion()]);
+  const { state, errors } = await chrome.storage.session.get(['state', 'errors']);
+  if (Date.now() - slowDebugAt > SLOW_DEBUG_MS) slowDebugInfo = null;
+  if (!slowDebugInfo) slowDebugAt = Date.now();
+  slowDebugInfo ??= Promise.all([
+    helperInfo(),
+    translatorInfo(settings),
+    browserVersion(),
+    serverAnswers(state?.status === 'running' ? state.serverUrl : null),
+  ]);
+  const [[helper, translator, browser, answers], lookahead] = await Promise.all([slowDebugInfo, lookaheadInfo()]);
   return formatDebugInfo([
     ['Titl', [['version', manifest.version], ['extension id', chrome.runtime.id], ['interface language', uiLocale()]]],
     ['Browser', [['browser', browser], ['system', `${platform.os} ${platform.arch}`]]],
     ['Settings', [
       ['mode', settings.mode],
       ['spoken language', settings.language],
-      ['Serbian script', settings.script],
+      ['Serbian script', settings.language === SERBIAN ? settings.script : null],
       ['translate to', settings.translateTo || 'off'],
       ['translator', settings.translationEngine],
       ['start whisper-server automatically', settings.autoStartServer],
       ['server URL', settings.autoStartServer ? null : settings.serverUrl],
     ]],
-    ['Helper', [
-      ['problem', helper.problem],
-      ['version', helper.version],
-      ['processor', helper.arch],
-      ['helper build', helper.helper_arch && helper.helper_arch !== helper.arch ? `${helper.helper_arch} (emulated)` : null],
-      ['runs on', helper.backend ?? (helper.version ? 'unknown (start subtitles once)' : estimateBackend(state?.timing))],
-      ['threads', helper.threads],
-      ['whisper-server', helper.server],
-      ['model', helper.model],
-      ['extra flags', helper.args?.join(' ')],
-      ['setup problem', helper.config_error],
-      ['log', helper.log],
-    ]],
-    ['Session', [
-      ['status', state?.status ?? 'idle'],
-      ['mode', state?.mode],
-      ['server', state?.serverUrl],
-      ['detected language', settings.language === 'auto' ? state?.language : null],
-      ['last request', describeTiming(state?.timing)],
-      ['short audio context', onOff(state?.timing ? Boolean(state.timing.shortContext) : null)],
-      ['error', state?.error],
-    ]],
+    ['Helper', helperRows(helper, state)],
+    ['Session', sessionRows(settings, state, answers)],
+    ['Lookahead', describeLookahead(state, lookahead)],
     ["Chrome's translator", [['availability', translator]]],
+    ['Last errors', describeErrors(errors)],
   ]);
 }
 
+let debugTimer = null;
+let debugRun = 0;
+
 async function showDebugInfo() {
-  if (!$('debug').open) return;
-  $('debugText').textContent = '…';
-  $('debugText').textContent = await collectDebugInfo();
+  clearTimeout(debugTimer);
+  const run = ++debugRun;
+  if (!$('debug').open) {
+    slowDebugInfo = null;
+    return;
+  }
+  if (document.hidden) return;
+  const pre = $('debugText');
+  if (!pre.textContent) pre.textContent = '…';
+  const text = await collectDebugInfo().catch((err) => `Debug info failed: ${err?.message ?? err}`);
+  if (run !== debugRun || !$('debug').open || document.hidden) return;
+  if (pre.textContent !== text) {
+    const scroll = pre.scrollTop;
+    pre.textContent = text;
+    pre.scrollTop = scroll;
+  }
+  debugTimer = setTimeout(showDebugInfo, 2000);
 }
 
 $('debug').addEventListener('toggle', showDebugInfo);
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden) showDebugInfo();
+});
 $('copyDebug').addEventListener('click', async () => {
   await navigator.clipboard.writeText($('debugText').textContent);
   say($('copyResult'), t('copied'), true);

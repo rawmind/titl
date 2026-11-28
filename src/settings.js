@@ -1,3 +1,6 @@
+export const AUTO = 'auto';
+export const SERBIAN = 'sr';
+export const CROATIAN = 'hr';
 export const ENGINE = Object.freeze({ CHROME: 'chrome', LLM: 'llm' });
 export const MODE = Object.freeze({ LOOKAHEAD: 'lookahead', LIVE: 'live' });
 export const SCRIPT = Object.freeze({ LATIN: 'latin', CYRILLIC: 'cyrillic', ORIGINAL: 'original' });
@@ -5,17 +8,17 @@ export const SCRIPT = Object.freeze({ LATIN: 'latin', CYRILLIC: 'cyrillic', ORIG
 export const DEFAULTS = {
   serverUrl: 'http://127.0.0.1:8080/inference',
   autoStartServer: true,
-  language: 'auto',
-  script: 'latin',
+  language: AUTO,
+  script: SCRIPT.LATIN,
   translateTo: '',
-  translationEngine: 'chrome',
+  translationEngine: ENGINE.CHROME,
   llmUrl: 'http://127.0.0.1:8081/v1',
   llmModel: '',
   showOriginal: true,
   blurTranslation: false,
   subtitleSize: 100,
   skipAds: false,
-  mode: 'lookahead',
+  mode: MODE.LOOKAHEAD,
   showEarlySec: 0.3,
   minLeadSec: 3,
   maxLeadSec: 45,
@@ -27,6 +30,10 @@ export const DEFAULTS = {
   silenceRms: 0.004,
   requestTimeoutSec: 30,
 };
+
+export function scriptFor(config) {
+  return config.language === SERBIAN ? config.script : DEFAULTS.script;
+}
 
 export async function loadSettings() {
   const { settings } = await chrome.storage.local.get('settings');
@@ -55,8 +62,8 @@ export function validateSettings(s) {
   if (s.translateTo && !validLanguageTag(s.translateTo)) return 'Unknown translation language';
   if (!(s.subtitleSize >= 50 && s.subtitleSize <= 300)) return 'Subtitle size must be between 50% and 300%';
   if (!Object.values(ENGINE).includes(s.translationEngine)) return 'Unknown translator';
-  if (s.translationEngine === 'llm' && !isLocalUrl(s.llmUrl)) return 'Model API URL must be http://127.0.0.1 or http://localhost';
-  if (s.translationEngine === 'llm' && !/^[\w.:/@-]*$/.test(s.llmModel)) return 'Model name may only contain letters, digits and . : / @ - _';
+  if (s.translationEngine === ENGINE.LLM && !isLocalUrl(s.llmUrl)) return 'Model API URL must be http://127.0.0.1 or http://localhost';
+  if (s.translationEngine === ENGINE.LLM && !/^[\w.:/@-]*$/.test(s.llmModel)) return 'Model name may only contain letters, digits and . : / @ - _';
   if (!(s.minLeadSec >= 0 && s.maxLeadSec > s.minLeadSec + s.lookaheadWindowSec)) {
     return 'Max lead must exceed min lead plus the lookahead window';
   }
@@ -67,4 +74,4 @@ export function validateSettings(s) {
   return null;
 }
 
-export const TRANSLATOR_SOURCE_FALLBACK = { sr: 'hr', bs: 'hr' };
+export const TRANSLATOR_SOURCE_FALLBACK = { [SERBIAN]: CROATIAN, bs: CROATIAN };
