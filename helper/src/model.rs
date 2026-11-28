@@ -48,11 +48,12 @@ pub fn serbian_intact(path: &Path) -> Result<bool, String> {
     whisper_cpp::sha256_of(path).map(|sha| sha.eq_ignore_ascii_case(SERBIAN_SHA256))
 }
 
+fn discard_if_corrupt(path: &Path, intact: impl Fn(&Path) -> Result<bool, String>) -> bool {
+    intact(path) == Ok(false) && fs::remove_file(path).is_ok()
+}
+
 pub fn discard_corrupt_serbian(dir: &Path) -> bool {
-    match serbian_in(dir) {
-        Some(path) if serbian_intact(&path) == Ok(false) => fs::remove_file(&path).is_ok(),
-        _ => false,
-    }
+    serbian_in(dir).is_some_and(|path| discard_if_corrupt(&path, serbian_intact))
 }
 
 pub fn download_serbian() -> Result<PathBuf, String> {
@@ -139,10 +140,13 @@ pub fn fetch(url: &str, dest: &Path, sha256: Option<&str>) -> Result<(), String>
     if let Some(dir) = dest.parent() {
         fs::create_dir_all(dir).map_err(|e| format!("cannot create {}: {e}", dir.display()))?;
     }
-    let part = dest.with_extension("part");
-    let result = fetch_into(url, &part, sha256, dest);
+    with_part(&dest.with_extension("part"), |part| fetch_into(url, part, sha256, dest))
+}
+
+fn with_part<T>(part: &Path, write: impl FnOnce(&Path) -> Result<T, String>) -> Result<T, String> {
+    let result = write(part);
     if result.is_err() {
-        let _ = fs::remove_file(&part);
+        let _ = fs::remove_file(part);
     }
     result
 }
@@ -226,7 +230,7 @@ mod tests {
         }
         let serbian = dir.join(file_name(SERBIAN_MODEL));
         fs::write(&serbian, "partial").unwrap();
-        assert_eq!(for_language(&small, "sr", &dir, false, None), small);
+        assert_eq!(for_language(&small, SERBIAN, &dir, false, None), small);
         File::create(&serbian).unwrap().set_len(SERBIAN_SIZE).unwrap();
         for language in SERBIAN_MODEL_LANGUAGES {
             assert_eq!(for_language(&small, language, &dir, false, None), serbian);
@@ -282,7 +286,7 @@ mod tests {
     }
 
     #[test]
-    fn a_failed_download_leaves_no_partial_file() {
+    fn a_download_with_the_wrong_checksum_is_not_kept() {
         use std::io::Write as _;
         let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
         let port = listener.local_addr().unwrap().port();
@@ -301,5 +305,32 @@ mod tests {
         assert!(!dest.exists());
         assert!(!dest.with_extension("part").exists());
         let _ = fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn only_a_confirmed_mismatch_deletes_the_model() {
+        let path = std::env::temp_dir().join(format!("titl-discard-{}.bin", std::process::id()));
+        fs::write(&path, "model").unwrap();
+        assert!(!discard_if_corrupt(&path, |_| Err("locked".into())));
+        assert!(path.exists());
+        assert!(!discard_if_corrupt(&path, |_| Ok(true)));
+        assert!(path.exists());
+        assert!(discard_if_corrupt(&path, |_| Ok(false)));
+        assert!(!path.exists());
+    }
+
+    #[test]
+    fn any_download_error_removes_the_partial_file() {
+        let part = std::env::temp_dir().join(format!("titl-part-{}.part", std::process::id()));
+        let failed: Result<(), String> = with_part(&part, |p| {
+            fs::write(p, "half").unwrap();
+            Err("disk full".into())
+        });
+        assert_eq!(failed, Err("disk full".into()));
+        assert!(!part.exists());
+        let kept = with_part(&part, |p| fs::write(p, "whole").map_err(|e| e.to_string()));
+        assert!(kept.is_ok());
+        assert!(part.exists());
+        let _ = fs::remove_file(&part);
     }
 }

@@ -98,6 +98,27 @@ struct Server {
     serbian_failed: Option<Stamp>,
 }
 
+struct Attempt {
+    started: Started,
+    outcome: Result<(), Failure>,
+    cause: Cause,
+}
+
+fn retry_until<T>(deadline: Instant, attempts: usize, mut attempt: impl FnMut() -> Result<T, Failure>) -> Result<T, String> {
+    let mut last = None;
+    for _ in 0..attempts {
+        if Instant::now() >= deadline {
+            break;
+        }
+        match attempt() {
+            Ok(value) => return Ok(value),
+            Err(Failure::Exited(message)) => last = Some(message),
+            Err(other) => return Err(other.message()),
+        }
+    }
+    Err(last.unwrap_or_else(|| "whisper-server could not start".into()))
+}
+
 struct Started {
     vad: bool,
     serbian: bool,
@@ -225,21 +246,14 @@ impl Server {
                 Err(f) => error(f.message()),
             };
         }
-        let mut last = None;
-        for _ in 1..=START_ATTEMPTS {
-            if Instant::now() >= deadline {
-                break;
-            }
-            let Some(port) = pick_port() else {
-                return error("no free port between 10000 and 65535");
-            };
-            match self.launch(port, language, deadline) {
-                Ok(()) => return ready(port),
-                Err(Failure::Exited(message)) => last = Some(message),
-                Err(f) => return error(f.message()),
-            }
+        let attempt = || {
+            let port = pick_port().ok_or_else(|| Failure::Other("no free port between 10000 and 65535".into()))?;
+            self.launch(port, language, deadline).map(|()| port)
+        };
+        match retry_until(deadline, START_ATTEMPTS, attempt) {
+            Ok(port) => ready(port),
+            Err(message) => error(message),
         }
-        error(last.unwrap_or_else(|| "whisper-server could not start".into()))
     }
 
     fn remember(&mut self, flags: &(Option<Stamp>, Option<Stamp>)) {
@@ -248,28 +262,48 @@ impl Server {
 
     fn launch(&mut self, port: u16, language: &str, deadline: Instant) -> Result<(), Failure> {
         self.stop();
+        self.try_configurations(deadline, |server| {
+            let started = server.spawn(port, language)?;
+            server.port = Some(port);
+            let outcome = server.wait_ready(port, deadline);
+            let cause = match outcome {
+                Err(Failure::Exited(_)) => exit_cause(&log_since(&paths::log_path(), started.log_offset)),
+                _ => Cause::Unknown,
+            };
+            if cause == Cause::Model && started.serbian {
+                model::discard_corrupt_serbian(&paths::models_dir());
+            }
+            Ok(Attempt { started, outcome, cause })
+        })
+    }
+
+    fn try_configurations(
+        &mut self,
+        deadline: Instant,
+        mut attempt: impl FnMut(&mut Self) -> Result<Attempt, String>,
+    ) -> Result<(), Failure> {
         let mut known = (self.vad_failed.clone(), self.serbian_failed.clone());
         let mut guesses: Option<Guesses> = None;
+        let mut last_exit: Option<String> = None;
         loop {
-            let started = match self.spawn(port, language) {
-                Ok(started) => started,
+            let Attempt { started, outcome, cause } = match attempt(self) {
+                Ok(done) => done,
                 Err(e) => {
                     self.remember(&known);
                     return Err(Failure::Other(e));
                 }
             };
-            self.port = Some(port);
-            let message = match self.wait_ready(port, deadline) {
+            let message = match outcome {
                 Ok(()) => return Ok(()),
                 Err(Failure::Exited(message)) => message,
                 Err(other) => {
                     self.remember(&known);
-                    return Err(other);
+                    return Err(last_exit.filter(|_| Instant::now() >= deadline).map_or(other, Failure::Exited));
                 }
             };
-            let cause = exit_cause(&log_since(&paths::log_path(), started.log_offset));
-            if cause == Cause::Model && started.serbian {
-                model::discard_corrupt_serbian(&paths::models_dir());
+            if Instant::now() >= deadline {
+                self.remember(&known);
+                return Err(Failure::Exited(message));
             }
             match fallback(&cause, &started) {
                 Some(Fallback::Vad) => known.0 = Some(started.server.clone()),
@@ -284,6 +318,7 @@ impl Server {
                     };
                     self.vad_failed = if vad { Some(server.clone()) } else { known.0.clone() };
                     self.serbian_failed = if serbian { model.clone() } else { known.1.clone() };
+                    last_exit = Some(message);
                     continue;
                 }
                 None => {
@@ -291,6 +326,7 @@ impl Server {
                     return Err(Failure::Exited(message));
                 }
             }
+            last_exit = Some(message);
             self.remember(&known);
         }
     }
@@ -483,7 +519,7 @@ mod tests {
     #[test]
     fn refuses_non_local_hosts() {
         let mut server = Server::default();
-        assert_eq!(server.start("example.com", None, "sr")["status"], "error");
+        assert_eq!(server.start("example.com", None, model::SERBIAN)["status"], "error");
     }
 
     #[test]
@@ -532,5 +568,152 @@ mod tests {
         let started = Instant::now();
         assert!(matches!(server.wait_ready(1, Instant::now()), Err(Failure::Other(_))));
         assert!(started.elapsed() < Duration::from_secs(1));
+    }
+
+    fn fake(name: &str) -> Stamp {
+        (PathBuf::from(name), None, 0)
+    }
+
+    fn exit(cause: Cause) -> Result<Attempt, String> {
+        Ok(Attempt {
+            started: Started { vad: true, serbian: true, server: fake("server"), model: Some(fake("serbian.bin")), log_offset: 0 },
+            outcome: Err(Failure::Exited("boom".into())),
+            cause,
+        })
+    }
+
+    fn success() -> Result<Attempt, String> {
+        Ok(Attempt { started: started(true, true), outcome: Ok(()), cause: Cause::Unknown })
+    }
+
+    fn timeout() -> Result<Attempt, String> {
+        Ok(Attempt { started: started(true, true), outcome: Err(Failure::Other("did not start".into())), cause: Cause::Unknown })
+    }
+
+    fn run(server: &mut Server, deadline: Instant, script: Vec<Result<Attempt, String>>) -> (Result<(), Failure>, usize) {
+        let mut script = std::collections::VecDeque::from(script);
+        let mut calls = 0;
+        let result = server.try_configurations(deadline, |_| {
+            calls += 1;
+            script.pop_front().expect("more attempts than scripted")
+        });
+        (result, calls)
+    }
+
+    fn later() -> Instant {
+        Instant::now() + Duration::from_secs(60)
+    }
+
+    #[test]
+    fn after_an_unexplained_exit_only_the_guess_that_worked_is_kept() {
+        let mut server = Server::default();
+        let (result, calls) = run(&mut server, later(), vec![exit(Cause::Unknown), success()]);
+        assert!(result.is_ok());
+        assert_eq!(calls, 2);
+        assert_eq!(server.serbian_failed, Some(fake("serbian.bin")));
+        assert_eq!(server.vad_failed, None);
+
+        let mut server = Server::default();
+        let (result, calls) = run(&mut server, later(), vec![exit(Cause::Unknown), exit(Cause::Unknown), success()]);
+        assert!(result.is_ok());
+        assert_eq!(calls, 3);
+        assert_eq!(server.vad_failed, Some(fake("server")));
+        assert_eq!(server.serbian_failed, None);
+    }
+
+    #[test]
+    fn a_guess_is_forgotten_when_the_next_try_times_out_or_cannot_spawn() {
+        let mut server = Server::default();
+        let (result, _) = run(&mut server, later(), vec![exit(Cause::Unknown), timeout()]);
+        assert!(matches!(result, Err(Failure::Other(_))));
+        assert_eq!((server.vad_failed, server.serbian_failed), (None, None));
+
+        let mut server = Server::default();
+        let (result, _) = run(&mut server, later(), vec![exit(Cause::Unknown), Err("cannot start".into())]);
+        assert!(matches!(result, Err(Failure::Other(m)) if m == "cannot start"));
+        assert_eq!((server.vad_failed, server.serbian_failed), (None, None));
+    }
+
+    #[test]
+    fn when_every_guess_fails_nothing_is_kept() {
+        let mut server = Server::default();
+        let script = vec![exit(Cause::Unknown), exit(Cause::Unknown), exit(Cause::Unknown), exit(Cause::Unknown)];
+        let (result, calls) = run(&mut server, later(), script);
+        assert!(matches!(result, Err(Failure::Exited(m)) if m == "boom"));
+        assert_eq!(calls, 4);
+        assert_eq!((server.vad_failed, server.serbian_failed), (None, None));
+    }
+
+    #[test]
+    fn a_proven_cause_is_kept_even_if_a_later_try_fails() {
+        let mut server = Server::default();
+        let (result, calls) = run(&mut server, later(), vec![exit(Cause::Vad), timeout()]);
+        assert!(result.is_err());
+        assert_eq!(calls, 2);
+        assert_eq!(server.vad_failed, Some(fake("server")));
+        assert_eq!(server.serbian_failed, None);
+    }
+
+    #[test]
+    fn a_port_clash_is_not_retried_with_other_settings() {
+        let mut server = Server::default();
+        let (result, calls) = run(&mut server, later(), vec![exit(Cause::Port)]);
+        assert!(matches!(result, Err(Failure::Exited(_))));
+        assert_eq!(calls, 1);
+        assert_eq!((server.vad_failed, server.serbian_failed), (None, None));
+    }
+
+    #[test]
+    fn out_of_time_the_real_exit_message_is_reported() {
+        let mut server = Server::default();
+        let (result, calls) = run(&mut server, Instant::now(), vec![exit(Cause::Unknown)]);
+        assert!(matches!(result, Err(Failure::Exited(m)) if m == "boom"));
+        assert_eq!(calls, 1);
+
+        let mut server = Server::default();
+        let deadline = Instant::now() + Duration::from_millis(50);
+        let mut script = std::collections::VecDeque::from(vec![exit(Cause::Unknown), timeout()]);
+        let result = server.try_configurations(deadline, |_| {
+            if script.len() == 1 {
+                thread::sleep(Duration::from_millis(80));
+            }
+            script.pop_front().unwrap()
+        });
+        assert!(matches!(result, Err(Failure::Exited(m)) if m == "boom"));
+        assert_eq!((server.vad_failed, server.serbian_failed), (None, None));
+    }
+
+    #[test]
+    fn start_attempts_share_one_deadline_and_report_the_last_exit() {
+        let mut calls = 0;
+        let result: Result<u16, String> = retry_until(later(), 3, || {
+            calls += 1;
+            Err(Failure::Exited(format!("exit {calls}")))
+        });
+        assert_eq!(result, Err("exit 3".into()));
+        assert_eq!(calls, 3);
+
+        let mut calls = 0;
+        let result: Result<u16, String> = retry_until(Instant::now(), 3, || {
+            calls += 1;
+            Ok(1)
+        });
+        assert_eq!(result, Err("whisper-server could not start".into()));
+        assert_eq!(calls, 0);
+
+        let mut calls = 0;
+        let result: Result<u16, String> = retry_until(later(), 3, || {
+            calls += 1;
+            Err(Failure::Other("no free port".into()))
+        });
+        assert_eq!(result, Err("no free port".into()));
+        assert_eq!(calls, 1);
+
+        let mut calls = 0;
+        let result = retry_until(later(), 3, || {
+            calls += 1;
+            if calls < 2 { Err(Failure::Exited("boom".into())) } else { Ok(4242) }
+        });
+        assert_eq!(result, Ok(4242));
     }
 }

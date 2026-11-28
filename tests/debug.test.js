@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { browserFromBrands, browserName, describeLookahead, describeTiming, estimateBackend, formatDebugInfo, modelFor, modelName, serbianOffer } from '../src/debug.js';
+import { CROATIAN, SERBIAN } from '../src/settings.js';
 
 test('debug info is plain text, one section per block, empty values left out', () => {
   const text = formatDebugInfo([
@@ -85,36 +86,36 @@ test('lookahead debug info shows each step from scout capture to subtitles', () 
 
 test('the Serbian model is offered only with small, sr or hr, and the model missing', () => {
   const small = { version: '0.1.21', model: '/m/ggml-small.bin', serbian_model: null };
-  assert.deepEqual(serbianOffer(small, 'sr'), { show: true, model: 'not downloaded', reason: 'shown' });
-  assert.equal(serbianOffer(small, 'hr').show, true);
+  assert.deepEqual(serbianOffer(small, SERBIAN), { show: true, model: 'not downloaded', reason: 'shown' });
+  assert.equal(serbianOffer(small, CROATIAN).show, true);
   assert.deepEqual(serbianOffer(small, 'en'), { show: false, model: 'not downloaded', reason: 'hidden: spoken language is en, not sr or hr' });
-  assert.deepEqual(serbianOffer({ ...small, serbian_model: '/m/sr.bin' }, 'sr'), { show: false, model: '/m/sr.bin', reason: 'hidden: already downloaded' });
-  const turbo = serbianOffer({ version: '0.1.21', model: '/m/ggml-large-v3-turbo.bin' }, 'sr');
+  assert.deepEqual(serbianOffer({ ...small, serbian_model: '/m/sr.bin' }, SERBIAN), { show: false, model: '/m/sr.bin', reason: 'hidden: already downloaded' });
+  const turbo = serbianOffer({ version: '0.1.21', model: '/m/ggml-large-v3-turbo.bin' }, SERBIAN);
   assert.equal(turbo.show, false);
   assert.equal(turbo.model, 'not used with ggml-large-v3-turbo.bin (only with small)');
-  assert.equal(serbianOffer({ problem: 'not installed' }, 'sr').reason, 'hidden: helper not installed');
-  assert.equal(serbianOffer({}, 'sr').reason, 'hidden: helper is older than this feature');
-  assert.equal(serbianOffer(null, 'sr').show, false);
+  assert.equal(serbianOffer({ problem: 'not installed' }, SERBIAN).reason, 'hidden: helper not installed');
+  assert.equal(serbianOffer({}, SERBIAN).reason, 'hidden: helper is older than this feature');
+  assert.equal(serbianOffer(null, SERBIAN).show, false);
 });
 
 test('the model shown is the one the helper picks for the spoken language', () => {
   const small = { version: '0.1.21', model: '/m/ggml-small.bin', serbian_model: '/m/ggml-small-sr-distill-v3-q8_0.bin' };
-  assert.equal(modelFor(small, 'sr'), 'small-sr-distill-v3-q8_0');
-  assert.equal(modelFor(small, 'hr'), 'small-sr-distill-v3-q8_0');
+  assert.equal(modelFor(small, SERBIAN), 'small-sr-distill-v3-q8_0');
+  assert.equal(modelFor(small, CROATIAN), 'small-sr-distill-v3-q8_0');
   assert.equal(modelFor(small, 'en'), 'small');
   assert.equal(modelFor(small, 'auto'), 'small');
-  assert.equal(modelFor({ ...small, serbian_model: null }, 'sr'), 'small');
-  assert.equal(modelFor({ version: '0.1.21', model: 'C:\\m\\ggml-large-v3-turbo.bin' }, 'sr'), 'large-v3-turbo');
-  assert.equal(modelFor({ problem: 'not installed' }, 'sr'), null);
+  assert.equal(modelFor({ ...small, serbian_model: null }, SERBIAN), 'small');
+  assert.equal(modelFor({ version: '0.1.21', model: 'C:\\m\\ggml-large-v3-turbo.bin' }, SERBIAN), 'large-v3-turbo');
+  assert.equal(modelFor({ problem: 'not installed' }, SERBIAN), null);
   assert.equal(modelName(undefined), null);
 });
 
 test('with a GPU the Serbian model is never offered and Serbian shows the model the helper picks', () => {
   const gpu = { version: '0.1.22', gpu: true, model: '/m/ggml-small.bin', serbian_language_model: '/m/ggml-large-v3-turbo.bin' };
-  assert.equal(serbianOffer(gpu, 'sr').show, false);
-  assert.equal(serbianOffer(gpu, 'sr').reason, 'hidden: this machine has a GPU');
-  assert.equal(modelFor(gpu, 'sr'), 'large-v3-turbo');
+  assert.equal(serbianOffer(gpu, SERBIAN).show, false);
+  assert.equal(serbianOffer(gpu, SERBIAN).reason, 'hidden: this machine has a GPU');
+  assert.equal(modelFor(gpu, SERBIAN), 'large-v3-turbo');
   assert.equal(modelFor(gpu, 'en'), 'small');
   const cpu = { version: '0.1.22', gpu: false, model: '/m/ggml-small.bin', serbian_model: null, serbian_language_model: '/m/ggml-small.bin' };
-  assert.equal(serbianOffer(cpu, 'sr').show, true);
+  assert.equal(serbianOffer(cpu, SERBIAN).show, true);
 });

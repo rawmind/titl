@@ -1,5 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { SERBIAN } from '../src/settings.js';
 
 function listeners() {
   const list = new Set();
@@ -22,7 +23,7 @@ test('starting the helper sends the spoken language', async () => {
     },
   };
   const { resolveServer } = await import('../src/server.js');
-  const url = await resolveServer({ autoStartServer: true, language: 'sr', serverUrl: 'http://127.0.0.1:8080/inference' });
+  const url = await resolveServer({ autoStartServer: true, language: SERBIAN, serverUrl: 'http://127.0.0.1:8080/inference' });
   assert.equal(url, 'http://127.0.0.1:12345/inference');
-  assert.deepEqual(sent, [{ cmd: 'start', host: '127.0.0.1', language: 'sr' }]);
+  assert.deepEqual(sent, [{ cmd: 'start', host: '127.0.0.1', language: SERBIAN }]);
 });

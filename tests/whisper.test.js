@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { audioContext } from '../src/whisper.js';
+import { SERBIAN } from '../src/settings.js';
 
 test('whisper encodes the window plus a second, at least 6 s and at most 30 s', () => {
   assert.equal(audioContext(8), 450);
@@ -33,7 +34,7 @@ test('lookahead requests wrap segments between words; live requests are unchange
     return new Response(JSON.stringify({ text: '', segments: [] }));
   };
   try {
-    const config = { serverUrl: 'http://127.0.0.1:8080/inference', language: 'sr', requestTimeoutSec: 5 };
+    const config = { serverUrl: 'http://127.0.0.1:8080/inference', language: SERBIAN, requestTimeoutSec: 5 };
     await transcribe(config, new Float32Array(16000), { verbose: true });
     await transcribe(config, new Float32Array(16000));
   } finally {
