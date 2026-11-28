@@ -1,7 +1,7 @@
 import { AUTO, MODE, loadSettings, validateSettings } from './settings.js';
 import { LookaheadSession } from './lookahead.js';
 import { resolveServer } from './server.js';
-import { translateWithLlm } from './llm.js';
+import { splitTranslation, translateWithLlm } from './llm.js';
 import { pushError } from './errors.js';
 
 const OFFSCREEN_URL = 'src/offscreen.html';
@@ -101,6 +101,7 @@ async function start(tabId) {
       language: config.language,
       translateTo: config.translateTo,
       translationEngine: config.translationEngine,
+      sentenceTranslation: config.sentenceTranslation,
       showOriginal: config.showOriginal,
       blurTranslation: config.blurTranslation,
       subtitleSize: config.subtitleSize,
@@ -165,6 +166,14 @@ async function relayStatus(msg) {
   return sendToTab(tabId, { type: 'status', lag: msg.lag, delayed: msg.delayed, error: msg.error });
 }
 
+async function translateForTab(msg) {
+  const settings = await loadSettings();
+  const config = { ...settings, language: msg.source ?? settings.language };
+  if (!Array.isArray(msg.parts)) return { translation: await translateWithLlm(config, msg) };
+  const translation = await translateWithLlm(config, { text: msg.parts.join(' '), before: msg.before });
+  return { translations: splitTranslation(translation, msg.parts) };
+}
+
 async function handle(msg, sender) {
   const fromTab = sender.tab?.id;
   switch (msg.type) {
@@ -177,10 +186,11 @@ async function handle(msg, sender) {
     case 'restart':
       return restart();
 
-    case 'llm-translate': {
-      const settings = await loadSettings();
-      const language = msg.source ?? settings.language;
-      return { translation: await translateWithLlm({ ...settings, language }, msg) };
+    case 'llm-translate':
+      return translateForTab(msg);
+
+    case 'split-translation': {
+      return { translations: splitTranslation(msg.translation, msg.parts) };
     }
 
     case 'language':

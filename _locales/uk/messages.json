@@ -272,6 +272,9 @@
   "llmModel": {
     "message": "Назва моделі (для llama-server необов'язково, напр. gemma3:4b для Ollama)"
   },
+  "sentenceTranslation": {
+    "message": "Експериментально: перекладати цілі речення (лише в режимі випередження)"
+  },
   "llmHint": {
     "message": "Будь-який OpenAI-сумісний сервер на цьому комп'ютері: llama-server (<code>llama-server -hf ggml-org/gemma-3-4b-it-GGUF --port 8081</code>, близько 2,5 ГБ), Ollama (<code>http://127.0.0.1:11434/v1</code>) або LM Studio (<code>http://127.0.0.1:1234/v1</code>). Лише 127.0.0.1 або localhost."
   },
