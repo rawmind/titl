@@ -190,7 +190,9 @@ async function refreshSerbianOffer() {
 
 chrome.storage.onChanged.addListener((changes, area) => {
   if (area !== 'session' || !changes.state) return;
-  serbianState = changes.state.newValue;
+  const { oldValue: before, newValue: after } = changes.state;
+  if (['status', 'serverModel', 'serverLanguage'].every((key) => before?.[key] === after?.[key])) return;
+  serbianState = after;
   syncSerbianOffer();
 });
 
