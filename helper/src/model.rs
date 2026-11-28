@@ -58,8 +58,10 @@ pub fn discard_corrupt_serbian(dir: &Path) -> bool {
 
 pub fn download_serbian() -> Result<PathBuf, String> {
     let dir = paths::models_dir();
+    crate::host::clear_serbian_failure();
     if let Some(path) = serbian_in(&dir) {
         if serbian_intact(&path)? {
+            let _ = fs::OpenOptions::new().write(true).open(&path).and_then(|f| f.set_modified(std::time::SystemTime::now()));
             return Ok(path);
         }
         fs::remove_file(&path).map_err(|e| format!("cannot replace {}: {e}", path.display()))?;

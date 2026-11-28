@@ -124,7 +124,7 @@ pub fn info_reply() -> Value {
             reply["server"] = json!(describe_server(&c));
             let gpu = crate::host::on_gpu(&c);
             reply["gpu"] = json!(gpu);
-            let failed = crate::host::saved_serbian_failure();
+            let failed = crate::host::saved_serbian_failure(&c);
             reply["serbian_language_model"] = json!(crate::host::model_for(&c, model::SERBIAN, failed.as_ref()).display().to_string());
             if crate::model::is_small(&c.model) && !gpu {
                 let serbian = crate::model::serbian_in(&crate::paths::models_dir());

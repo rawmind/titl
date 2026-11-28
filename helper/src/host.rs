@@ -97,6 +97,7 @@ struct Server {
     model: Option<PathBuf>,
     vad_failed: Option<Stamp>,
     serbian_failed: Option<Stamp>,
+    serbian_proven: Option<Proof>,
 }
 
 struct Attempt {
@@ -224,21 +225,31 @@ fn serbian_failed_path() -> PathBuf {
     paths::data_dir().join(SERBIAN_FAILED_FILE)
 }
 
-pub fn saved_serbian_failure() -> Option<Stamp> {
-    let text = std::fs::read_to_string(serbian_failed_path()).ok()?;
-    stamp_from_json(&serde_json::from_str(&text).ok()?)
+type Proof = (Stamp, Stamp);
+
+fn proof_to_json((model, server): &Proof) -> Value {
+    json!({ "model": stamp_to_json(model), "server": stamp_to_json(server) })
 }
 
-fn save_serbian_failure(failed: Option<&Stamp>) {
-    let path = serbian_failed_path();
-    match failed {
-        Some(stamp) => {
-            let _ = std::fs::write(&path, stamp_to_json(stamp).to_string());
-        }
-        None => {
-            let _ = std::fs::remove_file(&path);
-        }
-    }
+fn proof_from_json(value: &Value) -> Option<Proof> {
+    Some((stamp_from_json(value.get("model")?)?, stamp_from_json(value.get("server")?)?))
+}
+
+fn proven_for(proof: Option<Proof>, server: &Path) -> Option<Stamp> {
+    proof.filter(|(_, s)| *s == stamp(server)).map(|(model, _)| model)
+}
+
+pub fn saved_serbian_failure(config: &Config) -> Option<Stamp> {
+    let text = std::fs::read_to_string(serbian_failed_path()).ok()?;
+    proven_for(proof_from_json(&serde_json::from_str(&text).ok()?), &config.server)
+}
+
+fn save_serbian_failure(proof: &Proof) {
+    let _ = std::fs::write(serbian_failed_path(), proof_to_json(proof).to_string());
+}
+
+pub fn clear_serbian_failure() {
+    let _ = std::fs::remove_file(serbian_failed_path());
 }
 
 fn still_failed(failed: Option<&Stamp>, path: &Path) -> bool {
@@ -312,7 +323,9 @@ impl Server {
             }
             Ok(Attempt { started, outcome, cause })
         });
-        save_serbian_failure(self.serbian_failed.as_ref());
+        if let Some(proof) = self.serbian_proven.take() {
+            save_serbian_failure(&proof);
+        }
         result
     }
 
@@ -346,7 +359,10 @@ impl Server {
             }
             match fallback(&cause, &started) {
                 Some(Fallback::Vad) => known.0 = Some(started.server.clone()),
-                Some(Fallback::Serbian) => known.1 = started.model.clone(),
+                Some(Fallback::Serbian) => {
+                    known.1 = started.model.clone();
+                    self.serbian_proven = started.model.clone().map(|model| (model, started.server.clone()));
+                }
                 None if cause == Cause::Unknown => {
                     let (list, server, model) = guesses.get_or_insert_with(|| {
                         (unexplained_guesses(started.vad, started.serbian).into_iter(), started.server.clone(), started.model.clone())
@@ -457,7 +473,8 @@ impl Server {
 pub fn run() {
     let mut stdin = io::stdin().lock();
     let mut stdout = io::stdout().lock();
-    let mut server = Server { serbian_failed: saved_serbian_failure(), ..Server::default() };
+    let saved = Config::load().ok().and_then(|c| saved_serbian_failure(&c));
+    let mut server = Server { serbian_failed: saved, ..Server::default() };
     update::cleanup();
     while let Ok(Some(message)) = read_message(&mut stdin) {
         let reply = match message.get("cmd").and_then(Value::as_str) {
@@ -586,10 +603,38 @@ mod tests {
         let path = std::env::temp_dir().join(format!("titl-saved-{}", std::process::id()));
         std::fs::write(&path, "model").unwrap();
         let failed = stamp(&path);
-        assert_eq!(stamp_from_json(&stamp_to_json(&failed)), Some(failed));
+        assert_eq!(stamp_from_json(&stamp_to_json(&failed)), Some(failed.clone()));
         assert_eq!(stamp_from_json(&json!({ "path": "/m.bin", "modified_ns": null, "len": 3 })), Some((PathBuf::from("/m.bin"), None, 3)));
         assert_eq!(stamp_from_json(&json!({})), None);
+        let proof = (failed.clone(), stamp(Path::new("whisper-server")));
+        assert_eq!(proof_from_json(&proof_to_json(&proof)), Some(proof));
         let _ = std::fs::remove_file(&path);
+    }
+
+    #[test]
+    fn a_saved_failure_counts_only_for_the_server_that_proved_it() {
+        let server = std::env::temp_dir().join(format!("titl-server-{}", std::process::id()));
+        std::fs::write(&server, "old build").unwrap();
+        let model = fake("serbian.bin");
+        let proof = (model.clone(), stamp(&server));
+        assert_eq!(proven_for(Some(proof.clone()), &server), Some(model));
+        std::fs::write(&server, "updated build").unwrap();
+        assert_eq!(proven_for(Some(proof), &server), None);
+        assert_eq!(proven_for(None, &server), None);
+        let _ = std::fs::remove_file(&server);
+    }
+
+    #[test]
+    fn only_a_proven_serbian_failure_is_kept_for_saving() {
+        let mut server = Server::default();
+        let (result, _) = run(&mut server, later(), vec![exit(Cause::Unknown), success()]);
+        assert!(result.is_ok());
+        assert_eq!(server.serbian_proven, None);
+
+        let mut server = Server::default();
+        let (result, _) = run(&mut server, later(), vec![exit(Cause::Model), success()]);
+        assert!(result.is_ok());
+        assert_eq!(server.serbian_proven.map(|(model, _)| model), Some(fake("serbian.bin")));
     }
 
     #[test]

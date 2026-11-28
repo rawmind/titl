@@ -279,6 +279,7 @@ pub fn install(mut opts: Options) -> Result<(), String> {
     }
     .save()?;
     crate::diagnostics::mark_install(&server);
+    crate::host::clear_serbian_failure();
     let exe = install_self(&current)?;
     let registered = register(&exe, &ids)?;
 
