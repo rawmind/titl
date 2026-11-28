@@ -1,0 +1,43 @@
+# Titl
+
+> Free, open-source Chrome extension that adds subtitles and translation to almost any YouTube video, including videos with no captions. Speech recognition runs on the user's own computer with Whisper (whisper.cpp); audio never leaves the computer.
+
+## What it does
+
+- Makes subtitles from the sound of almost any YouTube video, in about 100 spoken languages.
+- Lookahead mode: a muted copy of the video plays a few seconds ahead in a hidden tab, so each line appears when it is spoken, not after. Live streams use live mode, with subtitles 3–5 seconds behind.
+- Translates subtitles into about 36 languages with Chrome's built-in Translator API (Chrome 138+), on the device. Optional higher-quality translation with a local LLM (llama-server, Ollama or LM Studio), which reads the lines around each sentence.
+- Shows the original above the translation, or blurs the translation until the user presses V, for listening practice.
+- Serbian output is always in one script, Latin or Cyrillic. An optional Serbian/Croatian model for CPU makes about half as many word errors as Whisper small.
+- Interface in {{languageCount}} languages.
+
+## How it differs from YouTube's automatic captions
+
+YouTube makes automatic captions only for some videos and languages and translates them on Google's servers. Titl makes subtitles for almost any video on the user's computer, shows them on time, and translates them locally.
+
+## Requirements
+
+- Chrome 116+, Edge or Brave on macOS, Windows or Linux.
+- A small open-source helper app (titl) that runs whisper.cpp locally. Uses large-v3-turbo on Apple Silicon or an NVIDIA GPU, and Whisper small on other computers. 0.5–1.6 GB of disk space.
+- No account, no tracking, MIT license.
+
+## Install
+
+1. Add the extension: {{store}}
+2. Install the helper:
+   - Windows: download titl-windows-x64.exe from {{release}} and double-click it.
+   - macOS: `brew install rawmind/tap/titl && titl install`
+   - Linux: download titl-linux-x64 from {{release}} and run `./titl-linux-x64 install`.
+3. Open a YouTube video and click Titl → Start subtitles.
+
+## Links
+
+- Website: {{site}}
+- Source code and install guide: {{github}}
+- Chrome Web Store: {{store}}
+- Changelog: {{changelog}}
+- Privacy policy: {{privacy}}
+
+## Website languages
+
+{{languages}}

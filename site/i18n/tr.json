@@ -72,6 +72,8 @@
   "faqTitle": "Sorular",
   "q8": "Altyazısı olmayan bir YouTube videosuna nasıl altyazı eklerim?",
   "a8": "Titl'i ve yardımcı uygulamasını kurun, videoyu açın ve <strong>Titl → Altyazıları başlat</strong>'a tıklayın. Titl altyazıları sesten oluşturur, bu yüzden videonun altyazısı olması gerekmez. Başka bir dilde okumak için <strong>Seçenekler → Çevrilecek dil</strong> bölümünden bir dil seçin.",
+  "q10": "Titl, YouTube'un otomatik altyazılarından nasıl farklı?",
+  "a10": "YouTube otomatik altyazıları yalnızca bazı videolar ve diller için oluşturur ve onları Google'ın sunucularında çevirir. Titl, neredeyse her videonun sesinden yaklaşık 100 dilde, kendi bilgisayarınızda altyazı oluşturur ve onları orada çevirir. Satırlar söylendikten sonra değil, zamanında görünür; Sırpça tek bir alfabede kalır. Videoda zaten iyi altyazı varsa YouTube'unki yeterlidir; Titl geri kalanı içindir.",
   "q1": "Sesim bilgisayarımdan çıkıyor mu?",
   "a1": "Hayır. Titl konuşmayı kendi bilgisayarınızda tanır, bu yüzden ses internet üzerinden asla gönderilmez; ne bize ne de başka birine. Çeviri de bilgisayarınızda yapılır. <a href=\"{privacy}\">Gizlilik politikasına</a> bakın.",
   "q2": "Neden sessiz bir sekme açılıyor?",

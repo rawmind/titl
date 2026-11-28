@@ -72,6 +72,8 @@
   "faqTitle": "Questions",
   "q8": "How do I get subtitles on a YouTube video that has none?",
   "a8": "Install Titl and its helper, open the video and click <strong>Titl → Start subtitles</strong>. Titl makes the subtitles from the sound, so the video doesn't need captions. To read them in another language, choose one in <strong>Options → Translate to</strong>.",
+  "q10": "How is Titl different from YouTube's automatic captions?",
+  "a10": "YouTube makes automatic captions only for some videos and languages, and translates them on Google's servers. Titl makes subtitles from the sound of almost any video, in about 100 languages, on your own computer, and translates them there too. Its lines appear on time, not after they're spoken, and Serbian stays in one script. If a video already has good captions, YouTube's are fine; Titl is for the rest.",
   "q1": "Does my audio leave my computer?",
   "a1": "No. Titl recognises speech on your own computer, so the audio is never sent over the internet, not to us and not to anyone else. Translation also happens on your computer. See the <a href=\"{privacy}\">privacy policy</a>.",
   "q2": "Why does a muted tab open?",

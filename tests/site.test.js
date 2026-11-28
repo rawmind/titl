@@ -4,7 +4,7 @@ import { createHash } from 'node:crypto';
 import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { LANGUAGES, build, loadStrings, render } from '../site/build.mjs';
+import { FAQ, LANGUAGES, build, loadStrings, render } from '../site/build.mjs';
 
 const template = readFileSync(new URL('../site/template.html', import.meta.url), 'utf8');
 const strings = loadStrings();
@@ -107,6 +107,38 @@ test('structured data is valid JSON, describes the page and claims no rating', (
     assert.equal(data.offers.price, 0);
     assert.equal('aggregateRating' in data, false);
     assert.ok(html.includes(`<link rel="canonical" href="${data.url}">`), lang.slug);
+  }
+});
+
+test('every page has FAQ structured data matching its visible questions', () => {
+  for (const lang of LANGUAGES) {
+    const html = render(template, lang, strings[lang.slug]);
+    const blocks = [...html.matchAll(/<script type="application\/ld\+json">(.*?)<\/script>/g)].map((m) => JSON.parse(m[1]));
+    const faq = blocks.find((b) => b['@type'] === 'FAQPage');
+    assert.ok(faq, lang.slug);
+    assert.equal(faq.inLanguage, lang.htmlLang);
+    const summaries = [...html.matchAll(/<details><summary>(.*?)<\/summary>/g)].map((m) => m[1]);
+    assert.equal(summaries.length, FAQ.length, lang.slug);
+    assert.deepEqual(faq.mainEntity.map((q) => q.name), summaries, lang.slug);
+    for (const q of faq.mainEntity) {
+      assert.equal(q.acceptedAnswer['@type'], 'Answer');
+      assert.ok(q.acceptedAnswer.text.length > 20, `${lang.slug}: ${q.name}`);
+      assert.doesNotMatch(q.acceptedAnswer.text, /<|\{\w+\}/, `${lang.slug}: ${q.name}`);
+    }
+  }
+});
+
+test('llms.txt describes Titl and links every language page', () => {
+  const out = mkdtempSync(join(tmpdir(), 'titl-llms-'));
+  try {
+    build(out);
+    const text = readFileSync(join(out, 'llms.txt'), 'utf8');
+    assert.match(text, /^# Titl\n\n> /);
+    assert.doesNotMatch(text, /\{\{\w+\}\}/);
+    assert.match(text, new RegExp(`Interface in ${LANGUAGES.length} languages`));
+    for (const lang of LANGUAGES) assert.ok(text.includes(lang.slug === 'en' ? `: ${SITE}\n` : `: ${SITE}${lang.slug}/`), lang.slug);
+  } finally {
+    rmSync(out, { recursive: true, force: true });
   }
 });
 

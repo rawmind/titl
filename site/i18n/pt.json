@@ -72,6 +72,8 @@
   "faqTitle": "Perguntas",
   "q8": "Como colocar legendas em um vídeo do YouTube que não tem?",
   "a8": "Instale o Titl e o assistente, abra o vídeo e clique em <strong>Titl → Ativar legendas</strong>. O Titl cria as legendas a partir do som, então o vídeo não precisa ter nenhuma. Para ler em outro idioma, escolha-o em <strong>Opções → Traduzir para</strong>.",
+  "q10": "Qual a diferença entre o Titl e as legendas automáticas do YouTube?",
+  "a10": "O YouTube cria legendas automáticas só para alguns vídeos e idiomas, e as traduz nos servidores do Google. O Titl cria legendas a partir do som de quase qualquer vídeo, em cerca de 100 idiomas, no seu próprio computador, e também as traduz ali. As linhas aparecem na hora certa, não depois de ditas, e o sérvio fica em um só alfabeto. Se um vídeo já tem boas legendas, as do YouTube servem; o Titl é para todo o resto.",
   "q1": "Meu áudio sai do meu computador?",
   "a1": "Não. O Titl reconhece a fala no seu próprio computador, então o áudio nunca é enviado pela internet, nem para nós nem para ninguém. A tradução também acontece no seu computador. Veja a <a href=\"{privacy}\">política de privacidade</a>.",
   "q2": "Por que abre uma aba sem som?",
