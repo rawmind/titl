@@ -1,0 +1,347 @@
+{
+  "extName": {
+    "message": "Titl"
+  },
+  "extDescription": {
+    "message": "YouTube için zamanında ve gizli altyazı ve çeviri; whisper.cpp ile kendi bilgisayarınızda yazıya dökülür."
+  },
+  "optionsTitle": {
+    "message": "Seçenekler"
+  },
+  "sectionServer": {
+    "message": "whisper.cpp sunucusu"
+  },
+  "serverUrl": {
+    "message": "Çıkarım URL'si"
+  },
+  "serverUrlHint": {
+    "message": "Aşağıdaki seçenek açıkken bunu yok sayabilirsiniz. Yalnızca kendi whisper-server'ını çalıştıranlar içindir: bu bilgisayardaki adresi (127.0.0.1 veya localhost)."
+  },
+  "autoStart": {
+    "message": "whisper-server çalışmıyorsa otomatik olarak başlat (<code>titl install</code> gerekir)"
+  },
+  "testConnection": {
+    "message": "Bağlantıyı test et"
+  },
+  "sectionTiming": {
+    "message": "Zamanlama"
+  },
+  "mode": {
+    "message": "Mod"
+  },
+  "modeLookahead": {
+    "message": "İleri dinleme — altyazılar tam zamanında (gizli, sessiz bir sekme açar)"
+  },
+  "modeLive": {
+    "message": "Canlı — çalanı yazıya döker (altyazılar birkaç saniye geç)"
+  },
+  "modeHint": {
+    "message": "İleri dinleme, gizli ve sessiz bir sekmede sizden biraz önde dinler, böylece her satır tam zamanında görünür. Canlı mod duyduğunuzu dinler, bu yüzden satırlar birkaç saniye geç gelir. Canlı yayınlarda her zaman canlı mod kullanılır."
+  },
+  "skipAds": {
+    "message": "YouTube sunduğunda gizli ileri dinleme sekmesinde \"Reklamı atla\"ya tıkla"
+  },
+  "showEarly": {
+    "message": "Erken göster (sn)"
+  },
+  "minLead": {
+    "message": "Hazır olana kadar duraklat (sn önde, 0 = kapalı)"
+  },
+  "sectionTranslation": {
+    "message": "Çeviri"
+  },
+  "translateTo": {
+    "message": "Çevrilecek dil"
+  },
+  "off": {
+    "message": "Kapalı"
+  },
+  "translationHint": {
+    "message": "Chrome'un yerleşik çevirmeniyle bu cihazda çalışır. Sırpça, Chrome'un desteklediği Hırvatça olarak çevrilir."
+  },
+  "showOriginal": {
+    "message": "Orijinali çevirinin üstünde göster"
+  },
+  "blurTranslation": {
+    "message": "Çeviriyi siz açana kadar bulanıklaştır: <kbd>V</kbd>'ye basın veya satıra tıklayın"
+  },
+  "downloadModel": {
+    "message": "Çeviri modelini indir"
+  },
+  "sectionTranscription": {
+    "message": "Yazıya dökme"
+  },
+  "spokenLanguage": {
+    "message": "Konuşulan dil"
+  },
+  "detectLanguage": {
+    "message": "Otomatik algıla"
+  },
+  "detectedLanguage": {
+    "message": "$1 (algılandı)"
+  },
+  "serbianScript": {
+    "message": "Sırpça alfabe"
+  },
+  "scriptLatin": {
+    "message": "Latin (latinica)"
+  },
+  "scriptCyrillic": {
+    "message": "Kiril (ћирилица)"
+  },
+  "scriptOriginal": {
+    "message": "Whisper'ın verdiği gibi (karışık olabilir)"
+  },
+  "liveWindow": {
+    "message": "Canlı pencere (sn)"
+  },
+  "liveStep": {
+    "message": "Canlı adım (sn)"
+  },
+  "maxWindow": {
+    "message": "En büyük pencere (sn)"
+  },
+  "lagThreshold": {
+    "message": "Gecikme uyarısı eşiği (sn)"
+  },
+  "save": {
+    "message": "Kaydet"
+  },
+  "reset": {
+    "message": "Varsayılanlara dön"
+  },
+  "footerFree": {
+    "message": "Titl ücretsiz ve açık kaynaklıdır."
+  },
+  "support": {
+    "message": "Ko-fi'de destekle"
+  },
+  "saved": {
+    "message": "Kaydedildi."
+  },
+  "savedApplied": {
+    "message": "Kaydedildi ve çalışan altyazılara uygulandı."
+  },
+  "savedRestartFailed": {
+    "message": "Kaydedildi, ancak yeniden başlatma başarısız oldu: $1"
+  },
+  "defaultsRestored": {
+    "message": "Varsayılanlar geri yüklendi."
+  },
+  "testing": {
+    "message": "Test ediliyor…"
+  },
+  "reachable": {
+    "message": "Erişilebilir (HTTP $1)"
+  },
+  "notLocalUrl": {
+    "message": "Yerel bir http URL'si değil"
+  },
+  "pathNotFound": {
+    "message": "Sunucu çalışıyor, ancak bu yol 404 döndürüyor"
+  },
+  "cannotReach": {
+    "message": "Sunucuya ulaşılamıyor"
+  },
+  "chooseTarget": {
+    "message": "Önce çevrilecek bir dil seçin"
+  },
+  "translatorUnavailableHere": {
+    "message": "Çevirmen burada kullanılamıyor; bir YouTube sekmesindeki ilk tıklamanızda indirilecek"
+  },
+  "cannotTranslatePair": {
+    "message": "Chrome bu cihazda $1 → $2 çevirisi yapamıyor"
+  },
+  "preparing": {
+    "message": "Hazırlanıyor…"
+  },
+  "downloading": {
+    "message": "İndiriliyor… %$1"
+  },
+  "ready": {
+    "message": "Hazır ($1 → $2): \"$3\" → \"$4\""
+  },
+  "failed": {
+    "message": "Başarısız: $1"
+  },
+  "idle": {
+    "message": "Boşta"
+  },
+  "starting": {
+    "message": "whisper-server başlatılıyor…"
+  },
+  "runningLookahead": {
+    "message": "Çalışıyor (ileri dinleme)"
+  },
+  "runningLive": {
+    "message": "Çalışıyor (canlı)"
+  },
+  "runningDelayed": {
+    "message": "Çalışıyor — ~$1 sn gecikmeli"
+  },
+  "errorPrefix": {
+    "message": "Hata: $1"
+  },
+  "openYouTubeFirst": {
+    "message": "Önce bir YouTube videosu açın."
+  },
+  "helperMissing": {
+    "message": "Titl yardımcı uygulaması bu bilgisayarda yüklü değil."
+  },
+  "downloadHelper": {
+    "message": "İndirin"
+  },
+  "startSubtitles": {
+    "message": "Altyazıları başlat"
+  },
+  "stopSubtitles": {
+    "message": "Altyazıları durdur"
+  },
+  "settings": {
+    "message": "Ayarlar"
+  },
+  "preparingSubtitles": {
+    "message": "Altyazılar hazırlanıyor…"
+  },
+  "reveal": {
+    "message": "göster"
+  },
+  "hide": {
+    "message": "gizle"
+  },
+  "delayed": {
+    "message": "Altyazılar ~$1 sn gecikmeli"
+  },
+  "translationNeedsChrome": {
+    "message": "⚠ Çeviri için Chrome 138 veya daha yenisi gerekir"
+  },
+  "cannotTranslateDevice": {
+    "message": "⚠ Chrome bu cihazda $1 → $2 çevirisi yapamıyor"
+  },
+  "clickToDownload": {
+    "message": "Çeviri modelini indirmek için videoya bir kez tıklayın"
+  },
+  "preparingTranslation": {
+    "message": "Çeviri hazırlanıyor…"
+  },
+  "downloadingTranslation": {
+    "message": "Çeviri modeli indiriliyor… %$1"
+  },
+  "installingTranslation": {
+    "message": "Dil paketi yükleniyor…"
+  },
+  "translationStalled": {
+    "message": "⚠ Chrome dil paketini indirdi ama yüklemeyi bitirmedi. Chrome'u yeniden başlatıp tekrar deneyin."
+  },
+  "translatorSettingUp": {
+    "message": "Chrome çevirmenini hâlâ hazırlıyor. İlk seferde bu birkaç dakika sürebilir. Bir dakika sonra tekrar deneyin."
+  },
+  "translationUnavailable": {
+    "message": "⚠ Çeviri kullanılamıyor: $1"
+  },
+  "helperUpdateAvailable": {
+    "message": "Yardımcı uygulamanın $1 sürümü çıktı"
+  },
+  "updateHelper": {
+    "message": "Güncelle"
+  },
+  "updatingHelper": {
+    "message": "Yardımcı uygulama güncelleniyor…"
+  },
+  "helperUpdated": {
+    "message": "Yardımcı uygulama $1 sürümüne güncellendi. Bir sonraki başlatmada kullanılacak."
+  },
+  "helperUpdateFailed": {
+    "message": "Yardımcı uygulama güncellenemedi: $1"
+  },
+  "releaseNotes": {
+    "message": "Sürüm notları"
+  },
+  "translationEngine": {
+    "message": "Çevirmen"
+  },
+  "engineChrome": {
+    "message": "Chrome'un yerleşik çevirmeni (hızlı, temel kalite)"
+  },
+  "engineLlm": {
+    "message": "Yerel LLM (daha iyi, bağlamı kullanır)"
+  },
+  "llmUrl": {
+    "message": "Model API URL'si"
+  },
+  "llmModel": {
+    "message": "Model adı (llama-server için isteğe bağlı, ör. Ollama için gemma3:4b)"
+  },
+  "llmHint": {
+    "message": "Bu bilgisayardaki OpenAI uyumlu herhangi bir sunucu: llama-server (<code>llama-server -hf ggml-org/gemma-3-4b-it-GGUF --port 8081</code>, yaklaşık 2,5 GB), Ollama (<code>http://127.0.0.1:11434/v1</code>) veya LM Studio (<code>http://127.0.0.1:1234/v1</code>). 127.0.0.1 veya localhost üzerinde olmalıdır."
+  },
+  "subtitleSize": {
+    "message": "Altyazı boyutu (%)"
+  },
+  "debugInfo": {
+    "message": "Hata ayıklama bilgisi"
+  },
+  "debugHint": {
+    "message": "Bir sorun bildirirken bunu ekleyin. Bu bilgisayardaki dosya yollarını gösterir; bunlar kullanıcı adınızı içerebilir."
+  },
+  "copy": {
+    "message": "Kopyala"
+  },
+  "copied": {
+    "message": "Kopyalandı"
+  },
+  "modelInUse": {
+    "message": "Konuşma modeli: $1"
+  },
+  "serbianModelOffer": {
+    "message": "Titl bu bilgisayarda Whisper small kullanıyor. Sırpça ve Hırvatça için ayarlanmış bir sürümü yaklaşık yarı yarıya daha az hata yapar ve aynı hızda ya da daha hızlıdır."
+  },
+  "downloadSerbianModel": {
+    "message": "İndir (264 MB)"
+  },
+  "downloadingSerbianModel": {
+    "message": "İndiriliyor… Bu birkaç dakika sürebilir."
+  },
+  "serbianModelReady": {
+    "message": "Yüklendi. Titl, altyazıları bir sonraki başlatışınızda bunu kullanacak."
+  },
+  "serbianModelRestarted": {
+    "message": "Yüklendi. Altyazılar onunla yeniden başlatıldı."
+  },
+  "serbianModelRestartFailed": {
+    "message": "Yüklendi, ancak altyazılar yeniden başlatılamadı: $1"
+  },
+  "serbianModelFailed": {
+    "message": "İndirme başarısız oldu: $1. Titl, Whisper small kullanmaya devam ediyor."
+  },
+  "autoStartHint": {
+    "message": "Önerilir. Altyazıları açtığınızda Titl bu bilgisayarda konuşma tanıyıcıyı başlatır. Yalnızca whisper-server'ı kendiniz çalıştırıyorsanız kapatın."
+  },
+  "skipAdsHint": {
+    "message": "Yalnızca ileri dinleme modunda. Altyazılar daha erken hazır olsun diye gizli sekmedeki reklamları atlar. İzlediğiniz reklamlara dokunulmaz."
+  },
+  "showEarlyHint": {
+    "message": "Yalnızca ileri dinleme modunda. Her satırı söylenmeden bir an önce gösterir, böylece okumaya vaktiniz olur. Satırlar geç geliyor gibiyse artırın."
+  },
+  "minLeadHint": {
+    "message": "Yalnızca ileri dinleme modunda. Altyazılar geride kalırsa video, yetişene kadar kısa bir süre duraklar. 0, hiç duraklamamak demektir."
+  },
+  "llmUrlHint": {
+    "message": "Bu bilgisayardaki dil modeli programına ulaşılabilecek adres."
+  },
+  "llmModelHint": {
+    "message": "O programın hangi modeli kullanacağı. Tek bir model çalıştırıyorsa boş bırakın."
+  },
+  "liveWindowHint": {
+    "message": "Yalnızca canlı modda. Titl'in bir seferde kaç saniyelik sesi dinlediği. Daha uzunu daha doğrudur ama biraz daha geç gelir."
+  },
+  "liveStepHint": {
+    "message": "Yalnızca canlı modda. Altyazıların ne sıklıkla güncellendiği. Daha küçüğü daha sık güncellenir ama bilgisayarı daha çok yorar."
+  },
+  "maxWindowHint": {
+    "message": "Bir seferde işlenen en uzun ses parçası. Canlı altyazılar daha fazla geride kalırsa Titl yetişmek için ileri atlar."
+  },
+  "lagThresholdHint": {
+    "message": "Yalnızca canlı modda. Altyazılar duyduğunuzdan bu kadar saniye geride kaldığında Titl sizi uyarır."
+  }
+}
