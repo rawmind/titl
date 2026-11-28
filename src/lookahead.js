@@ -8,9 +8,9 @@ import { SERBIAN, scriptFor } from './settings.js';
 const TAIL_SEC = 1;
 
 export class LookaheadTranscriber {
-  constructor(config, { transcribe, onCues, onError, onLanguage = () => {} }) {
+  constructor(config, { transcribe: request, onCues, onError, onLanguage = () => {} }) {
     this.config = config;
-    this.transcribe = transcribe;
+    this.transcribe = request;
     this.onCues = onCues;
     this.onError = onError;
     this.onLanguage = onLanguage;

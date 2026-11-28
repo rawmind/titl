@@ -50,8 +50,8 @@ export async function transcribe(config, samples, { verbose = false, signal, lan
       signal: signal ? AbortSignal.any([signal, timeout]) : timeout,
     });
   } catch (err) {
-    if (err.name === 'TimeoutError') throw new Error('whisper-server timed out');
-    if (err instanceof TypeError) throw new Error(`Cannot reach whisper-server at ${config.serverUrl}`);
+    if (err.name === 'TimeoutError') throw new Error('whisper-server timed out', { cause: err });
+    if (err instanceof TypeError) throw new Error(`Cannot reach whisper-server at ${config.serverUrl}`, { cause: err });
     throw err;
   }
   if (!res.ok) throw new Error(`whisper-server returned HTTP ${res.status}`);

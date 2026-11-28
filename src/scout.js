@@ -23,7 +23,10 @@
   let orphaned = false;
   const capture = { reads: 0, blocks: 0, sent: 0, recaptures: 0, error: null, track: null };
 
-  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+  const sleep = (ms) =>
+    new Promise((r) => {
+      setTimeout(r, ms);
+    });
   const findPlayer = () => document.querySelector('#movie_player') ?? document.querySelector('.html5-video-player');
   const isAd = () => Boolean(findPlayer()?.classList.contains('ad-showing'));
   const videoId = () => new URL(location.href).searchParams.get('v');
@@ -70,11 +73,10 @@
     for (const ev of ['play', 'pause', 'seeked', 'ended', 'ratechange']) {
       v.addEventListener(ev, () => reportState(true));
     }
-    for (const ev of ['loadedmetadata', 'emptied']) {
-      v.addEventListener(ev, () => {
-        if (video === v) recapture();
-      });
-    }
+    const onSwap = () => {
+      if (video === v) recapture();
+    };
+    for (const ev of ['loadedmetadata', 'emptied']) v.addEventListener(ev, onSwap);
   }
 
   function closeReader() {
@@ -198,7 +200,7 @@
           attach(v);
         }
         stream ??= v.captureStream();
-        const track = stream.getAudioTracks().filter((t) => t.readyState === 'live').at(-1);
+        const track = stream.getAudioTracks().findLast((t) => t.readyState === 'live');
         if (!track) {
           closeReader();
           stream = null;

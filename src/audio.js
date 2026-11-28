@@ -15,10 +15,10 @@ export class RingBuffer {
   }
 
   slice(start, end) {
-    start = Math.max(start, this.oldest);
+    const from = Math.max(start, this.oldest);
     const cap = this.buf.length;
-    const out = new Float32Array(Math.max(0, end - start));
-    for (let i = 0; i < out.length; i++) out[i] = this.buf[(start + i) % cap];
+    const out = new Float32Array(Math.max(0, end - from));
+    for (let i = 0; i < out.length; i++) out[i] = this.buf[(from + i) % cap];
     return out;
   }
 }

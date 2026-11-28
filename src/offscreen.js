@@ -88,17 +88,17 @@ function tick() {
   const { config, ring } = s;
   const end = ring.total;
   const overlap = (config.windowSec - config.stepSec) * SAMPLE_RATE;
-  let start = s.lastEnd === 0 ? 0 : s.lastEnd - overlap;
-  if (end - start < config.windowSec * SAMPLE_RATE) return;
+  let from = s.lastEnd === 0 ? 0 : s.lastEnd - overlap;
+  if (end - from < config.windowSec * SAMPLE_RATE) return;
 
   const maxLen = config.maxWindowSec * SAMPLE_RATE;
-  if (end - start > maxLen) {
-    start = end - maxLen;
+  if (end - from > maxLen) {
+    from = end - maxLen;
     s.transcript.reset();
   }
   s.lastEnd = end;
 
-  const samples = ring.slice(start, end);
+  const samples = ring.slice(from, end);
   if (rms(samples) < config.silenceRms) return;
 
   s.busy = true;

@@ -368,7 +368,9 @@ Chrome extensions can't run native programs, so `titl` (Rust, in `helper/`) is r
 ## Development
 
 ```bash
-npm test                                         # extension; no dependencies, Node 20+
+npm ci                                           # dev tools (oxlint); the extension itself has no dependencies
+npm run lint                                     # oxlint, see .oxlintrc.json
+npm test                                         # extension, Node 20+
 cargo test --manifest-path helper/Cargo.toml     # helper
 npm run package                                  # Chrome Web Store zip in dist/ (manifest key removed)
 python3 scripts/locales.py                       # regenerate _locales/ after editing the translations

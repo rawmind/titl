@@ -6,7 +6,7 @@ const REQUEST_TIMEOUT_MS = 30_000;
 export function chatUrl(base) {
   const url = new URL(base.trim());
   const path = url.pathname.replace(/\/+$/, '');
-  if (!/\/chat\/completions$/.test(path)) url.pathname = /\/v1$/.test(path) ? `${path}/chat/completions` : `${path}/v1/chat/completions`;
+  if (!path.endsWith('/chat/completions')) url.pathname = path.endsWith('/v1') ? `${path}/chat/completions` : `${path}/v1/chat/completions`;
   return url.href;
 }
 
@@ -66,8 +66,8 @@ export async function translateWithLlm(config, { text, before, after }) {
       signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
     });
   } catch (err) {
-    if (err?.name === 'TimeoutError') throw new Error(`The model API at ${url} didn't answer within ${REQUEST_TIMEOUT_MS / 1000} s`);
-    throw new Error(`Cannot reach the model API at ${url}`);
+    if (err?.name === 'TimeoutError') throw new Error(`The model API at ${url} didn't answer within ${REQUEST_TIMEOUT_MS / 1000} s`, { cause: err });
+    throw new Error(`Cannot reach the model API at ${url}`, { cause: err });
   }
   if (!res.ok) {
     const detail = await res.text().catch(() => '');

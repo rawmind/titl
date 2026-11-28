@@ -32,11 +32,17 @@ function syncEngineRows() {
   $('prepareTranslation').textContent = t(llm ? 'testConnection' : 'downloadModel');
 }
 
+function fieldValue(el) {
+  if (el.type === 'checkbox') return el.checked;
+  if (el.type === 'number') return Number(el.value);
+  return el.value.trim();
+}
+
 function read() {
   const out = {};
   for (const f of FIELDS) {
     const el = $(f);
-    out[f] = el.type === 'checkbox' ? el.checked : el.type === 'number' ? Number(el.value) : el.value.trim();
+    out[f] = fieldValue(el);
   }
   return out;
 }
@@ -188,10 +194,12 @@ async function refreshSerbianOffer() {
   syncSerbianOffer();
 }
 
+const MODEL_STATE_KEYS = ['status', 'serverModel', 'serverLanguage'];
+
 chrome.storage.onChanged.addListener((changes, area) => {
   if (area !== 'session' || !changes.state) return;
   const { oldValue: before, newValue: after } = changes.state;
-  if (['status', 'serverModel', 'serverLanguage'].every((key) => before?.[key] === after?.[key])) return;
+  if (MODEL_STATE_KEYS.every((key) => before?.[key] === after?.[key])) return;
   serbianState = after;
   syncSerbianOffer();
 });
@@ -264,6 +272,11 @@ async function browserVersion() {
   }
 }
 
+function onOff(value) {
+  if (value == null) return null;
+  return value ? 'on' : 'off';
+}
+
 async function lookaheadInfo() {
   try {
     const res = await chrome.runtime.sendMessage({ target: 'background', type: 'debug' });
@@ -282,6 +295,41 @@ const SLOW_DEBUG_MS = 10_000;
 let slowDebugInfo = null;
 let slowDebugAt = 0;
 
+function helperRows(helper, state) {
+  const offer = serbianOffer(helper, $('language').value);
+  return [
+    ['problem', helper.problem],
+    ['version', helper.version],
+    ['processor', helper.arch],
+    ['helper build', helper.helper_arch && helper.helper_arch !== helper.arch ? `${helper.helper_arch} (emulated)` : null],
+    ['runs on', helper.backend ?? (helper.version ? 'unknown (start subtitles once)' : estimateBackend(state?.timing))],
+    ['threads', helper.threads],
+    ['whisper-server', helper.server],
+    ['model', helper.model],
+    ['model for the spoken language', modelInUse(helper, state, $('language').value)],
+    ['model the server last loaded', modelName(helper.server_model)],
+    ['Serbian model', offer.model],
+    ['Serbian model offer', offer.reason],
+    ['extra flags', helper.args?.join(' ')],
+    ['setup problem', helper.config_error],
+    ['log', helper.log],
+  ];
+}
+
+function sessionRows(settings, state, answers) {
+  return [
+    ['status', state?.status ?? 'idle'],
+    ['mode', state?.mode],
+    ['server', state?.serverUrl],
+    ['server model', state?.status === 'running' ? modelName(state.serverModel) : null],
+    ['server answers', answers],
+    ['detected language', settings.language === AUTO ? state?.language : null],
+    ['last request', describeTiming(state?.timing)],
+    ['short audio context', onOff(state?.timing ? Boolean(state.timing.shortContext) : null)],
+    ['error', state?.error],
+  ];
+}
+
 async function collectDebugInfo() {
   const settings = await loadSettings();
   const manifest = chrome.runtime.getManifest();
@@ -296,7 +344,6 @@ async function collectDebugInfo() {
     serverAnswers(state?.status === 'running' ? state.serverUrl : null),
   ]);
   const [[helper, translator, browser, answers], lookahead] = await Promise.all([slowDebugInfo, lookaheadInfo()]);
-  const offer = serbianOffer(helper, $('language').value);
   return formatDebugInfo([
     ['Titl', [['version', manifest.version], ['extension id', chrome.runtime.id], ['interface language', uiLocale()]]],
     ['Browser', [['browser', browser], ['system', `${platform.os} ${platform.arch}`]]],
@@ -309,34 +356,8 @@ async function collectDebugInfo() {
       ['start whisper-server automatically', settings.autoStartServer],
       ['server URL', settings.autoStartServer ? null : settings.serverUrl],
     ]],
-    ['Helper', [
-      ['problem', helper.problem],
-      ['version', helper.version],
-      ['processor', helper.arch],
-      ['helper build', helper.helper_arch && helper.helper_arch !== helper.arch ? `${helper.helper_arch} (emulated)` : null],
-      ['runs on', helper.backend ?? (helper.version ? 'unknown (start subtitles once)' : estimateBackend(state?.timing))],
-      ['threads', helper.threads],
-      ['whisper-server', helper.server],
-      ['model', helper.model],
-      ['model for the spoken language', modelInUse(helper, state, $('language').value)],
-      ['model the server last loaded', modelName(helper.server_model)],
-      ['Serbian model', offer.model],
-      ['Serbian model offer', offer.reason],
-      ['extra flags', helper.args?.join(' ')],
-      ['setup problem', helper.config_error],
-      ['log', helper.log],
-    ]],
-    ['Session', [
-      ['status', state?.status ?? 'idle'],
-      ['mode', state?.mode],
-      ['server', state?.serverUrl],
-      ['server model', state?.status === 'running' ? modelName(state.serverModel) : null],
-      ['server answers', answers],
-      ['detected language', settings.language === AUTO ? state?.language : null],
-      ['last request', describeTiming(state?.timing)],
-      ['short audio context', state?.timing ? (state.timing.shortContext ? 'on' : 'off') : null],
-      ['error', state?.error],
-    ]],
+    ['Helper', helperRows(helper, state)],
+    ['Session', sessionRows(settings, state, answers)],
     ['Lookahead', describeLookahead(state, lookahead)],
     ["Chrome's translator", [['availability', translator]]],
     ['Last errors', describeErrors(errors)],

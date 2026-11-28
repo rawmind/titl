@@ -8,7 +8,7 @@ import {
   languageOptions,
   translationOptions,
 } from '../src/languages.js';
-import { DEFAULTS, SERBIAN, validateSettings } from '../src/settings.js';
+import { DEFAULTS, SERBIAN, validLanguageTag, validateSettings } from '../src/settings.js';
 
 test('every Whisper language is a valid setting and listed once', () => {
   assert.equal(new Set(WHISPER_LANGUAGES).size, WHISPER_LANGUAGES.length);
@@ -42,4 +42,12 @@ test('translation targets are sorted by name, off by default, and are valid sett
     assert.equal(validateSettings({ ...DEFAULTS, translateTo: code }), null, code);
     assert.notEqual(languageName(code), code, code);
   }
+});
+
+test('translation targets are a language code with an optional region', () => {
+  for (const tag of ['en', 'fil', 'pt-BR', 'zh-Hans']) assert.equal(validLanguageTag(tag), true, tag);
+  for (const tag of ['', 'e', 'english', 'EN', 'pt-', 'pt-B', 'pt-BRAZIL', 'zh-Hans-CN', 'pt_BR']) assert.equal(validLanguageTag(tag), false, tag);
+  assert.equal(validateSettings({ ...DEFAULTS, translateTo: '' }), null);
+  assert.equal(validateSettings({ ...DEFAULTS, translateTo: 'pt-BR' }), null);
+  assert.equal(validateSettings({ ...DEFAULTS, translateTo: 'pt-' }), 'Unknown translation language');
 });

@@ -119,11 +119,11 @@ export function build(out = join(root, 'dist', 'site')) {
     writeFileSync(join(dir, 'index.html'), render(template, lang, strings[lang.slug]));
   }
   cpSync(join(here, 'style.css'), join(out, 'style.css'));
-  for (const f of readdirSync(join(root, 'store')).filter((f) => f.endsWith('.png'))) {
+  for (const f of readdirSync(join(root, 'store')).filter((name) => name.endsWith('.png'))) {
     cpSync(join(root, 'store', f), join(out, 'store', f));
   }
   cpSync(join(here, 'img'), join(out, 'img'), { recursive: true });
-  for (const f of readdirSync(join(root, 'icons')).filter((f) => f.endsWith('.png') || f === 'icon.svg')) {
+  for (const f of readdirSync(join(root, 'icons')).filter((name) => name.endsWith('.png') || name === 'icon.svg')) {
     cpSync(join(root, 'icons', f), join(out, 'icons', f));
   }
   const sitemap = LANGUAGES.map((l) => `  <url><loc>${urlFor(l.slug)}</loc></url>`).join('\n');
