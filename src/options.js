@@ -19,7 +19,6 @@ function fill(settings) {
   }
 }
 
-
 function syncScriptRow() {
   $('scriptRow').hidden = $('language').value !== SERBIAN;
 }

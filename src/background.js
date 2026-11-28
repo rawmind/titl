@@ -245,7 +245,7 @@ getState()
     if (state.status === 'running' && state.mode === MODE.LOOKAHEAD && !lookahead) return stop();
     return null;
   })
-  .catch(() => {});
+  .catch((err) => recordError('background', err));
 
 async function closeStrayLookaheadTabs() {
   const groups = [
