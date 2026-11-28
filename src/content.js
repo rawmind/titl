@@ -410,31 +410,31 @@
     translateChain = Promise.resolve();
   }
 
-  function coveredAhead(t) {
-    const range = coverage.find(([a, b]) => t >= a - 1 && t <= b);
+  function coveredAhead(time) {
+    const range = coverage.find(([a, b]) => time >= a - 1 && time <= b);
     if (!range) return -1;
     let end = range[1];
     if (translator && !skipTranslationWait) {
-      const pending = cues.find((c) => c.end >= t && c.start < end && !translationReady(c));
-      if (pending) end = Math.max(t, pending.start);
+      const pending = cues.find((c) => c.end >= time && c.start < end && !translationReady(c));
+      if (pending) end = Math.max(time, pending.start);
     }
-    return end - t;
+    return end - time;
   }
 
-  function cueAt(t) {
+  function cueAt(time) {
     let lo = 0;
     let hi = cues.length - 1;
     let idx = -1;
     while (lo <= hi) {
       const mid = (lo + hi) >> 1;
-      if (cues[mid].start <= t) {
+      if (cues[mid].start <= time) {
         idx = mid;
         lo = mid + 1;
       } else {
         hi = mid - 1;
       }
     }
-    return idx >= 0 && t < cues[idx].end + CUE_HOLD_SEC ? cues[idx] : null;
+    return idx >= 0 && time < cues[idx].end + CUE_HOLD_SEC ? cues[idx] : null;
   }
 
   function onCues(msg) {

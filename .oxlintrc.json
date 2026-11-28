@@ -1,0 +1,36 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": [
+    "eslint",
+    "unicorn",
+    "oxc",
+    "import",
+    "promise"
+  ],
+  "env": {
+    "browser": true,
+    "node": true,
+    "es2024": true,
+    "webextensions": true
+  },
+  "categories": {
+    "correctness": "error",
+    "suspicious": "error",
+    "perf": "warn"
+  },
+  "ignorePatterns": [
+    "dist/**",
+    "helper/target/**",
+    "node_modules/**"
+  ],
+  "rules": {
+    "unicorn/no-array-sort": "off",
+    "unicorn/consistent-function-scoping": "off",
+    "unicorn/prefer-add-event-listener": "off",
+    "eslint/no-await-in-loop": "off",
+    "eslint/no-underscore-dangle": "off",
+    "eslint/no-unmodified-loop-condition": "off",
+    "promise/always-return": "off",
+    "oxc/no-map-spread": "off"
+  }
+}
