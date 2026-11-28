@@ -3,9 +3,13 @@ import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } f
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 
+const KEEP_KEY_FLAG = '--keep-key';
+const KEEP_KEY_SUFFIX = '-unpacked';
+
 const root = resolve(import.meta.dirname, '..');
 const manifest = JSON.parse(readFileSync(join(root, 'manifest.json'), 'utf8'));
-delete manifest.key;
+const keepKey = process.argv.includes(KEEP_KEY_FLAG);
+if (!keepKey) delete manifest.key;
 
 const stage = mkdtempSync(join(tmpdir(), 'titl-'));
 try {
@@ -16,7 +20,7 @@ try {
 
   const dist = join(root, 'dist');
   mkdirSync(dist, { recursive: true });
-  const zip = join(dist, `titl-${manifest.version}.zip`);
+  const zip = join(dist, `titl-${manifest.version}${keepKey ? KEEP_KEY_SUFFIX : ''}.zip`);
   rmSync(zip, { force: true });
   execFileSync('zip', ['-qrX', zip, '.', '-x', '.*'], { cwd: stage });
   console.log(zip);
