@@ -1,3 +1,7 @@
+export const ENGINE = Object.freeze({ CHROME: 'chrome', LLM: 'llm' });
+export const MODE = Object.freeze({ LOOKAHEAD: 'lookahead', LIVE: 'live' });
+export const SCRIPT = Object.freeze({ LATIN: 'latin', CYRILLIC: 'cyrillic', ORIGINAL: 'original' });
+
 export const DEFAULTS = {
   serverUrl: 'http://127.0.0.1:8080/inference',
   autoStartServer: true,
@@ -46,11 +50,11 @@ export function validLanguageTag(tag) {
 export function validateSettings(s) {
   if (!isLocalUrl(s.serverUrl)) return 'Server URL must be http://127.0.0.1 or http://localhost';
   if (!/^([a-z]{2,3}|auto)$/.test(s.language)) return 'Language must be a Whisper language code, e.g. "sr"';
-  if (!['latin', 'cyrillic', 'original'].includes(s.script)) return 'Unknown script';
-  if (!['lookahead', 'live'].includes(s.mode)) return 'Unknown mode';
+  if (!Object.values(SCRIPT).includes(s.script)) return 'Unknown script';
+  if (!Object.values(MODE).includes(s.mode)) return 'Unknown mode';
   if (s.translateTo && !validLanguageTag(s.translateTo)) return 'Unknown translation language';
   if (!(s.subtitleSize >= 50 && s.subtitleSize <= 300)) return 'Subtitle size must be between 50% and 300%';
-  if (!['chrome', 'llm'].includes(s.translationEngine)) return 'Unknown translator';
+  if (!Object.values(ENGINE).includes(s.translationEngine)) return 'Unknown translator';
   if (s.translationEngine === 'llm' && !isLocalUrl(s.llmUrl)) return 'Model API URL must be http://127.0.0.1 or http://localhost';
   if (s.translationEngine === 'llm' && !/^[\w.:/@-]*$/.test(s.llmModel)) return 'Model name may only contain letters, digits and . : / @ - _';
   if (!(s.minLeadSec >= 0 && s.maxLeadSec > s.minLeadSec + s.lookaheadWindowSec)) {

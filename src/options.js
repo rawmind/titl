@@ -18,8 +18,10 @@ function fill(settings) {
   }
 }
 
+const SCRIPT_ROW_LANGUAGES = new Set(['sr', 'auto']);
+
 function syncScriptRow() {
-  $('scriptRow').hidden = !['sr', 'auto'].includes($('language').value);
+  $('scriptRow').hidden = !SCRIPT_ROW_LANGUAGES.has($('language').value);
 }
 
 function syncEngineRows() {

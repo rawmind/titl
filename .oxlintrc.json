@@ -91,11 +91,13 @@
         "max": 80,
         "skipBlankLines": true
       }
-    ]
+    ],
+    "titl/no-array-literals": "error"
   },
   "jsPlugins": [
     "eslint-plugin-no-unsanitized",
-    "eslint-plugin-security"
+    "eslint-plugin-security",
+    "./lint/titl.js"
   ],
   "overrides": [
     {
