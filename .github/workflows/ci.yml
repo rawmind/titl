@@ -118,8 +118,12 @@ jobs:
           Copy-Item bin/titl.exe release/titl-windows-x64.exe
           $hash = (Get-FileHash release/titl-windows-x64.exe -Algorithm SHA256).Hash.ToLower()
           "$hash  titl-windows-x64.exe" | Out-File -FilePath release/SHA256SUMS -Encoding ascii
-          $server = Start-Process python -ArgumentList '-m', 'http.server', '8765', '--directory', 'release' -PassThru
-          Start-Sleep -Seconds 2
+          $server = Start-Process python -ArgumentList '-m', 'http.server', '8765', '--bind', '127.0.0.1', '--directory', 'release' -PassThru
+          $ready = $false
+          for ($i = 0; $i -lt 60 -and -not $ready; $i++) {
+            try { (New-Object Net.Sockets.TcpClient('127.0.0.1', 8765)).Dispose(); $ready = $true } catch { Start-Sleep -Milliseconds 500 }
+          }
+          if (-not $ready) { throw 'release server did not start within 30 seconds' }
           try {
             $env:TITL_RELEASE_URL = 'http://127.0.0.1:8765'
             ./scripts/install.ps1 --download-model tiny
