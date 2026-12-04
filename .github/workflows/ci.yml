@@ -230,4 +230,11 @@ jobs:
           exit 1
       - name: Attach binaries to the release
         run: gh release upload "$TAG" out/* --repo "$GITHUB_REPOSITORY" --clobber
+      - name: Link the code signing policy in the release notes
+        if: needs.sign-windows.result == 'success'
+        run: |
+          notes=$(gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json body --jq .body)
+          case "$notes" in *"Code signing policy"*) exit 0 ;; esac
+          printf '%s\n\nWindows helper signed via SignPath. [Code signing policy](https://github.com/%s#code-signing-policy)\n' "$notes" "$GITHUB_REPOSITORY" > notes.md
+          gh release edit "$TAG" --repo "$GITHUB_REPOSITORY" --notes-file notes.md
 
