@@ -402,6 +402,19 @@ See [CHANGELOG.md](CHANGELOG.md) and [Releases](https://github.com/rawmind/titl/
 
 Nothing leaves your computer. See [PRIVACY.md](PRIVACY.md).
 
+## Code signing policy
+
+**Status:** an application to SignPath Foundation is under review. Until it is approved, releases are unsigned. Once approved, the Windows helper will be signed as described below.
+
+Free code signing provided by [SignPath.io](https://about.signpath.io), certificate by [SignPath Foundation](https://signpath.org).
+
+The Windows helper (`titl-windows-x64.exe`) is built from this repository by the [CI workflow](.github/workflows/ci.yml) on GitHub-hosted runners and signed only for tagged releases. Every signing request is approved by hand.
+
+- Committers and reviewers: [rawmind](https://github.com/rawmind)
+- Approvers: [rawmind](https://github.com/rawmind)
+
+Privacy: see [PRIVACY.md](PRIVACY.md). The helper only uses the network to download whisper.cpp and speech models during `titl install`, and to check GitHub for a newer release; it sends no personal data. `titl uninstall` removes it from your browsers, and `titl uninstall --purge` also deletes its files.
+
 ## Security
 
 To report a vulnerability, see [SECURITY.md](SECURITY.md). Please don't use public issues.

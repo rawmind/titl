@@ -33,6 +33,7 @@ const LINKS = {
   changelog: `${REPO}/blob/master/CHANGELOG.md`,
   privacy: `${REPO}/blob/master/PRIVACY.md`,
   security: `${REPO}/blob/master/SECURITY.md`,
+  signing: `${REPO}#code-signing-policy`,
   kofi: 'https://ko-fi.com/rwmnd',
   video: 'https://www.youtube.com/watch?v=uu_h3BTFQjA',
   whisperCpp: 'https://github.com/ggml-org/whisper.cpp',

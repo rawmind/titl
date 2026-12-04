@@ -144,9 +144,60 @@ jobs:
           cat ~/.local/share/titl/server.log 2>/dev/null || true
           cat "$LOCALAPPDATA/titl/server.log" 2>/dev/null || true
 
+  sign-windows:
+    if: startsWith(github.ref, 'refs/tags/v') && vars.SIGNPATH_ORGANIZATION_ID != ''
+    needs: [helper, end-to-end]
+    runs-on: windows-latest
+    permissions:
+      actions: read
+      contents: read
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: titl-Windows
+          path: unsigned
+      - id: upload-unsigned
+        uses: actions/upload-artifact@v7
+        with:
+          name: titl-windows-unsigned
+          path: unsigned/titl.exe
+          if-no-files-found: error
+          overwrite: true
+      - id: version
+        shell: bash
+        run: echo "value=${GITHUB_REF_NAME#v}" >> "$GITHUB_OUTPUT"
+      - uses: signpath/github-action-submit-signing-request@v3
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          project-slug: titl
+          signing-policy-slug: release-signing
+          artifact-configuration-slug: windows-helper
+          github-artifact-id: ${{ steps.upload-unsigned.outputs.artifact-id }}
+          wait-for-completion: true
+          wait-for-completion-timeout-in-seconds: 7200
+          output-artifact-directory: signed
+          parameters: |
+            version: ${{ toJSON(steps.version.outputs.value) }}
+      - name: Check the signature
+        shell: pwsh
+        run: |
+          $sig = Get-AuthenticodeSignature signed/titl.exe
+          $sig | Format-List Status, StatusMessage, SignerCertificate, TimeStamperCertificate
+          if ($sig.Status -ne 'Valid') { throw "titl.exe signature is $($sig.Status)" }
+          if ($sig.SignerCertificate.Subject -notmatch 'SignPath Foundation') { throw 'titl.exe is not signed by SignPath Foundation' }
+          if (-not $sig.TimeStamperCertificate) { throw 'titl.exe signature has no timestamp' }
+          if ((Get-Item signed/titl.exe).VersionInfo.ProductName -ne 'Titl') { throw 'signed titl.exe lost its version resource' }
+      - uses: actions/upload-artifact@v7
+        with:
+          name: titl-Windows-signed
+          path: signed/titl.exe
+          if-no-files-found: error
+          overwrite: true
+
   publish:
-    if: startsWith(github.ref, 'refs/tags/v')
-    needs: [extension, helper, end-to-end]
+    if: startsWith(github.ref, 'refs/tags/v') && !failure() && !cancelled()
+    needs: [extension, helper, end-to-end, sign-windows]
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -166,7 +217,11 @@ jobs:
         run: |
           mkdir out
           cp src/scripts/install.ps1 out/install.ps1
-          cp artifacts/titl-Windows/titl.exe out/titl-windows-x64.exe
+          if [ -f artifacts/titl-Windows-signed/titl.exe ]; then
+            cp artifacts/titl-Windows-signed/titl.exe out/titl-windows-x64.exe
+          else
+            cp artifacts/titl-Windows/titl.exe out/titl-windows-x64.exe
+          fi
           cp artifacts/titl-macOS/titl out/titl-macos-arm64
           cp artifacts/titl-Linux/titl out/titl-linux-x64
           chmod +x out/titl-macos-arm64 out/titl-linux-x64
@@ -182,4 +237,11 @@ jobs:
           exit 1
       - name: Attach binaries to the release
         run: gh release upload "$TAG" out/* --repo "$GITHUB_REPOSITORY" --clobber
+      - name: Link the code signing policy in the release notes
+        if: needs.sign-windows.result == 'success'
+        run: |
+          notes=$(gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json body --jq .body)
+          case "$notes" in *"Code signing policy"*) exit 0 ;; esac
+          printf '%s\n\nWindows helper signed via SignPath. [Code signing policy](https://github.com/%s#code-signing-policy)\n' "$notes" "$GITHUB_REPOSITORY" > notes.md
+          gh release edit "$TAG" --repo "$GITHUB_REPOSITORY" --notes-file notes.md
 
