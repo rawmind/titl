@@ -394,9 +394,11 @@ Nothing leaves your computer. See [PRIVACY.md](PRIVACY.md).
 
 ## Code signing policy
 
+**Status:** an application to SignPath Foundation is under review. Until it is approved, releases are unsigned. Once approved, the Windows helper will be signed as described below.
+
 Free code signing provided by [SignPath.io](https://about.signpath.io), certificate by [SignPath Foundation](https://signpath.org).
 
-The Windows helper (`titl-windows-x64.exe`) is built from this repository by the [CI workflow](.github/workflows/ci.yml) on GitHub-hosted runners and signed only for tagged releases. Every signing request is approved by hand. Releases up to v0.1.24 are unsigned; signing starts with the first release after SignPath Foundation approval.
+The Windows helper (`titl-windows-x64.exe`) is built from this repository by the [CI workflow](.github/workflows/ci.yml) on GitHub-hosted runners and signed only for tagged releases. Every signing request is approved by hand.
 
 - Committers and reviewers: [rawmind](https://github.com/rawmind)
 - Approvers: [rawmind](https://github.com/rawmind)
