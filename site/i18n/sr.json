@@ -59,6 +59,7 @@
   "winDownload": "Preuzmi titl-windows-x64.exe",
   "winRun": "Pokrenite ga dvostrukim klikom. Sve će podesiti, a prozor ostaje otvoren dok ne pritisnete Enter. Ako Windows upozori da je aplikacija od nepoznatog izdavača, kliknite na <strong>Više informacija</strong>, a zatim na <strong>Ipak pokreni</strong>.",
   "winOr": "Ili jednom linijom u PowerShell-u:",
+  "winScoop": "Ili preko Scoop-a:",
   "linuxText": "Preuzmite <code>titl-linux-x64</code> iz <a href=\"{release}\">najnovijeg izdanja</a>, a zatim:",
   "s3Title": "Pokrenite titlove",
   "s3Text": "Otvorite YouTube video i kliknite na <strong>Titl → Pokreni titlove</strong>. Prvo pokretanje se priprema oko 12 sekundi, a zatim se video pušta sa titlovima.",
