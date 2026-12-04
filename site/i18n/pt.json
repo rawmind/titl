@@ -59,6 +59,7 @@
   "winDownload": "Baixar titl-windows-x64.exe",
   "winRun": "Dê um clique duplo nele. Ele prepara tudo e fica aberto até você pressionar Enter. Se o Windows avisar que o aplicativo é de um editor desconhecido, clique em <strong>Mais informações</strong> e depois em <strong>Executar assim mesmo</strong>.",
   "winOr": "Ou com uma linha no PowerShell:",
+  "winScoop": "Ou com o Scoop:",
   "linuxText": "Baixe <code>titl-linux-x64</code> da <a href=\"{release}\">versão mais recente</a> e depois:",
   "s3Title": "Ative as legendas",
   "s3Text": "Abra um vídeo do YouTube e clique em <strong>Titl → Ativar legendas</strong>. Na primeira vez, a preparação leva cerca de 12 segundos e depois o vídeo toca com legendas.",

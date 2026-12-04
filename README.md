@@ -97,7 +97,7 @@ Most live-caption tools show each line **after** it's spoken, upload your audio 
 1. **[Add Titl to Chrome](https://chromewebstore.google.com/detail/titl/bpapgchpopccpbgbkfldmdmfmddgoeme)** (also works in Edge and Brave).
 2. Install the helper:
    - **macOS:** `brew install rawmind/tap/titl && titl install`
-   - **Windows:** in PowerShell, `irm https://github.com/rawmind/titl/releases/latest/download/install.ps1 | iex` (or download and double-click the helper, see [below](#windows))
+   - **Windows:** in PowerShell, `irm https://github.com/rawmind/titl/releases/latest/download/install.ps1 | iex` (or use Scoop, or download and double-click the helper, see [below](#windows))
    - **Linux:** download `titl` from the [latest release](https://github.com/rawmind/titl/releases/latest) and run `titl install` (details [below](#install))
 3. Open a YouTube video, click **Titl → Start subtitles**.
 
@@ -128,6 +128,16 @@ irm https://github.com/rawmind/titl/releases/latest/download/install.ps1 | iex
 ```
 
 The script downloads `titl-windows-x64.exe` from the latest release, checks it against the release's `SHA256SUMS`, and runs `titl install`.
+
+With [Scoop](https://scoop.sh):
+
+```powershell
+scoop bucket add titl https://github.com/rawmind/scoop-titl
+scoop install titl/titl
+titl install
+```
+
+`scoop update titl` updates the `titl` command; the helper Chrome uses updates itself as described below.
 
 Or by hand: from the [latest release](https://github.com/rawmind/titl/releases/latest), download **`titl-windows-x64.exe`** and double-click it. Windows SmartScreen may warn about an unknown publisher (the file isn't code-signed): click **More info → Run anyway**. The window shows the setup and stays open until you press Enter. To pass options, run it from PowerShell instead: `.\titl-windows-x64.exe install --download-model small`.
 

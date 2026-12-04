@@ -59,6 +59,7 @@
   "winDownload": "Download titl-windows-x64.exe",
   "winRun": "Double-click it. It sets everything up and stays open until you press Enter. If Windows warns that the app is from an unknown publisher, click <strong>More info</strong>, then <strong>Run anyway</strong>.",
   "winOr": "Or with one line in PowerShell:",
+  "winScoop": "Or with Scoop:",
   "linuxText": "Download <code>titl-linux-x64</code> from the <a href=\"{release}\">latest release</a>, then:",
   "s3Title": "Start subtitles",
   "s3Text": "Open a YouTube video and click <strong>Titl → Start subtitles</strong>. The first start prepares for about 12 seconds, then plays with subtitles.",

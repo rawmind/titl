@@ -59,6 +59,7 @@
   "winDownload": "Descargar titl-windows-x64.exe",
   "winRun": "Haz doble clic en ella. Lo prepara todo y se queda abierta hasta que pulses Intro. Si Windows avisa de que la aplicación es de un editor desconocido, haz clic en <strong>Más información</strong> y luego en <strong>Ejecutar de todas formas</strong>.",
   "winOr": "O con una sola línea en PowerShell:",
+  "winScoop": "O con Scoop:",
   "linuxText": "Descarga <code>titl-linux-x64</code> de la <a href=\"{release}\">última versión</a> y luego:",
   "s3Title": "Activa los subtítulos",
   "s3Text": "Abre un vídeo de YouTube y haz clic en <strong>Titl → Activar subtítulos</strong>. El primer inicio se prepara durante unos 12 segundos y después reproduce con subtítulos.",
