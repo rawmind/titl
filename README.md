@@ -396,7 +396,7 @@ Nothing leaves your computer. See [PRIVACY.md](PRIVACY.md).
 
 Free code signing provided by [SignPath.io](https://about.signpath.io), certificate by [SignPath Foundation](https://signpath.org).
 
-The Windows helper (`titl-windows-x64.exe`) is built from this repository by the [CI workflow](.github/workflows/ci.yml) on GitHub-hosted runners and signed only for tagged releases. Every signing request is approved by hand.
+The Windows helper (`titl-windows-x64.exe`) is built from this repository by the [CI workflow](.github/workflows/ci.yml) on GitHub-hosted runners and signed only for tagged releases. Every signing request is approved by hand. Releases up to v0.1.24 are unsigned; signing starts with the first release after SignPath Foundation approval.
 
 - Committers and reviewers: [rawmind](https://github.com/rawmind)
 - Approvers: [rawmind](https://github.com/rawmind)
