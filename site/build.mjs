@@ -39,7 +39,7 @@ const LINKS = {
   whisperCpp: 'https://github.com/ggml-org/whisper.cpp',
 };
 
-export const FAQ = ['8', '10', '1', '2', '3', '6', '7', '9', '4', '5'];
+export const FAQ = ['8', '10', '1', '2', '3', '6', '7', '9', '11', '12', '4', '5'];
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = join(here, '..');
