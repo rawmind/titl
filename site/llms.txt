@@ -7,7 +7,7 @@
 - Makes subtitles from the sound of almost any YouTube video, in about 100 spoken languages.
 - Lookahead mode: a muted copy of the video plays a few seconds ahead in a hidden tab, so each line appears when it is spoken, not after. Live streams use live mode, with subtitles 3–5 seconds behind.
 - Translates subtitles into about 36 languages with Chrome's built-in Translator API (Chrome 138+), on the device. Optional higher-quality translation with a local LLM (llama-server, Ollama or LM Studio), which reads the lines around each sentence.
-- Shows the original above the translation, or blurs the translation until the user presses V, for listening practice.
+- Helps language learners: shows the original above a translation into their own language, or blurs the translation until the user presses V, for listening practice.
 - Serbian output is always in one script, Latin or Cyrillic. An optional Serbian/Croatian model for CPU makes about half as many word errors as Whisper small.
 - Interface in {{languageCount}} languages.
 
