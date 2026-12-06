@@ -76,6 +76,7 @@ Most live-caption tools show each line **after** it's spoken, upload your audio 
 
 ### 🎨 Feels native
 - Subtitles in normal and fullscreen, never blocking YouTube's controls
+- **Hide subtitles** for a while without stopping them: the Titl button in YouTube's controls, or **H**
 - Dark popup and Options in Titl's colours
 - **Save applies immediately** to running subtitles
 - Interface in **14 languages**, chosen from your browser's language
@@ -216,7 +217,8 @@ Helpers before 0.1.19 used a folder named `chrome-transcriber` in the same place
    - A muted tab opens next to yours for a moment (Chrome only plays media in a tab that has been shown). Then focus returns to your tab and the muted tab is tucked into a collapsed grey **Titl** tab group. Click the group to look at it, e.g. if it is stuck on an ad.
    - Your video pauses briefly while "Preparing subtitles…" is shown, about 12 s on first start, then plays with subtitles.
    - Press play at any time to skip the wait.
-4. To finish, click **Stop subtitles**. The extension also stops by itself when you close either tab.
+4. To hide the subtitles for a while, click the subtitles button Titl adds to YouTube's controls, or press **H**. Transcription keeps running, so they come back on time when you show them again.
+5. To finish, click **Stop subtitles**. The extension also stops by itself when you close either tab.
 
 The first Start after launching Chrome waits about 4 s for the model to load. If you started `whisper-server` yourself, the extension uses it and never stops it.
 

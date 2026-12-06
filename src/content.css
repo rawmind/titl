@@ -93,3 +93,25 @@
 .ct-overlay.ct-blurrable .ct-hint {
   display: block;
 }
+
+.ct-overlay.ct-hidden .ct-primary span,
+.ct-overlay.ct-hidden .ct-secondary span {
+  filter: blur(0.32em);
+  user-select: none;
+}
+
+.ct-overlay.ct-hidden .ct-hint {
+  display: block;
+}
+
+.ct-toggle .ct-slash {
+  display: none;
+}
+
+.ct-toggle.ct-off .ct-slash {
+  display: inline;
+}
+
+.ct-toggle.ct-off svg {
+  opacity: 0.7;
+}

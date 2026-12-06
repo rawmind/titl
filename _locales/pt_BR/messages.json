@@ -209,6 +209,12 @@
   "hide": {
     "message": "ocultar"
   },
+  "hideSubtitles": {
+    "message": "Ocultar legendas"
+  },
+  "showSubtitles": {
+    "message": "Mostrar legendas"
+  },
   "delayed": {
     "message": "Legendas atrasadas ~$1 s"
   },

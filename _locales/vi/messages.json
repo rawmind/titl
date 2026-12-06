@@ -209,6 +209,12 @@
   "hide": {
     "message": "ẩn"
   },
+  "hideSubtitles": {
+    "message": "Ẩn phụ đề"
+  },
+  "showSubtitles": {
+    "message": "Hiện phụ đề"
+  },
   "delayed": {
     "message": "Phụ đề trễ ~$1 giây"
   },

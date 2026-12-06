@@ -209,6 +209,12 @@
   "hide": {
     "message": "hide"
   },
+  "hideSubtitles": {
+    "message": "Hide subtitles"
+  },
+  "showSubtitles": {
+    "message": "Show subtitles"
+  },
   "delayed": {
     "message": "Subtitles delayed ~$1 s"
   },

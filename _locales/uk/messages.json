@@ -209,6 +209,12 @@
   "hide": {
     "message": "сховати"
   },
+  "hideSubtitles": {
+    "message": "Сховати субтитри"
+  },
+  "showSubtitles": {
+    "message": "Показати субтитри"
+  },
   "delayed": {
     "message": "Субтитри затримуються ~$1 с"
   },

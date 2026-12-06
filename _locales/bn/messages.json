@@ -209,6 +209,12 @@
   "hide": {
     "message": "লুকান"
   },
+  "hideSubtitles": {
+    "message": "সাবটাইটেল লুকান"
+  },
+  "showSubtitles": {
+    "message": "সাবটাইটেল দেখান"
+  },
   "delayed": {
     "message": "সাবটাইটেল ~$1 সে. দেরিতে"
   },

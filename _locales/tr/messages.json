@@ -209,6 +209,12 @@
   "hide": {
     "message": "gizle"
   },
+  "hideSubtitles": {
+    "message": "Altyazıları gizle"
+  },
+  "showSubtitles": {
+    "message": "Altyazıları göster"
+  },
   "delayed": {
     "message": "Altyazılar ~$1 sn gecikmeli"
   },

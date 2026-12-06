@@ -209,6 +209,12 @@
   "hide": {
     "message": "隐藏"
   },
+  "hideSubtitles": {
+    "message": "隐藏字幕"
+  },
+  "showSubtitles": {
+    "message": "显示字幕"
+  },
   "delayed": {
     "message": "字幕延迟约 $1 秒"
   },
