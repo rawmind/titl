@@ -4,7 +4,7 @@
 
 # Titl
 
-**On-time, private subtitles and translation for YouTube, transcribed on your own computer.**
+**Free, private subtitles and translation for any YouTube video, even without captions — Whisper on your own computer.**
 
 [![Chrome Web Store](https://img.shields.io/chrome-web-store/v/bpapgchpopccpbgbkfldmdmfmddgoeme?label=Chrome%20Web%20Store&logo=googlechrome&logoColor=white&color=f5c518)](https://chromewebstore.google.com/detail/titl/bpapgchpopccpbgbkfldmdmfmddgoeme)
 [![Release](https://img.shields.io/github/v/release/rawmind/titl?color=16181d)](https://github.com/rawmind/titl/releases/latest)
