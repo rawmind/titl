@@ -209,6 +209,12 @@
   "hide": {
     "message": "إخفاء"
   },
+  "hideSubtitles": {
+    "message": "إخفاء الترجمة النصية"
+  },
+  "showSubtitles": {
+    "message": "إظهار الترجمة النصية"
+  },
   "delayed": {
     "message": "الترجمة النصية متأخرة ~$1 ث"
   },

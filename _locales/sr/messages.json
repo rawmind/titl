@@ -209,6 +209,12 @@
   "hide": {
     "message": "sakrij"
   },
+  "hideSubtitles": {
+    "message": "Sakrij titlove"
+  },
+  "showSubtitles": {
+    "message": "Prikaži titlove"
+  },
   "delayed": {
     "message": "Titlovi kasne ~$1 s"
   },

@@ -15,6 +15,8 @@
   const TRANSLATOR_SETTING_UP = /Unable to create translator|service count exceeded/i;
   const TRANSLATOR_RETRY_MS = 15000;
   const REVEAL_KEY = 'v';
+  const HIDE_KEY = 'h';
+  const SVG_NS = 'http://www.w3.org/2000/svg';
   const AUTO = 'auto';
   const ENGINE_LLM = 'llm';
   const MODE_LOOKAHEAD = 'lookahead';
@@ -48,6 +50,8 @@
 
   let revealed = false;
   let hintEl = null;
+  let hidden = false;
+  let toggleEl = null;
 
   let translator = null;
   let translationGen = 0;
@@ -104,6 +108,7 @@
       badgeEl.className = 'ct-badge';
       root.append(badgeEl, box);
     }
+    ensureToggle(player);
     if (root.parentElement !== player) {
       player.append(root);
       resizeObserver?.disconnect();
@@ -115,6 +120,56 @@
       resizeObserver.observe(player);
     }
     return root;
+  }
+
+  function svg(tag, attrs) {
+    const el = document.createElementNS(SVG_NS, tag);
+    for (const [name, value] of Object.entries(attrs)) el.setAttribute(name, value);
+    return el;
+  }
+
+  function createToggle() {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'ytp-button ct-toggle';
+    const icon = svg('svg', { viewBox: '0 0 36 36', width: '100%', height: '100%', fill: 'none', stroke: '#fff', 'stroke-width': '2', 'stroke-linecap': 'round' });
+    icon.append(
+      svg('rect', { x: '8', y: '11', width: '20', height: '14', rx: '2.5' }),
+      svg('path', { d: 'M12 16h5M20 16h4M12 20h8M23 20h1' }),
+      svg('line', { class: 'ct-slash', x1: '7', y1: '27', x2: '29', y2: '9' }),
+    );
+    button.append(icon);
+    button.addEventListener('click', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      toggleHidden();
+    });
+    return button;
+  }
+
+  function ensureToggle(player) {
+    const controls = player.querySelector('.ytp-right-controls');
+    if (!controls) return;
+    toggleEl ??= createToggle();
+    if (toggleEl.parentElement !== controls) controls.prepend(toggleEl);
+    applyHidden();
+  }
+
+  function applyHidden() {
+    root?.classList.toggle('ct-hidden', hidden);
+    if (!toggleEl) return;
+    const label = `${t(hidden ? 'showSubtitles' : 'hideSubtitles')} (${HIDE_KEY.toUpperCase()})`;
+    if (toggleEl.title === label) return;
+    toggleEl.title = label;
+    toggleEl.setAttribute('aria-label', label);
+    toggleEl.setAttribute('aria-pressed', String(hidden));
+    toggleEl.classList.toggle('ct-off', hidden);
+  }
+
+  function toggleHidden() {
+    hidden = !hidden;
+    applyHidden();
+    return true;
   }
 
   function setText(primary, secondary = '', isTranslation = false) {
@@ -141,18 +196,18 @@
     return true;
   }
 
-  function isRevealKey(e) {
+  function isKey(e, letter) {
     const key = (e.key ?? '').toLowerCase();
-    if (key === REVEAL_KEY) return true;
-    return e.code === `Key${REVEAL_KEY.toUpperCase()}` && key.length === 1 && !/[a-z]/.test(key);
+    if (key === letter) return true;
+    return e.code === `Key${letter.toUpperCase()}` && key.length === 1 && !/[a-z]/.test(key);
   }
 
   function onKeyDown(e) {
-    if (!options?.blurTranslation || !isRevealKey(e)) return;
     if (e.ctrlKey || e.metaKey || e.altKey || e.repeat) return;
     const target = e.target;
     if (target?.isContentEditable || /^(input|textarea|select)$/i.test(target?.tagName ?? '')) return;
-    if (toggleReveal()) {
+    const handled = isKey(e, HIDE_KEY) ? toggleHidden() : isKey(e, REVEAL_KEY) && toggleReveal();
+    if (handled) {
       e.preventDefault();
       e.stopPropagation();
     }
@@ -541,6 +596,7 @@
     mode = newMode;
     options = opts;
     revealed = false;
+    hidden = false;
     window.addEventListener('keydown', onKeyDown, true);
     ensureOverlay();
     setupTranslator().catch((err) => translationFailed(err.message));
@@ -564,6 +620,8 @@
     liveHistory = [];
     resizeObserver?.disconnect();
     root?.remove();
+    toggleEl?.remove();
+    toggleEl = null;
     root = primaryEl = secondaryEl = badgeEl = hintEl = resizeObserver = null;
   }
 

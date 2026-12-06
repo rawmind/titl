@@ -93,3 +93,19 @@
 .ct-overlay.ct-blurrable .ct-hint {
   display: block;
 }
+
+.ct-overlay.ct-hidden .ct-text {
+  display: none;
+}
+
+.ct-toggle .ct-slash {
+  display: none;
+}
+
+.ct-toggle.ct-off .ct-slash {
+  display: inline;
+}
+
+.ct-toggle.ct-off svg {
+  opacity: 0.7;
+}

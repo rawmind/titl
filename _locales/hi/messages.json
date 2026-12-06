@@ -209,6 +209,12 @@
   "hide": {
     "message": "छिपाएँ"
   },
+  "hideSubtitles": {
+    "message": "उपशीर्षक छिपाएँ"
+  },
+  "showSubtitles": {
+    "message": "उपशीर्षक दिखाएँ"
+  },
   "delayed": {
     "message": "उपशीर्षक ~$1 से. देर से"
   },

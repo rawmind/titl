@@ -209,6 +209,12 @@
   "hide": {
     "message": "sembunyikan"
   },
+  "hideSubtitles": {
+    "message": "Sembunyikan subtitel"
+  },
+  "showSubtitles": {
+    "message": "Tampilkan subtitel"
+  },
   "delayed": {
     "message": "Subtitel terlambat ~$1 dtk"
   },

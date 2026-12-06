@@ -209,6 +209,12 @@
   "hide": {
     "message": "скрыть"
   },
+  "hideSubtitles": {
+    "message": "Скрыть субтитры"
+  },
+  "showSubtitles": {
+    "message": "Показать субтитры"
+  },
   "delayed": {
     "message": "Субтитры задерживаются ~$1 с"
   },

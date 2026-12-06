@@ -209,6 +209,12 @@
   "hide": {
     "message": "ocultar"
   },
+  "hideSubtitles": {
+    "message": "Ocultar subtítulos"
+  },
+  "showSubtitles": {
+    "message": "Mostrar subtítulos"
+  },
   "delayed": {
     "message": "Subtítulos con retraso ~$1 s"
   },
