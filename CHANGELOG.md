@@ -2,6 +2,12 @@
 
 All notable changes to this project. Versions follow [Semantic Versioning](https://semver.org).
 
+## [0.1.25](https://github.com/rawmind/titl/releases/tag/v0.1.25) - 2026-12-07
+
+### Added
+- **Blur the subtitles:** a subtitles button in YouTube's player controls, or **H**, blurs the original and the translation without stopping them, and an "H · reveal" hint shows under the line. Press **H** or click again to see them. Status messages stay visible, and transcription keeps running, so lines come back on time. H works on any keyboard layout, isn't a YouTube shortcut and is ignored while typing.
+- **Scoop on Windows:** `scoop bucket add titl https://github.com/rawmind/scoop-titl`, `scoop install titl/titl`, then `titl install`. `scoop update titl` updates the `titl` command; the helper Chrome uses keeps updating itself.
+
 ## [0.1.24](https://github.com/rawmind/titl/releases/tag/v0.1.24) - 2026-11-28
 
 ### Added
