@@ -157,6 +157,7 @@
 
   function applyHidden() {
     root?.classList.toggle('ct-hidden', hidden);
+    updateHint();
     if (!toggleEl) return;
     const label = `${t(hidden ? 'showSubtitles' : 'hideSubtitles')} (${HIDE_KEY.toUpperCase()})`;
     if (toggleEl.title === label) return;
@@ -186,7 +187,15 @@
     if (!root) return;
     const blurrable = root.classList.contains('ct-blurrable');
     root.classList.toggle('ct-blurred', blurrable && !revealed);
-    hintEl.textContent = `${REVEAL_KEY.toUpperCase()} · ${t(revealed ? 'hide' : 'reveal')}`;
+    updateHint();
+  }
+
+  function updateHint() {
+    if (!hintEl) return;
+    const text = hidden
+      ? `${HIDE_KEY.toUpperCase()} · ${t('reveal')}`
+      : `${REVEAL_KEY.toUpperCase()} · ${t(revealed ? 'hide' : 'reveal')}`;
+    if (hintEl.textContent !== text) hintEl.textContent = text;
   }
 
   function toggleReveal() {
