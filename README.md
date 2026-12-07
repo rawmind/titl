@@ -106,6 +106,7 @@ Most live-caption tools show each line **after** it's spoken, upload your audio 
 ## Requirements
 
 - Chrome 116+, or Edge or Brave, on macOS, Windows or Linux (Chrome 138+ for Chrome's translator; any version for a local LLM)
+- Linux: x64 with glibc 2.35+ (Ubuntu 22.04, Debian 12 or newer) and `libgomp1` ([details](#linux-x64))
 - A GPU is recommended (Apple Silicon, or an NVIDIA card on Windows/Linux). CPU works with smaller models.
 - About 0.5–1.6 GB of disk for the Whisper model, which the helper downloads
 
@@ -150,7 +151,7 @@ Either way, the helper downloads whisper.cpp (the CUDA build if you have an NVID
 ### Linux (x64)
 
 1. From the [latest release](https://github.com/rawmind/titl/releases/latest), download **`titl-linux-x64`** and make it executable: `chmod +x titl-linux-x64`.
-   The prebuilt whisper.cpp needs OpenMP: most desktops have it, otherwise `sudo apt install libgomp1` (Debian, Ubuntu).
+   It needs glibc 2.35 or newer (Ubuntu 22.04, Debian 12, Fedora 36 or later). The prebuilt whisper.cpp also needs OpenMP and the C++ runtime: most desktops have them, otherwise `sudo apt install libgomp1 libstdc++6` (Debian, Ubuntu) or `sudo dnf install libgomp libstdc++` (Fedora). If one is missing, `titl install` names it.
 2. Start Chrome once (so its profile folder exists), then:
    ```bash
    ./titl-linux-x64 install
