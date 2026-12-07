@@ -468,6 +468,10 @@ footer p {
   margin: 0 0 16px;
 }
 
+.star-cta .cta-row {
+  justify-content: center;
+}
+
 .star {
   color: var(--accent);
 }

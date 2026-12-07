@@ -25,6 +25,7 @@ export const LANGUAGES = [
 
 const LINKS = {
   store: 'https://chromewebstore.google.com/detail/titl/bpapgchpopccpbgbkfldmdmfmddgoeme',
+  storeReviews: 'https://chromewebstore.google.com/detail/titl/bpapgchpopccpbgbkfldmdmfmddgoeme/reviews',
   github: REPO,
   release: `${REPO}/releases/latest`,
   winExe: `${REPO}/releases/latest/download/titl-windows-x64.exe`,
