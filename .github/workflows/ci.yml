@@ -300,12 +300,12 @@ jobs:
           gh release edit "$TAG" --repo "$GITHUB_REPOSITORY" --notes-file notes.md
 
   winget:
-    if: startsWith(github.ref, 'refs/tags/v') && !failure() && !cancelled()
+    if: startsWith(github.ref, 'refs/tags/v') && !contains(github.ref_name, '-') && needs.publish.result == 'success'
     needs: publish
     runs-on: ubuntu-latest
     env:
       GH_TOKEN: ${{ github.token }}
-      WINGET_TOKEN: ${{ secrets.WINGET_TOKEN }}
+      HAS_WINGET_TOKEN: ${{ secrets.WINGET_TOKEN != '' }}
       TAG: ${{ github.ref_name }}
       PACKAGE: rawmind.Titl
       PACKAGE_PATH: manifests/r/rawmind/Titl
@@ -315,15 +315,21 @@ jobs:
       - name: Check that the package can be updated
         id: ready
         run: |
-          if [ -z "$WINGET_TOKEN" ]; then echo "WINGET_TOKEN is not set, skipping"; exit 0; fi
-          if ! gh api "repos/microsoft/winget-pkgs/contents/$PACKAGE_PATH" > /dev/null 2>&1; then echo "$PACKAGE is not in winget-pkgs yet, skipping"; exit 0; fi
+          if [ "$HAS_WINGET_TOKEN" != true ]; then echo "WINGET_TOKEN is not set, skipping"; exit 0; fi
+          status() { if out=$(gh api "repos/microsoft/winget-pkgs/contents/$1" --silent 2>&1); then echo found; else echo "$out" | grep -o 'HTTP [0-9]*' || echo "$out"; fi; }
+          package=$(status "$PACKAGE_PATH")
+          case "$package" in found) ;; "HTTP 404") echo "$PACKAGE is not in winget-pkgs yet, skipping"; exit 0 ;; *) echo "cannot check winget-pkgs: $package"; exit 1 ;; esac
+          version=$(status "$PACKAGE_PATH/${TAG#v}")
+          case "$version" in "HTTP 404") ;; found) echo "${TAG#v} is already in winget-pkgs, skipping"; exit 0 ;; *) echo "cannot check winget-pkgs: $version"; exit 1 ;; esac
           echo "run=true" >> "$GITHUB_OUTPUT"
       - name: Submit the update to winget-pkgs
         if: steps.ready.outputs.run == 'true'
+        env:
+          GITHUB_TOKEN: ${{ secrets.WINGET_TOKEN }}
         run: |
           curl -sfL -o komac.tgz "https://github.com/russellbanks/Komac/releases/download/v$KOMAC_VERSION/komac-$KOMAC_VERSION-x86_64-unknown-linux-gnu.tar.gz"
           echo "$KOMAC_SHA256  komac.tgz" | sha256sum -c -
           tar xzf komac.tgz komac
           ./komac update "$PACKAGE" --version "${TAG#v}" \
             --urls "https://github.com/$GITHUB_REPOSITORY/releases/download/$TAG/titl-windows-x64.exe" \
-            --submit --token "$WINGET_TOKEN"
+            --submit
