@@ -68,7 +68,7 @@ fn via_download(redist: &Redist) -> bool {
     }
     let ok = signed_by_microsoft(&file)
         && Command::new(&file)
-            .args(["/install", "/passive", "/norestart"])
+            .args(["/install", "/quiet", "/norestart"])
             .status()
             .is_ok_and(|s| s.code().is_some_and(|c| SUCCESS_CODES.contains(&c)));
     let _ = fs::remove_file(&file);
