@@ -16,8 +16,11 @@ def imports(path):
         magic = f.read(4)
     if magic[:2] == PE_MAGIC:
         pe = pefile.PE(str(path), fast_load=True)
-        pe.parse_data_directories(directories=[pefile.DIRECTORY_ENTRY["IMAGE_DIRECTORY_ENTRY_IMPORT"]])
-        return {e.dll.decode().lower() for e in getattr(pe, "DIRECTORY_ENTRY_IMPORT", [])}
+        pe.parse_data_directories(
+            directories=[pefile.DIRECTORY_ENTRY[d] for d in ("IMAGE_DIRECTORY_ENTRY_IMPORT", "IMAGE_DIRECTORY_ENTRY_DELAY_IMPORT")]
+        )
+        entries = getattr(pe, "DIRECTORY_ENTRY_IMPORT", []) + getattr(pe, "DIRECTORY_ENTRY_DELAY_IMPORT", [])
+        return {e.dll.decode().lower() for e in entries}
     if magic == ELF_MAGIC:
         with open(path, "rb") as f:
             elf = ELFFile(f)

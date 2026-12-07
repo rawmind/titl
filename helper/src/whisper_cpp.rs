@@ -293,10 +293,13 @@ const LINUX_PACKAGES: &[(&str, &str)] = &[("libgomp.so.1", "libgomp1"), ("libstd
 const NOT_FOUND: &str = "=> not found";
 
 pub fn not_found(ldd: &str) -> Vec<String> {
-    ldd.lines()
-        .filter(|l| l.contains(NOT_FOUND))
-        .filter_map(|l| l.split_whitespace().next().map(str::to_string))
-        .collect()
+    let mut libs: Vec<String> = Vec::new();
+    for lib in ldd.lines().filter(|l| l.contains(NOT_FOUND)).filter_map(|l| l.split_whitespace().next()) {
+        if !libs.iter().any(|l| l == lib) {
+            libs.push(lib.to_string());
+        }
+    }
+    libs
 }
 
 fn missing_libraries(server: &Path) -> Vec<String> {
@@ -315,22 +318,30 @@ pub fn missing_hint(libs: &[String]) -> String {
     if libs.is_empty() {
         return String::new();
     }
-    let packages: Vec<&str> = libs
-        .iter()
-        .map(|lib| LINUX_PACKAGES.iter().find(|(l, _)| l == lib).map_or(lib.as_str(), |(_, p)| p))
-        .collect();
-    format!(
-        " (missing {}; on Debian or Ubuntu: sudo apt install {})",
-        libs.join(", "),
-        packages.join(" ")
-    )
+    let packages: Vec<&str> =
+        libs.iter().filter_map(|lib| LINUX_PACKAGES.iter().find(|(l, _)| l == lib).map(|(_, p)| *p)).collect();
+    if packages.is_empty() {
+        return format!(" (missing {})", libs.join(", "));
+    }
+    format!(" (missing {}; on Debian or Ubuntu: sudo apt install {})", libs.join(", "), packages.join(" "))
 }
 
 fn install_dir(asset: &Asset) -> PathBuf {
     paths::whisper_dir().join(format!("{}-{}", asset.release, asset.name.replace(['.', ' '], "_")))
 }
 
-fn install_asset(asset: &Asset) -> Result<PathBuf, String> {
+enum Failure {
+    TryNext(String),
+    Stop(String),
+}
+
+impl From<String> for Failure {
+    fn from(message: String) -> Self {
+        Failure::TryNext(message)
+    }
+}
+
+fn install_asset(asset: &Asset) -> Result<PathBuf, Failure> {
     let dir = install_dir(asset);
     if let Some(server) = find_server_in(&dir).filter(|s| runs(s)) {
         return Ok(server);
@@ -342,7 +353,7 @@ fn install_asset(asset: &Asset) -> Result<PathBuf, String> {
         let actual = sha256_of(&archive)?;
         if &actual != expected {
             let _ = fs::remove_file(&archive);
-            return Err(format!("{} failed its checksum (expected {expected}, got {actual})", asset.name));
+            return Err(format!("{} failed its checksum (expected {expected}, got {actual})", asset.name).into());
         }
         println!("  checksum ok");
     }
@@ -359,9 +370,10 @@ fn install_asset(asset: &Asset) -> Result<PathBuf, String> {
         let _ = fs::set_permissions(&server, fs::Permissions::from_mode(0o755));
     }
     if !runs(&server) {
-        let hint = missing_hint(&missing_libraries(&server));
+        let missing = missing_libraries(&server);
         let _ = fs::remove_dir_all(&dir);
-        return Err(format!("{} does not run on this computer{hint}", asset.name));
+        let message = format!("{} does not run on this computer{}", asset.name, missing_hint(&missing));
+        return Err(if missing.is_empty() { Failure::TryNext(message) } else { Failure::Stop(message) });
     }
     Ok(server)
 }
@@ -396,7 +408,8 @@ pub fn download(cpu_only: bool) -> Result<Installed, String> {
                 remove_other_versions(&install_dir(asset));
                 return Ok(Installed { server, build: asset.build });
             }
-            Err(e) => {
+            Err(Failure::Stop(e)) => return Err(e),
+            Err(Failure::TryNext(e)) => {
                 println!("  {e}");
                 last_error = e;
             }
@@ -568,8 +581,10 @@ mod tests {
     fn missing_linux_libraries_are_named_with_their_packages() {
         let ldd = "\tlinux-vdso.so.1 (0x00007ffc)\n\tlibgomp.so.1 => not found\n\tlibc.so.6 => /lib/x86_64-linux-gnu/libc.so.6 (0x7f)\n\tlibfoo.so.2 => not found\n";
         let libs = not_found(ldd);
+        assert_eq!(not_found(&format!("{ldd}\tlibgomp.so.1 => not found\n")), libs);
         assert_eq!(libs, ["libgomp.so.1", "libfoo.so.2"]);
-        assert_eq!(missing_hint(&libs), " (missing libgomp.so.1, libfoo.so.2; on Debian or Ubuntu: sudo apt install libgomp1 libfoo.so.2)");
+        assert_eq!(missing_hint(&libs), " (missing libgomp.so.1, libfoo.so.2; on Debian or Ubuntu: sudo apt install libgomp1)");
+        assert_eq!(missing_hint(&["libfoo.so.2".to_string()]), " (missing libfoo.so.2)");
         assert_eq!(missing_hint(&[]), "");
     }
 

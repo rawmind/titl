@@ -2,6 +2,8 @@ set -eu
 titl=$1 wav=$2 expected=$3
 port=18093
 
+if "$titl" --version 2>&1 | grep -q "not found (required by"; then "$titl" --version; echo "titl needs a newer glibc than this image has"; exit 1; fi
+
 if ldconfig -p | grep -q libgomp.so.1; then echo "this image already has libgomp, so the test proves nothing"; exit 1; fi
 if out=$("$titl" install --download-model tiny 2>&1 </dev/null); then echo "$out"; echo "titl install should fail without libgomp"; exit 1; fi
 echo "$out"
