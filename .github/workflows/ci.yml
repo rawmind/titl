@@ -91,6 +91,13 @@ jobs:
           bin/titl* status
           bin/titl* --version
 
+      - name: Dependencies are on the allowed list
+        run: |
+          python -m pip install -q pefile pyelftools
+          if [ "$RUNNER_OS" = Windows ]; then os=windows; data="$LOCALAPPDATA/titl"; else os=linux; data=~/.local/share/titl; fi
+          python scripts/check-deps.py scripts/allowed-deps.json "titl-$os" bin
+          python scripts/check-deps.py scripts/allowed-deps.json "whisper-$os" "$data/whisper"
+
       - name: Check the version resource (Windows)
         if: runner.os == 'Windows'
         shell: pwsh
@@ -152,6 +159,45 @@ jobs:
           cat ~/.local/share/titl/server.log 2>/dev/null || true
           cat "$LOCALAPPDATA/titl/server.log" 2>/dev/null || true
 
+  clean-linux:
+    needs: helper
+    runs-on: ubuntu-latest
+    env:
+      GITHUB_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          name: titl-Linux
+          path: bin
+      - name: Download test clip
+        run: curl -sfL -o jfk.wav https://raw.githubusercontent.com/ggml-org/whisper.cpp/master/samples/jfk.wav
+      - name: titl install on a minimal Ubuntu
+        run: |
+          chmod +x bin/titl
+          docker run --rm -e GITHUB_TOKEN -v "$PWD:/w" ubuntu:22.04 bash /w/scripts/clean-linux-smoke.sh /w/bin/titl /w/jfk.wav 'fellow Americans'
+
+  clean-windows:
+    needs: helper
+    runs-on: windows-2022
+    env:
+      IMAGE: mcr.microsoft.com/windows/servercore:ltsc2022
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          name: titl-Windows
+          path: bin
+      - name: Download test clip
+        run: curl.exe -sfL -o jfk.wav https://raw.githubusercontent.com/ggml-org/whisper.cpp/master/samples/jfk.wav
+      - name: titl install on Windows without the Visual C++ runtime
+        run: |
+          docker pull $env:IMAGE
+          docker run --rm -e GITHUB_TOKEN=${{ github.token }} -v "${{ github.workspace }}:C:\w" $env:IMAGE `
+            powershell -NoProfile -ExecutionPolicy Bypass -File C:\w\scripts\clean-windows-smoke.ps1 `
+            -Titl C:\w\bin\titl.exe -Wav C:\w\jfk.wav -Expected 'fellow Americans'
+          if ($LASTEXITCODE -ne 0) { throw "clean Windows smoke test failed (exit code $LASTEXITCODE)" }
+
   sign-windows:
     if: startsWith(github.ref, 'refs/tags/v') && vars.SIGNPATH_ORGANIZATION_ID != ''
     needs: [helper, end-to-end]
@@ -205,7 +251,7 @@ jobs:
 
   publish:
     if: startsWith(github.ref, 'refs/tags/v') && !failure() && !cancelled()
-    needs: [extension, helper, end-to-end, sign-windows]
+    needs: [extension, helper, end-to-end, clean-linux, clean-windows, sign-windows]
     runs-on: ubuntu-latest
     permissions:
       contents: write

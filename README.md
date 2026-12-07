@@ -150,6 +150,7 @@ Either way, the helper downloads whisper.cpp (the CUDA build if you have an NVID
 ### Linux (x64)
 
 1. From the [latest release](https://github.com/rawmind/titl/releases/latest), download **`titl-linux-x64`** and make it executable: `chmod +x titl-linux-x64`.
+   The prebuilt whisper.cpp needs OpenMP: most desktops have it, otherwise `sudo apt install libgomp1` (Debian, Ubuntu).
 2. Start Chrome once (so its profile folder exists), then:
    ```bash
    ./titl-linux-x64 install

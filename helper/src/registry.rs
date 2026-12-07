@@ -1,6 +1,6 @@
 #[cfg(windows)]
 mod imp {
-    use winreg::enums::HKEY_CURRENT_USER;
+    use winreg::enums::{HKEY_CURRENT_USER, HKEY_LOCAL_MACHINE};
     use winreg::RegKey;
 
     pub fn set_default(key: &str, value: &str) -> Result<(), String> {
@@ -17,6 +17,10 @@ mod imp {
     pub fn exists(key: &str) -> bool {
         RegKey::predef(HKEY_CURRENT_USER).open_subkey(key).is_ok()
     }
+
+    pub fn machine_dword(key: &str, name: &str) -> Option<u32> {
+        RegKey::predef(HKEY_LOCAL_MACHINE).open_subkey(key).ok()?.get_value::<u32, _>(name).ok()
+    }
 }
 
 #[cfg(not(windows))]
@@ -30,6 +34,10 @@ mod imp {
     pub fn exists(_key: &str) -> bool {
         false
     }
+
+    pub fn machine_dword(_key: &str, _name: &str) -> Option<u32> {
+        None
+    }
 }
 
-pub use imp::{delete, exists, set_default};
+pub use imp::{delete, exists, machine_dword, set_default};

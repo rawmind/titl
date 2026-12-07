@@ -8,6 +8,7 @@ mod model;
 mod paths;
 mod registry;
 mod update;
+mod vcredist;
 mod whisper_cpp;
 
 use std::env;
