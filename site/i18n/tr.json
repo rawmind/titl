@@ -60,6 +60,7 @@
   "winDownload": "titl-windows-x64.exe dosyasını indir",
   "winRun": "Çift tıklayın. Her şeyi kurar ve siz Enter'a basana kadar açık kalır. Windows uygulamanın bilinmeyen bir yayıncıdan olduğu uyarısını verirse <strong>Ek bilgi</strong>'ye, ardından <strong>Yine de çalıştır</strong>'a tıklayın.",
   "winOr": "Ya da PowerShell'de tek satırla:",
+  "winWinget": "Ya da winget ile; ardından yeni bir terminalde <code>titl install</code> komutunu çalıştırın:",
   "winScoop": "Ya da Scoop ile:",
   "linuxText": "<a href=\"{release}\">Son sürümden</a> <code>titl-linux-x64</code> dosyasını indirin, ardından:",
   "s3Title": "Altyazıları başlatın",

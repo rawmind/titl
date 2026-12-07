@@ -25,7 +25,7 @@ YouTube makes automatic captions only for some videos and languages and translat
 
 1. Add the extension: {{store}}
 2. Install the helper:
-   - Windows: download titl-windows-x64.exe from {{release}} and double-click it, or with Scoop: `scoop bucket add titl https://github.com/rawmind/scoop-titl`, `scoop install titl/titl`, then `titl install`.
+   - Windows: download titl-windows-x64.exe from {{release}} and double-click it, with winget: `winget install rawmind.Titl`, then `titl install` in a new terminal; or with Scoop: `scoop bucket add titl https://github.com/rawmind/scoop-titl`, `scoop install titl/titl`, then `titl install`.
    - macOS: `brew install rawmind/tap/titl && titl install`
    - Linux: download titl-linux-x64 from {{release}} and run `./titl-linux-x64 install`.
 3. Open a YouTube video and click Titl → Start subtitles.

@@ -60,6 +60,7 @@
   "winDownload": "Baixar titl-windows-x64.exe",
   "winRun": "Dê um clique duplo nele. Ele prepara tudo e fica aberto até você pressionar Enter. Se o Windows avisar que o aplicativo é de um editor desconhecido, clique em <strong>Mais informações</strong> e depois em <strong>Executar assim mesmo</strong>.",
   "winOr": "Ou com uma linha no PowerShell:",
+  "winWinget": "Ou com o winget e depois execute <code>titl install</code> em um novo terminal:",
   "winScoop": "Ou com o Scoop:",
   "linuxText": "Baixe <code>titl-linux-x64</code> da <a href=\"{release}\">versão mais recente</a> e depois:",
   "s3Title": "Ative as legendas",
