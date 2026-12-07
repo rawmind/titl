@@ -332,6 +332,9 @@ pub fn download(cpu_only: bool) -> Result<Installed, String> {
     if cfg!(target_os = "macos") {
         return Err("on macOS, install whisper.cpp with Homebrew: brew install whisper.cpp".into());
     }
+    if cfg!(windows) {
+        crate::vcredist::ensure(native_arch())?;
+    }
     let nvidia = !cpu_only && nvidia_present();
     let matchers = matchers(env::consts::OS, native_arch(), nvidia);
     let releases = fetch_releases().unwrap_or_else(|e| {
