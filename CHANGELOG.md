@@ -2,6 +2,16 @@
 
 All notable changes to this project. Versions follow [Semantic Versioning](https://semver.org).
 
+## [0.1.26](https://github.com/rawmind/titl/releases/tag/v0.1.26) - 2026-12-07
+
+### Fixed
+- **Windows without the Visual C++ runtime:** `titl.exe` no longer needs it, and `titl install` installs it when whisper.cpp needs it: with winget, or else Microsoft's installer after checking its signature. Windows may ask for permission. Before, on a PC without it, every whisper.cpp download failed with "does not run on this computer".
+- **Older Linux:** the helper runs on glibc 2.35 or newer (Ubuntu 22.04, Debian 12), not only 2.39. If whisper.cpp is missing a library such as `libgomp`, `titl install` names it and the package to install, instead of trying an older whisper.cpp that fails the same way.
+- Windows and Linux installs are now tested on clean systems without these libraries, and CI fails if a binary picks up a dependency that isn't on an approved list.
+
+### Upgrade
+- On Windows, Options offers to update the helper, or run `titl update`. On Linux, download the new `titl-linux-x64` and run `titl install` again. The extension is unchanged; only its version number changes.
+
 ## [0.1.25](https://github.com/rawmind/titl/releases/tag/v0.1.25) - 2026-12-07
 
 ### Added
