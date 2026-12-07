@@ -9,6 +9,8 @@
 [![Chrome Web Store](https://img.shields.io/chrome-web-store/v/bpapgchpopccpbgbkfldmdmfmddgoeme?label=Chrome%20Web%20Store&logo=googlechrome&logoColor=white&color=f5c518)](https://chromewebstore.google.com/detail/titl/bpapgchpopccpbgbkfldmdmfmddgoeme)
 [![Chrome Web Store rating](https://img.shields.io/chrome-web-store/rating/bpapgchpopccpbgbkfldmdmfmddgoeme?label=rating&logo=googlechrome&logoColor=white&color=f5c518)](https://chromewebstore.google.com/detail/titl/bpapgchpopccpbgbkfldmdmfmddgoeme/reviews)
 [![Release](https://img.shields.io/github/v/release/rawmind/titl?color=16181d)](https://github.com/rawmind/titl/releases/latest)
+[![winget](https://img.shields.io/winget/v/rawmind.Titl?label=winget&color=0078d4)](https://github.com/microsoft/winget-pkgs/tree/master/manifests/r/rawmind/Titl)
+[![Scoop](https://img.shields.io/scoop/v/titl?bucket=https%3A%2F%2Fgithub.com%2Frawmind%2Fscoop-titl&label=scoop&color=0078d4)](https://github.com/rawmind/scoop-titl)
 [![CI](https://github.com/rawmind/titl/actions/workflows/ci.yml/badge.svg)](https://github.com/rawmind/titl/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 [![Support on Ko-fi](https://img.shields.io/badge/Ko--fi-support%20Titl-ff5e5b?logo=kofi&logoColor=white)](https://ko-fi.com/rwmnd)
