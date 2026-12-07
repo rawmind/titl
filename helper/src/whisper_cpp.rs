@@ -289,6 +289,43 @@ fn runs(server: &Path) -> bool {
     false
 }
 
+const LINUX_PACKAGES: &[(&str, &str)] = &[("libgomp.so.1", "libgomp1"), ("libstdc++.so.6", "libstdc++6")];
+const NOT_FOUND: &str = "=> not found";
+
+pub fn not_found(ldd: &str) -> Vec<String> {
+    ldd.lines()
+        .filter(|l| l.contains(NOT_FOUND))
+        .filter_map(|l| l.split_whitespace().next().map(str::to_string))
+        .collect()
+}
+
+fn missing_libraries(server: &Path) -> Vec<String> {
+    if !cfg!(target_os = "linux") {
+        return Vec::new();
+    }
+    Command::new("ldd")
+        .arg(server)
+        .current_dir(server.parent().unwrap_or(Path::new(".")))
+        .output()
+        .map(|o| not_found(&String::from_utf8_lossy(&o.stdout)))
+        .unwrap_or_default()
+}
+
+pub fn missing_hint(libs: &[String]) -> String {
+    if libs.is_empty() {
+        return String::new();
+    }
+    let packages: Vec<&str> = libs
+        .iter()
+        .map(|lib| LINUX_PACKAGES.iter().find(|(l, _)| l == lib).map_or(lib.as_str(), |(_, p)| p))
+        .collect();
+    format!(
+        " (missing {}; on Debian or Ubuntu: sudo apt install {})",
+        libs.join(", "),
+        packages.join(" ")
+    )
+}
+
 fn install_dir(asset: &Asset) -> PathBuf {
     paths::whisper_dir().join(format!("{}-{}", asset.release, asset.name.replace(['.', ' '], "_")))
 }
@@ -322,8 +359,9 @@ fn install_asset(asset: &Asset) -> Result<PathBuf, String> {
         let _ = fs::set_permissions(&server, fs::Permissions::from_mode(0o755));
     }
     if !runs(&server) {
+        let hint = missing_hint(&missing_libraries(&server));
         let _ = fs::remove_dir_all(&dir);
-        return Err(format!("{} does not run on this computer", asset.name));
+        return Err(format!("{} does not run on this computer{hint}", asset.name));
     }
     Ok(server)
 }
@@ -524,6 +562,15 @@ mod tests {
         assert!(!wrong_arch_build("windows", "aarch64", arm));
         assert!(!wrong_arch_build("windows", "x86_64", x64));
         assert!(!wrong_arch_build("linux", "aarch64", x64));
+    }
+
+    #[test]
+    fn missing_linux_libraries_are_named_with_their_packages() {
+        let ldd = "\tlinux-vdso.so.1 (0x00007ffc)\n\tlibgomp.so.1 => not found\n\tlibc.so.6 => /lib/x86_64-linux-gnu/libc.so.6 (0x7f)\n\tlibfoo.so.2 => not found\n";
+        let libs = not_found(ldd);
+        assert_eq!(libs, ["libgomp.so.1", "libfoo.so.2"]);
+        assert_eq!(missing_hint(&libs), " (missing libgomp.so.1, libfoo.so.2; on Debian or Ubuntu: sudo apt install libgomp1 libfoo.so.2)");
+        assert_eq!(missing_hint(&[]), "");
     }
 
     #[test]

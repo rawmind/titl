@@ -1,0 +1,10 @@
+{
+  "titl-windows": ["advapi32.dll", "bcrypt.dll", "bcryptprimitives.dll", "kernel32.dll", "ntdll.dll", "userenv.dll", "ws2_32.dll", "api-ms-win-core-*"],
+  "whisper-windows": [
+    "advapi32.dll", "gdi32.dll", "imm32.dll", "kernel32.dll", "msvcrt.dll", "ole32.dll", "oleaut32.dll", "psapi.dll", "setupapi.dll",
+    "shell32.dll", "user32.dll", "version.dll", "winmm.dll", "ws2_32.dll", "api-ms-win-core-*", "api-ms-win-crt-*",
+    "msvcp140.dll", "vcruntime140.dll", "vcruntime140_1.dll", "vcomp140.dll"
+  ],
+  "titl-linux": ["ld-linux-x86-64.so.2", "libc.so.6", "libgcc_s.so.1", "libm.so.6"],
+  "whisper-linux": ["ld-linux-x86-64.so.2", "libc.so.6", "libgcc_s.so.1", "libm.so.6", "libstdc++.so.6", "libgomp.so.1"]
+}
