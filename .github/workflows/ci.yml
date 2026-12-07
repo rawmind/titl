@@ -35,7 +35,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-latest, windows-latest]
+        os: [ubuntu-22.04, macos-latest, windows-latest]
     runs-on: ${{ matrix.os }}
     defaults:
       run:
@@ -81,7 +81,7 @@ jobs:
           path: bin
 
       - name: Download test clip
-        run: curl -sfL -o jfk.wav https://raw.githubusercontent.com/ggml-org/whisper.cpp/master/samples/jfk.wav
+        run: curl -sfL -o jfk.wav https://raw.githubusercontent.com/ggml-org/whisper.cpp/5eaee0cc9024eb9e9a99469199920c8b7f5cb9ec/samples/jfk.wav
 
       - name: titl install
         run: |
@@ -93,7 +93,7 @@ jobs:
 
       - name: Dependencies are on the allowed list
         run: |
-          python -m pip install -q pefile pyelftools
+          python -m pip install -q pefile==2024.8.26 pyelftools==0.33
           if [ "$RUNNER_OS" = Windows ]; then os=windows; data="$LOCALAPPDATA/titl"; else os=linux; data=~/.local/share/titl; fi
           python scripts/check-deps.py scripts/allowed-deps.json "titl-$os" bin
           python scripts/check-deps.py scripts/allowed-deps.json "whisper-$os" "$data/whisper"
@@ -171,7 +171,7 @@ jobs:
           name: titl-Linux
           path: bin
       - name: Download test clip
-        run: curl -sfL -o jfk.wav https://raw.githubusercontent.com/ggml-org/whisper.cpp/master/samples/jfk.wav
+        run: curl -sfL -o jfk.wav https://raw.githubusercontent.com/ggml-org/whisper.cpp/5eaee0cc9024eb9e9a99469199920c8b7f5cb9ec/samples/jfk.wav
       - name: titl install on a minimal Ubuntu
         run: |
           chmod +x bin/titl
@@ -181,6 +181,7 @@ jobs:
     needs: helper
     runs-on: windows-2022
     env:
+      GITHUB_TOKEN: ${{ github.token }}
       IMAGE: mcr.microsoft.com/windows/servercore:ltsc2022
     steps:
       - uses: actions/checkout@v7
@@ -189,11 +190,11 @@ jobs:
           name: titl-Windows
           path: bin
       - name: Download test clip
-        run: curl.exe -sfL -o jfk.wav https://raw.githubusercontent.com/ggml-org/whisper.cpp/master/samples/jfk.wav
+        run: curl.exe -sfL -o jfk.wav https://raw.githubusercontent.com/ggml-org/whisper.cpp/5eaee0cc9024eb9e9a99469199920c8b7f5cb9ec/samples/jfk.wav
       - name: titl install on Windows without the Visual C++ runtime
         run: |
           docker pull $env:IMAGE
-          docker run --rm -e GITHUB_TOKEN=${{ github.token }} -v "${{ github.workspace }}:C:\w" $env:IMAGE `
+          docker run --rm -e GITHUB_TOKEN -v "${{ github.workspace }}:C:\w" $env:IMAGE `
             powershell -NoProfile -ExecutionPolicy Bypass -File C:\w\scripts\clean-windows-smoke.ps1 `
             -Titl C:\w\bin\titl.exe -Wav C:\w\jfk.wav -Expected 'fellow Americans'
           if ($LASTEXITCODE -ne 0) { throw "clean Windows smoke test failed (exit code $LASTEXITCODE)" }

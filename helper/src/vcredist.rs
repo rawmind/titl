@@ -2,16 +2,20 @@ use crate::model;
 use crate::paths;
 use crate::registry;
 use std::fs;
-use std::process::Command;
+use std::path::{Path, PathBuf};
+use std::process::{Command, Stdio};
 
 const RUNTIME_KEYS: &[&str] = &[
     r"SOFTWARE\Microsoft\VisualStudio\14.0\VC\Runtimes",
     r"SOFTWARE\WOW6432Node\Microsoft\VisualStudio\14.0\VC\Runtimes",
 ];
 const INSTALLED_VALUE: &str = "Installed";
-const SUCCESS_CODES: &[i32] = &[0, 1638, 3010];
+const SUCCESS_CODES: &[i32] = &[0, 1638, REBOOT_REQUIRED];
+const REBOOT_REQUIRED: i32 = 3010;
+const SIGNER: &str = "Microsoft Corporation";
 const SIGNATURE_CHECK: &str = "$s = Get-AuthenticodeSignature -LiteralPath $env:TITL_REDIST; \
-    if ($s.Status -ne 'Valid' -or $s.SignerCertificate.Subject -notlike '*O=Microsoft Corporation*') { exit 1 }";
+    if ($s.Status -ne 'Valid' -or $s.SignerCertificate.GetNameInfo('SimpleName', $false) -ne $env:TITL_SIGNER) { exit 1 }";
+const WINDOWS_POWERSHELL: &str = r"System32\WindowsPowerShell\v1.0\powershell.exe";
 
 #[derive(Debug, PartialEq)]
 pub struct Redist {
@@ -44,35 +48,43 @@ fn installed(redist: &Redist) -> bool {
     runtime_keys(redist).iter().any(|k| registry::machine_dword(k, INSTALLED_VALUE) == Some(1))
 }
 
-fn via_winget(redist: &Redist) -> bool {
-    Command::new("winget")
-        .args(["install", "--id", redist.winget_id, "--exact", "--silent"])
-        .args(["--accept-package-agreements", "--accept-source-agreements"])
-        .status()
-        .is_ok_and(|s| s.code().is_some_and(|c| SUCCESS_CODES.contains(&c)))
+fn via_winget(redist: &Redist) {
+    let _ = Command::new("winget")
+        .args(["install", "--id", redist.winget_id, "--exact", "--source", "winget"])
+        .args(["--silent", "--disable-interactivity", "--accept-package-agreements", "--accept-source-agreements"])
+        .stdin(Stdio::null())
+        .status();
 }
 
-fn signed_by_microsoft(file: &std::path::Path) -> bool {
-    Command::new("powershell")
+fn windows_powershell() -> PathBuf {
+    std::env::var_os("SystemRoot").map(PathBuf::from).unwrap_or_else(|| PathBuf::from(r"C:\Windows")).join(WINDOWS_POWERSHELL)
+}
+
+fn signed_by_microsoft(file: &Path) -> bool {
+    Command::new(windows_powershell())
         .args(["-NoProfile", "-NonInteractive", "-Command", SIGNATURE_CHECK])
+        .env_remove("PSModulePath")
         .env("TITL_REDIST", file)
+        .env("TITL_SIGNER", SIGNER)
+        .stdin(Stdio::null())
         .status()
         .is_ok_and(|s| s.success())
 }
 
-fn via_download(redist: &Redist) -> bool {
+fn via_download(redist: &Redist) -> Option<i32> {
     let file = paths::data_dir().join(format!("vc_redist.{}.exe", redist.arch));
     if let Err(e) = model::fetch(redist.url, &file, None) {
         println!("  {e}");
-        return false;
+        return None;
     }
-    let ok = signed_by_microsoft(&file)
-        && Command::new(&file)
-            .args(["/install", "/quiet", "/norestart"])
-            .status()
-            .is_ok_and(|s| s.code().is_some_and(|c| SUCCESS_CODES.contains(&c)));
+    let code = if signed_by_microsoft(&file) {
+        Command::new(&file).args(["/install", "/quiet", "/norestart"]).status().ok().and_then(|s| s.code())
+    } else {
+        println!("  {} is not signed by {SIGNER}; not running it", file.display());
+        None
+    };
     let _ = fs::remove_file(&file);
-    ok
+    code.filter(|c| SUCCESS_CODES.contains(c))
 }
 
 pub fn ensure(arch: &str) -> Result<(), String> {
@@ -84,8 +96,17 @@ pub fn ensure(arch: &str) -> Result<(), String> {
         "whisper.cpp needs the Microsoft Visual C++ Redistributable ({}); installing it (Windows may ask for permission).",
         redist.arch
     );
-    if (via_winget(&redist) || via_download(&redist)) && installed(&redist) {
+    via_winget(&redist);
+    if installed(&redist) {
         println!("  Visual C++ Redistributable installed");
+        return Ok(());
+    }
+    let code = via_download(&redist);
+    if installed(&redist) {
+        println!("  Visual C++ Redistributable installed");
+        if code == Some(REBOOT_REQUIRED) {
+            println!("  Windows asks for a restart to finish it; restart if subtitles do not start.");
+        }
         return Ok(());
     }
     Err(format!(

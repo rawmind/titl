@@ -13,7 +13,7 @@ if (-not (Test-Runtime)) { throw 'titl install finished but the Visual C++ runti
 
 $config = Get-Content (Join-Path $env:LOCALAPPDATA 'titl\config.json') -Raw | ConvertFrom-Json
 $port = 18092
-$server = Start-Process $config.server -ArgumentList '-m', $config.model, '--host', '127.0.0.1', '--port', $port -WorkingDirectory (Split-Path $config.server) -PassThru -NoNewWindow
+$server = Start-Process $config.server -ArgumentList '-m', "`"$($config.model)`"", '--host', '127.0.0.1', '--port', $port -WorkingDirectory (Split-Path $config.server) -PassThru -NoNewWindow
 try {
     $ready = $false
     for ($i = 0; $i -lt 120 -and -not $ready; $i++) {
