@@ -60,6 +60,7 @@
   "winDownload": "Descargar titl-windows-x64.exe",
   "winRun": "Haz doble clic en ella. Lo prepara todo y se queda abierta hasta que pulses Intro. Si Windows avisa de que la aplicación es de un editor desconocido, haz clic en <strong>Más información</strong> y luego en <strong>Ejecutar de todas formas</strong>.",
   "winOr": "O con una sola línea en PowerShell:",
+  "winWinget": "O con winget y luego ejecuta <code>titl install</code> en una terminal nueva:",
   "winScoop": "O con Scoop:",
   "linuxText": "Descarga <code>titl-linux-x64</code> de la <a href=\"{release}\">última versión</a> y luego:",
   "s3Title": "Activa los subtítulos",

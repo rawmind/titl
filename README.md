@@ -9,6 +9,8 @@
 [![Chrome Web Store](https://img.shields.io/chrome-web-store/v/bpapgchpopccpbgbkfldmdmfmddgoeme?label=Chrome%20Web%20Store&logo=googlechrome&logoColor=white&color=f5c518)](https://chromewebstore.google.com/detail/titl/bpapgchpopccpbgbkfldmdmfmddgoeme)
 [![Chrome Web Store rating](https://img.shields.io/chrome-web-store/rating/bpapgchpopccpbgbkfldmdmfmddgoeme?label=rating&logo=googlechrome&logoColor=white&color=f5c518)](https://chromewebstore.google.com/detail/titl/bpapgchpopccpbgbkfldmdmfmddgoeme/reviews)
 [![Release](https://img.shields.io/github/v/release/rawmind/titl?color=16181d)](https://github.com/rawmind/titl/releases/latest)
+[![winget](https://img.shields.io/winget/v/rawmind.Titl?label=winget&color=0078d4)](https://github.com/microsoft/winget-pkgs/tree/master/manifests/r/rawmind/Titl)
+[![Scoop](https://img.shields.io/scoop/v/titl?bucket=https%3A%2F%2Fgithub.com%2Frawmind%2Fscoop-titl&label=scoop&color=0078d4)](https://github.com/rawmind/scoop-titl)
 [![CI](https://github.com/rawmind/titl/actions/workflows/ci.yml/badge.svg)](https://github.com/rawmind/titl/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 [![Support on Ko-fi](https://img.shields.io/badge/Ko--fi-support%20Titl-ff5e5b?logo=kofi&logoColor=white)](https://ko-fi.com/rwmnd)
@@ -99,7 +101,7 @@ Most live-caption tools show each line **after** it's spoken, upload your audio 
 1. **[Add Titl to Chrome](https://chromewebstore.google.com/detail/titl/bpapgchpopccpbgbkfldmdmfmddgoeme)** (also works in Edge and Brave).
 2. Install the helper:
    - **macOS:** `brew install rawmind/tap/titl && titl install`
-   - **Windows:** in PowerShell, `irm https://github.com/rawmind/titl/releases/latest/download/install.ps1 | iex` (or use Scoop, or download and double-click the helper, see [below](#windows))
+   - **Windows:** in PowerShell, `irm https://github.com/rawmind/titl/releases/latest/download/install.ps1 | iex` (or use winget or Scoop, or download and double-click the helper, see [below](#windows))
    - **Linux:** download `titl` from the [latest release](https://github.com/rawmind/titl/releases/latest) and run `titl install` (details [below](#install))
 3. Open a YouTube video, click **Titl → Start subtitles**.
 
@@ -131,6 +133,15 @@ irm https://github.com/rawmind/titl/releases/latest/download/install.ps1 | iex
 ```
 
 The script downloads `titl-windows-x64.exe` from the latest release, checks it against the release's `SHA256SUMS`, and runs `titl install`.
+
+With [winget](https://learn.microsoft.com/windows/package-manager/winget/):
+
+```powershell
+winget install rawmind.Titl
+titl install
+```
+
+Open a new terminal before `titl install`, so it finds the `titl` command. `winget upgrade rawmind.Titl` updates the `titl` command; the helper Chrome uses updates itself as described below.
 
 With [Scoop](https://scoop.sh):
 

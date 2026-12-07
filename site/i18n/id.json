@@ -60,6 +60,7 @@
   "winDownload": "Unduh titl-windows-x64.exe",
   "winRun": "Klik dua kali file tersebut. Ia menyiapkan semuanya dan tetap terbuka sampai Anda menekan Enter. Jika Windows memperingatkan bahwa aplikasi ini dari penerbit tidak dikenal, klik <strong>Info selengkapnya</strong>, lalu <strong>Tetap jalankan</strong>.",
   "winOr": "Atau dengan satu baris di PowerShell:",
+  "winWinget": "Atau dengan winget, lalu jalankan <code>titl install</code> di terminal baru:",
   "winScoop": "Atau dengan Scoop:",
   "linuxText": "Unduh <code>titl-linux-x64</code> dari <a href=\"{release}\">rilis terbaru</a>, lalu:",
   "s3Title": "Mulai subtitel",

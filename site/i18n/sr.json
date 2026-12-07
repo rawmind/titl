@@ -60,6 +60,7 @@
   "winDownload": "Preuzmi titl-windows-x64.exe",
   "winRun": "Pokrenite ga dvostrukim klikom. Sve će podesiti, a prozor ostaje otvoren dok ne pritisnete Enter. Ako Windows upozori da je aplikacija od nepoznatog izdavača, kliknite na <strong>Više informacija</strong>, a zatim na <strong>Ipak pokreni</strong>.",
   "winOr": "Ili jednom linijom u PowerShell-u:",
+  "winWinget": "Ili preko winget-a, pa u novom terminalu pokrenite <code>titl install</code>:",
   "winScoop": "Ili preko Scoop-a:",
   "linuxText": "Preuzmite <code>titl-linux-x64</code> iz <a href=\"{release}\">najnovijeg izdanja</a>, a zatim:",
   "s3Title": "Pokrenite titlove",

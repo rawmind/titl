@@ -60,6 +60,7 @@
   "winDownload": "Скачать titl-windows-x64.exe",
   "winRun": "Запустите его двойным щелчком. Он всё настроит, а окно останется открытым, пока вы не нажмёте Enter. Если Windows предупредит, что приложение от неизвестного издателя, нажмите <strong>Подробнее</strong>, затем <strong>Выполнить в любом случае</strong>.",
   "winOr": "Или одной строкой в PowerShell:",
+  "winWinget": "Или через winget, затем выполните <code>titl install</code> в новом окне терминала:",
   "winScoop": "Или через Scoop:",
   "linuxText": "Скачайте <code>titl-linux-x64</code> из <a href=\"{release}\">последнего релиза</a>, затем:",
   "s3Title": "Включите субтитры",

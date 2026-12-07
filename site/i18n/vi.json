@@ -60,6 +60,7 @@
   "winDownload": "Tải titl-windows-x64.exe",
   "winRun": "Nhấp đúp vào tệp. Nó thiết lập mọi thứ và mở cho đến khi bạn nhấn Enter. Nếu Windows cảnh báo ứng dụng đến từ nhà phát hành không xác định, nhấp <strong>Thông tin thêm</strong>, rồi <strong>Vẫn chạy</strong>.",
   "winOr": "Hoặc bằng một dòng trong PowerShell:",
+  "winWinget": "Hoặc bằng winget, rồi chạy <code>titl install</code> trong một cửa sổ terminal mới:",
   "winScoop": "Hoặc bằng Scoop:",
   "linuxText": "Tải <code>titl-linux-x64</code> từ <a href=\"{release}\">bản phát hành mới nhất</a>, rồi:",
   "s3Title": "Bật phụ đề",
