@@ -46,6 +46,10 @@ jobs:
       - run: cargo clippy --release -- -D warnings
       - run: cargo test --release
       - run: cargo build --release
+      - name: No VC++ runtime dependency
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: if (Select-String -Path target/release/titl.exe -Pattern 'VCRUNTIME140', 'api-ms-win-crt-' -SimpleMatch -Quiet) { throw 'titl.exe links the C runtime dynamically' }
       - uses: actions/upload-artifact@v7
         with:
           name: titl-${{ runner.os }}
