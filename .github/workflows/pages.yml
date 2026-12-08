@@ -37,3 +37,5 @@ jobs:
           path: dist/site
       - id: deployment
         uses: actions/deploy-pages@v5
+      - name: Notify IndexNow
+        run: node site/indexnow.mjs
