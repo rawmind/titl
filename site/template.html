@@ -263,13 +263,16 @@ titl install</code></pre>
         } catch {}
       });
     }
-    const EVENTS = { copy: 'install_command_copy', tab: 'install_tab_select' };
+    const EVENTS = { copy: 'install_command_copy', tab: 'install_tab_select', store: 'store_click' };
+    const STORE_LINK = 'a[href^="https://chromewebstore.google.com/"]';
     const track = (name, params) => {
       if (window.gtag) window.gtag('event', name, params);
     };
     document.addEventListener('click', (e) => {
       const link = e.target.closest('[data-track]');
-      if (link) track(link.dataset.track, { placement: link.dataset.place });
+      if (link) return track(link.dataset.track, { placement: link.dataset.place });
+      const store = e.target.closest(STORE_LINK);
+      if (store) track(EVENTS.store, { placement: store.closest('[id]')?.id ?? 'page' });
     });
     document.addEventListener('copy', () => {
       const node = document.getSelection()?.anchorNode;
