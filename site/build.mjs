@@ -2,9 +2,10 @@ import { cpSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } f
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const SITE = 'https://rawmind.github.io/titl/';
+export const SITE = 'https://rawmind.github.io/titl/';
 const REPO = 'https://github.com/rawmind/titl';
 const GA_ID = 'G-EDP0HX0XPS';
+export const INDEXNOW_KEY = '2268e53049fc43d984f4e8365ac3ba5b';
 
 export const LANGUAGES = [
   { slug: 'en', htmlLang: 'en', ogLocale: 'en_US', name: 'English', match: ['en'] },
@@ -53,7 +54,7 @@ export function loadStrings() {
   );
 }
 
-const urlFor = (slug) => (slug === 'en' ? SITE : `${SITE}${slug}/`);
+export const urlFor = (slug) => (slug === 'en' ? SITE : `${SITE}${slug}/`);
 const withLinks = (text) => text.replace(/\{(\w+)\}/g, (m, key) => LINKS[key] ?? m);
 const escapeAttr = (text) => text.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
 
@@ -172,6 +173,7 @@ export function build(out = join(root, 'dist', 'site')) {
   const sitemap = LANGUAGES.map((l) => `  <url><loc>${urlFor(l.slug)}</loc></url>`).join('\n');
   writeFileSync(join(out, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${sitemap}\n</urlset>\n`);
   writeFileSync(join(out, 'llms.txt'), renderLlms(readFileSync(join(here, 'llms.txt'), 'utf8')));
+  writeFileSync(join(out, `${INDEXNOW_KEY}.txt`), INDEXNOW_KEY);
   writeFileSync(join(out, 'robots.txt'), `User-agent: *\nAllow: /\nSitemap: ${SITE}sitemap.xml\n`);
   return out;
 }

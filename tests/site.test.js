@@ -4,7 +4,8 @@ import { createHash } from 'node:crypto';
 import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { FAQ, LANGUAGES, build, loadStrings, render } from '../site/build.mjs';
+import { FAQ, INDEXNOW_KEY, LANGUAGES, build, loadStrings, render } from '../site/build.mjs';
+import { submission } from '../site/indexnow.mjs';
 
 const template = readFileSync(new URL('../site/template.html', import.meta.url), 'utf8');
 const strings = loadStrings();
@@ -188,5 +189,22 @@ test('every screenshot opens its full-size image', () => {
     for (const [, href, src] of links) assert.equal(href, src, lang.slug);
     assert.equal(html.match(/<img src="[^"]*screenshot-/g).length, links.length, lang.slug);
     assert.ok(html.includes(`<button type="button" aria-label="${strings[lang.slug].close}">`), lang.slug);
+  }
+});
+
+test('IndexNow key file is served and every language page is submitted', () => {
+  const out = mkdtempSync(join(tmpdir(), 'titl-indexnow-'));
+  try {
+    build(out);
+    assert.match(INDEXNOW_KEY, /^[0-9a-f]{32}$/);
+    assert.equal(readFileSync(join(out, `${INDEXNOW_KEY}.txt`), 'utf8'), INDEXNOW_KEY);
+    const body = submission();
+    assert.equal(body.host, 'rawmind.github.io');
+    assert.equal(body.keyLocation, `${SITE}${INDEXNOW_KEY}.txt`);
+    const sitemap = readFileSync(join(out, 'sitemap.xml'), 'utf8');
+    assert.deepEqual(body.urlList, [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]));
+    for (const url of body.urlList) assert.ok(url.startsWith(SITE), url);
+  } finally {
+    rmSync(out, { recursive: true, force: true });
   }
 });
