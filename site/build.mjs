@@ -1,3 +1,4 @@
+import { execFileSync } from 'node:child_process';
 import { cpSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -151,6 +152,15 @@ export function renderLlms(text) {
   });
 }
 
+export function lastModified(slug) {
+  const paths = ['site/template.html', 'site/build.mjs', 'site/style.css', `site/i18n/${slug}.json`];
+  try {
+    const date = execFileSync('git', ['log', '-1', '--format=%cs', '--', ...paths], { cwd: root, encoding: 'utf8' }).trim();
+    if (/^\d{4}-\d{2}-\d{2}$/.test(date)) return date;
+  } catch {}
+  return new Date().toISOString().slice(0, 10);
+}
+
 export function build(out = join(root, 'dist', 'site')) {
   const template = readFileSync(join(here, 'template.html'), 'utf8');
   const strings = loadStrings();
@@ -170,7 +180,7 @@ export function build(out = join(root, 'dist', 'site')) {
   for (const f of readdirSync(join(root, 'icons')).filter((name) => name.endsWith('.png') || name === 'icon.svg')) {
     cpSync(join(root, 'icons', f), join(out, 'icons', f));
   }
-  const sitemap = LANGUAGES.map((l) => `  <url><loc>${urlFor(l.slug)}</loc></url>`).join('\n');
+  const sitemap = LANGUAGES.map((l) => `  <url><loc>${urlFor(l.slug)}</loc><lastmod>${lastModified(l.slug)}</lastmod></url>`).join('\n');
   writeFileSync(join(out, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${sitemap}\n</urlset>\n`);
   writeFileSync(join(out, 'llms.txt'), renderLlms(readFileSync(join(here, 'llms.txt'), 'utf8')));
   writeFileSync(join(out, `${INDEXNOW_KEY}.txt`), INDEXNOW_KEY);

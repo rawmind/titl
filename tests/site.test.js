@@ -208,3 +208,16 @@ test('IndexNow key file is served and every language page is submitted', () => {
     rmSync(out, { recursive: true, force: true });
   }
 });
+
+test('sitemap gives every language page a lastmod date', () => {
+  const out = mkdtempSync(join(tmpdir(), 'titl-sitemap-'));
+  try {
+    build(out);
+    const sitemap = readFileSync(join(out, 'sitemap.xml'), 'utf8');
+    const entries = [...sitemap.matchAll(/<url><loc>([^<]+)<\/loc><lastmod>(\d{4}-\d{2}-\d{2})<\/lastmod><\/url>/g)];
+    assert.equal(entries.length, LANGUAGES.length);
+    for (const [, , date] of entries) assert.ok(!Number.isNaN(Date.parse(date)) && date <= new Date().toISOString().slice(0, 10), date);
+  } finally {
+    rmSync(out, { recursive: true, force: true });
+  }
+});
