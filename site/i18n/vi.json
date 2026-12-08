@@ -106,7 +106,7 @@
   "securityLabel": "Bảo mật",
   "support": "Ủng hộ tác giả",
   "footerFree": "Titl miễn phí và mã nguồn mở theo giấy phép MIT.",
-  "consentText": "Trang này dùng Google Analytics để đếm lượt truy cập, chỉ khi bạn đồng ý. Bản thân tiện ích Titl không bao giờ theo dõi bạn.",
+  "consentText": "Trang này dùng Google Analytics để đếm lượt truy cập và lượt nhấp, chỉ khi bạn đồng ý. Bản thân tiện ích Titl không bao giờ theo dõi bạn.",
   "consentAccept": "Cho phép",
   "consentDecline": "Từ chối",
   "cookieSettings": "Cài đặt cookie"

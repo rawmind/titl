@@ -1,6 +1,6 @@
 # Privacy policy for Titl
 
-_Last updated: 2026-11-22_
+_Last updated: 2026-12-08_
 
 Titl creates subtitles for YouTube videos on your own computer. It is built so that your data never leaves your device.
 
@@ -32,7 +32,7 @@ Titl works on YouTube pages that you open. In its default "lookahead" mode, it o
 
 ## Website
 
-This policy covers the Titl extension and helper. The project website, https://rawmind.github.io/titl/, uses Google Analytics to count visits only after you click **Allow** in its banner; until then nothing is loaded from Google. You can change your choice under **Cookie settings** at the bottom of the site. Google Analytics is subject to Google's [privacy policy](https://policies.google.com/privacy).
+This policy covers the Titl extension and helper. The project website, https://rawmind.github.io/titl/, uses Google Analytics to count visits, clicks on its download and store links, and copies of its install commands, only after you click **Allow** in its banner; until then nothing is loaded from Google. You can change your choice under **Cookie settings** at the bottom of the site. Google Analytics is subject to Google's [privacy policy](https://policies.google.com/privacy).
 
 ## Contact
 

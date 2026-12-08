@@ -49,7 +49,7 @@
       <a href="#features">{{navFeatures}}</a>
       <a href="#install">{{navInstall}}</a>
       <a href="#faq">{{navFaq}}</a>
-      <a href="{{github}}">★ GitHub</a>
+      <a href="{{github}}" data-track="github_click" data-place="nav">★ GitHub</a>
       <details class="lang">
         <summary aria-label="{{language}}: {{languageName}}"><span aria-hidden="true">🌐</span> {{languageName}}</summary>
         <ul>
@@ -65,8 +65,8 @@
       <p class="lead">{{heroLead}}</p>
       <p class="cta-label">{{ctaSteps}}</p>
       <div class="cta-row">
-        <a class="button primary" href="{{store}}"><span class="num" aria-hidden="true">1</span> {{ctaAdd}}</a>
-        <a class="button" href="#install"><span class="num" aria-hidden="true">2</span> {{ctaHelper}}</a>
+        <a class="button primary" href="{{store}}" data-track="store_click" data-place="hero"><span class="num" aria-hidden="true">1</span> {{ctaAdd}}</a>
+        <a class="button" href="#install" data-track="helper_cta_click" data-place="hero"><span class="num" aria-hidden="true">2</span> {{ctaHelper}}</a>
       </div>
       <p class="small">{{heroBrowsers}}</p>
       <figure class="shot">
@@ -139,24 +139,24 @@
             <button role="tab" id="tab-linux" aria-controls="panel-linux" aria-selected="false" tabindex="-1" data-os="linux">Linux</button>
           </div>
           <div class="panel" role="tabpanel" id="panel-mac" aria-labelledby="tab-mac" tabindex="0" data-os="mac">
-            <pre dir="ltr"><code>brew install rawmind/tap/titl &amp;&amp; titl install</code></pre>
+            <pre dir="ltr" data-command="brew"><code>brew install rawmind/tap/titl &amp;&amp; titl install</code></pre>
           </div>
           <div class="panel" role="tabpanel" id="panel-win" aria-labelledby="tab-win" tabindex="0" data-os="win" hidden>
             <p class="small">{{winWinget}}</p>
-            <pre dir="ltr"><code>winget install rawmind.Titl</code></pre>
+            <pre dir="ltr" data-command="winget"><code>winget install rawmind.Titl</code></pre>
             <p class="small">{{winOr}}</p>
-            <pre dir="ltr"><code>irm https://github.com/rawmind/titl/releases/latest/download/install.ps1 | iex</code></pre>
+            <pre dir="ltr" data-command="irm"><code>irm https://github.com/rawmind/titl/releases/latest/download/install.ps1 | iex</code></pre>
             <p class="small">{{winScoop}}</p>
-            <pre dir="ltr"><code>scoop bucket add titl https://github.com/rawmind/scoop-titl
+            <pre dir="ltr" data-command="scoop"><code>scoop bucket add titl https://github.com/rawmind/scoop-titl
 scoop install titl/titl
 titl install</code></pre>
             <p class="small">{{winManual}}</p>
-            <a class="button download" href="{{winExe}}">{{winDownload}}</a>
+            <a class="button download" href="{{winExe}}" data-track="exe_download" data-place="install">{{winDownload}}</a>
             <p>{{winRun}}</p>
           </div>
           <div class="panel" role="tabpanel" id="panel-linux" aria-labelledby="tab-linux" tabindex="0" data-os="linux" hidden>
             <p class="small">{{linuxText}}</p>
-            <pre dir="ltr"><code>chmod +x titl-linux-x64 &amp;&amp; ./titl-linux-x64 install</code></pre>
+            <pre dir="ltr" data-command="linux"><code>chmod +x titl-linux-x64 &amp;&amp; ./titl-linux-x64 install</code></pre>
           </div>
         </li>
         <li>
@@ -179,9 +179,9 @@ titl install</code></pre>
     <section class="star-cta">
       <p>{{starText}}</p>
       <div class="cta-row">
-        <a class="button primary" href="{{storeReviews}}"><span aria-hidden="true">★★★★★</span> {{rateCta}}</a>
-        <a class="button" href="{{github}}"><span class="star" aria-hidden="true">★</span> {{starCta}}</a>
-        <a class="button" href="{{kofi}}"><span class="heart" aria-hidden="true">♥</span> {{support}}</a>
+        <a class="button primary" href="{{storeReviews}}" data-track="store_click" data-place="rate"><span aria-hidden="true">★★★★★</span> {{rateCta}}</a>
+        <a class="button" href="{{github}}" data-track="github_click" data-place="rate"><span class="star" aria-hidden="true">★</span> {{starCta}}</a>
+        <a class="button" href="{{kofi}}" data-track="kofi_click" data-place="rate"><span class="heart" aria-hidden="true">♥</span> {{support}}</a>
       </div>
     </section>
 
@@ -193,12 +193,12 @@ titl install</code></pre>
 
   <footer>
     <p>
-      <a href="{{github}}">GitHub</a> ·
+      <a href="{{github}}" data-track="github_click" data-place="footer">GitHub</a> ·
       <a href="{{changelog}}">{{changelogLabel}}</a> ·
       <a href="{{privacy}}">{{privacyLabel}}</a> ·
       <a href="{{security}}">{{securityLabel}}</a> ·
       <a href="{{signing}}" lang="en">Code signing policy</a> ·
-      <a href="{{kofi}}"><span class="heart">♥</span> {{support}}</a> ·
+      <a href="{{kofi}}" data-track="kofi_click" data-place="footer"><span class="heart">♥</span> {{support}}</a> ·
       <button type="button" class="link" id="cookie-settings">{{cookieSettings}}</button>
     </p>
     <p class="small">{{footerFree}}</p>
@@ -263,6 +263,20 @@ titl install</code></pre>
         } catch {}
       });
     }
+    const EVENTS = { copy: 'install_command_copy', tab: 'install_tab_select' };
+    const track = (name, params) => {
+      if (window.gtag) window.gtag('event', name, params);
+    };
+    document.addEventListener('click', (e) => {
+      const link = e.target.closest('[data-track]');
+      if (link) track(link.dataset.track, { placement: link.dataset.place });
+    });
+    document.addEventListener('copy', () => {
+      const node = document.getSelection()?.anchorNode;
+      const element = node?.nodeType === Node.ELEMENT_NODE ? node : node?.parentElement;
+      const pre = element?.closest('pre[data-command]');
+      if (pre) track(EVENTS.copy, { command: pre.dataset.command, os: pre.closest('[data-os]').dataset.os });
+    });
     const zoomed = document.getElementById('zoomed');
     const zoomedImage = zoomed.querySelector('img');
     for (const link of document.querySelectorAll('.zoom')) {
@@ -290,7 +304,10 @@ titl install</code></pre>
       if (focus) tab.focus();
     };
     for (const tab of tabs) {
-      tab.addEventListener('click', () => select(tab));
+      tab.addEventListener('click', () => {
+        select(tab);
+        track(EVENTS.tab, { os: tab.dataset.os });
+      });
       tab.addEventListener('keydown', (e) => {
         const rtl = document.dir === 'rtl';
         const step = { ArrowRight: rtl ? -1 : 1, ArrowLeft: rtl ? 1 : -1 }[e.key];
