@@ -106,7 +106,7 @@
   "securityLabel": "Keamanan",
   "support": "Dukung pembuatnya",
   "footerFree": "Titl gratis dan open source dengan lisensi MIT.",
-  "consentText": "Situs ini memakai Google Analytics untuk menghitung kunjungan, hanya jika Anda setuju. Ekstensi Titl sendiri tidak pernah melacak Anda.",
+  "consentText": "Situs ini memakai Google Analytics untuk menghitung kunjungan dan klik, hanya jika Anda setuju. Ekstensi Titl sendiri tidak pernah melacak Anda.",
   "consentAccept": "Izinkan",
   "consentDecline": "Tolak",
   "cookieSettings": "Pengaturan cookie"

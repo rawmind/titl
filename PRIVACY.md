@@ -1,6 +1,6 @@
 # Privacy policy for Titl
 
-_Last updated: 2026-11-22_
+_Last updated: 2026-12-08_
 
 Titl creates subtitles for YouTube videos on your own computer. It is built so that your data never leaves your device.
 

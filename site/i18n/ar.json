@@ -106,7 +106,7 @@
   "securityLabel": "الأمان",
   "support": "ادعم المطوّر",
   "footerFree": "Titl مجاني ومفتوح المصدر بموجب ترخيص MIT.",
-  "consentText": "يستخدم هذا الموقع Google Analytics لعدّ الزيارات، فقط إذا وافقت. أما إضافة Titl نفسها فلا تتتبعك أبدًا.",
+  "consentText": "يستخدم هذا الموقع Google Analytics لعدّ الزيارات والنقرات، فقط إذا وافقت. أما إضافة Titl نفسها فلا تتتبعك أبدًا.",
   "consentAccept": "السماح",
   "consentDecline": "الرفض",
   "cookieSettings": "إعدادات ملفات تعريف الارتباط"

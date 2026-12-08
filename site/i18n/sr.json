@@ -106,7 +106,7 @@
   "securityLabel": "Bezbednost",
   "support": "Podržite autora",
   "footerFree": "Titl je besplatan i otvorenog koda, pod MIT licencom.",
-  "consentText": "Ovaj sajt koristi Google Analytics za brojanje poseta, samo ako se slažete. Samo proširenje Titl vas nikada ne prati.",
+  "consentText": "Ovaj sajt koristi Google Analytics za brojanje poseta i klikova, samo ako se slažete. Samo proširenje Titl vas nikada ne prati.",
   "consentAccept": "Dozvoli",
   "consentDecline": "Odbij",
   "cookieSettings": "Podešavanja kolačića"

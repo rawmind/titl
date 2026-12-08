@@ -106,7 +106,7 @@
   "securityLabel": "Sécurité",
   "support": "Soutenir l'auteur",
   "footerFree": "Titl est gratuit et open source, sous licence MIT.",
-  "consentText": "Ce site utilise Google Analytics pour compter les visites, uniquement si vous l'acceptez. L'extension Titl elle-même ne vous suit jamais.",
+  "consentText": "Ce site utilise Google Analytics pour compter les visites et les clics, uniquement si vous l'acceptez. L'extension Titl elle-même ne vous suit jamais.",
   "consentAccept": "Autoriser",
   "consentDecline": "Refuser",
   "cookieSettings": "Paramètres des cookies"

@@ -106,7 +106,7 @@
   "securityLabel": "Güvenlik",
   "support": "Geliştiriciyi destekle",
   "footerFree": "Titl, MIT lisansı altında ücretsiz ve açık kaynaklıdır.",
-  "consentText": "Bu site ziyaretleri saymak için yalnızca siz kabul ederseniz Google Analytics kullanır. Titl eklentisinin kendisi sizi asla takip etmez.",
+  "consentText": "Bu site ziyaretleri ve tıklamaları saymak için yalnızca siz kabul ederseniz Google Analytics kullanır. Titl eklentisinin kendisi sizi asla takip etmez.",
   "consentAccept": "İzin ver",
   "consentDecline": "Reddet",
   "cookieSettings": "Çerez ayarları"
