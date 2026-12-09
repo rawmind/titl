@@ -19,7 +19,8 @@ globalThis.chrome = {
     onMessage: event(listeners.message),
     onInstalled: event(listeners.installed),
     onStartup: event(listeners.startup),
-    getManifest: () => ({ homepage_url: 'https://example.test/titl/' }),
+    getManifest: () => ({ version: '1.2.3', homepage_url: 'https://example.test/titl/' }),
+    getPlatformInfo: async () => ({ os: 'win' }),
     setUninstallURL: async (url) => uninstallUrls.push(url),
     getContexts: async () => [],
     sendMessage: async () => {},
@@ -83,6 +84,6 @@ test('the uninstall page is set on install, update and browser start', async () 
   for (const list of [listeners.installed, listeners.startup]) {
     uninstallUrls.length = 0;
     for (const fn of list) await fn();
-    assert.deepEqual(uninstallUrls, ['https://example.test/titl/ru/uninstalled/']);
+    assert.deepEqual(uninstallUrls, ['https://example.test/titl/ru/uninstalled/#version=1.2.3&os=win&lang=ru']);
   }
 });

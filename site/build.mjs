@@ -48,6 +48,9 @@ export const FEEDBACK_FORM = {
   action: 'https://docs.google.com/forms/d/e/1FAIpQLSdIwzBEIKA2WmiGV8Ci5HevvXjoxFzYMAUyICPgQSbxFgGWaQ/formResponse',
   reason: 'entry.1564052758',
   details: 'entry.457499398',
+  version: 'entry.1556659413',
+  os: 'entry.2040123599',
+  lang: 'entry.516663257',
 };
 
 export const UNINSTALL_REASONS = [
@@ -165,6 +168,10 @@ export function renderUninstalled(template, lang, strings, form = FEEDBACK_FORM)
     home: '../',
     formAction: escapeAttr(form.action),
     formDetails: escapeAttr(form.details),
+    formVersion: escapeAttr(form.version),
+    formOs: escapeAttr(form.os),
+    formLang: escapeAttr(form.lang),
+    slug: lang.slug,
     reasons: UNINSTALL_REASONS.map(
       ({ value, key }) => `        <label class="reason"><input type="radio" name="${escapeAttr(form.reason)}" value="${value}" required> <span>${strings[key]}</span></label>`,
     ).join('\n'),

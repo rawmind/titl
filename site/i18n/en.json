@@ -120,6 +120,7 @@
   "unOther": "Something else",
   "unDetails": "Anything else you'd like to tell us? (optional)",
   "unPrivacy": "We don't ask for your name or email. Your answer is stored in Google Forms, so please leave out personal details.",
+  "unShared": "Titl's version, your operating system and your browser's language are sent with your answer.",
   "unSend": "Send",
   "unThanks": "Thank you! Your answer helps make Titl better.",
   "unFailed": "Couldn't send your answer. Please try again.",

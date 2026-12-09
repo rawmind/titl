@@ -228,7 +228,7 @@ test('the page the extension opens on uninstall is built in every language, kept
   try {
     build(out);
     for (const lang of LANGUAGES) {
-      const dir = join(out, uninstallUrl(SITE, lang.slug).slice(SITE.length));
+      const dir = join(out, uninstallUrl(SITE, lang.slug, { version: '1.2.3', os: 'win' }).split('#')[0].slice(SITE.length));
       const html = readFileSync(join(dir, 'index.html'), 'utf8');
       assert.match(html, new RegExp(`<html lang="${lang.htmlLang}" dir="${lang.rtl ? 'rtl' : 'ltr'}">`));
       assert.match(html, /<meta name="robots" content="noindex">/);
@@ -243,19 +243,22 @@ test('the page the extension opens on uninstall is built in every language, kept
 
 test('uninstall answers use the same values in every language', () => {
   const page = readFileSync(new URL('../site/uninstalled.html', import.meta.url), 'utf8');
-  const form = { action: 'https://example.test/formResponse', reason: 'entry.1', details: 'entry.2' };
+  const form = { action: 'https://example.test/formResponse', reason: 'entry.1', details: 'entry.2', version: 'entry.3', os: 'entry.4', lang: 'entry.5' };
   for (const lang of LANGUAGES) {
     const html = renderUninstalled(page, lang, strings[lang.slug], form);
     const radios = [...html.matchAll(/<input type="radio" name="([^"]+)" value="([^"]+)" required> <span>([^<]+)</g)];
     assert.deepEqual(radios.map((m) => [m[1], m[2], m[3]]), UNINSTALL_REASONS.map(({ value, key }) => [form.reason, value, strings[lang.slug][key]]));
     assert.match(html, /<form id="feedback" method="post" action="https:\/\/example\.test\/formResponse">/);
     assert.match(html, /<textarea name="entry\.2"/);
+    const hidden = [...html.matchAll(/<input type="hidden" name="([^"]+)" data-param="(\w+)"/g)].map((m) => [m[2], m[1]]);
+    assert.deepEqual(Object.fromEntries(hidden), { version: form.version, os: form.os, lang: form.lang });
+    assert.match(html, new RegExp(`data-param="lang" value="${lang.slug}"`));
   }
 });
 
 test('uninstall answers go to a Google Form', () => {
   assert.match(FEEDBACK_FORM.action, /^https:\/\/docs\.google\.com\/forms\/d\/e\/[\w-]+\/formResponse$/);
-  assert.match(FEEDBACK_FORM.reason, /^entry\.\d+$/);
-  assert.match(FEEDBACK_FORM.details, /^entry\.\d+$/);
-  assert.notEqual(FEEDBACK_FORM.reason, FEEDBACK_FORM.details);
+  const { action: _action, ...fields } = FEEDBACK_FORM;
+  for (const entry of Object.values(fields)) assert.match(entry, /^entry\.\d+$/);
+  assert.equal(new Set(Object.values(fields)).size, 5);
 });

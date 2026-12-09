@@ -120,6 +120,7 @@
   "unOther": "Otro motivo",
   "unDetails": "¿Quieres contarnos algo más? (opcional)",
   "unPrivacy": "No te pedimos tu nombre ni tu correo. Tu respuesta se guarda en Google Forms, así que no incluyas datos personales.",
+  "unShared": "Junto con tu respuesta se envían la versión de Titl, tu sistema operativo y el idioma del navegador.",
   "unSend": "Enviar",
   "unThanks": "¡Gracias! Tu respuesta ayuda a mejorar Titl.",
   "unFailed": "No se pudo enviar tu respuesta. Inténtalo de nuevo.",

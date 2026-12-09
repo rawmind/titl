@@ -295,9 +295,14 @@ async function closeStrayLookaheadTabs() {
   }
 }
 
+async function setUninstallPage() {
+  const { version, homepage_url: homepage } = chrome.runtime.getManifest();
+  const { os } = await chrome.runtime.getPlatformInfo();
+  await chrome.runtime.setUninstallURL(uninstallUrl(homepage, uiLocale(), { version, os }));
+}
+
 function onBrowserReady() {
-  closeStrayLookaheadTabs().catch(() => {});
-  chrome.runtime.setUninstallURL(uninstallUrl(chrome.runtime.getManifest().homepage_url, uiLocale())).catch(() => {});
+  return Promise.allSettled([closeStrayLookaheadTabs(), setUninstallPage()]);
 }
 
 chrome.runtime.onInstalled.addListener(onBrowserReady);

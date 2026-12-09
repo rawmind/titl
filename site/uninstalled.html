@@ -27,7 +27,10 @@
       <label class="details">{{unDetails}}
         <textarea name="{{formDetails}}" rows="4" maxlength="1000"></textarea>
       </label>
-      <p class="small">{{unPrivacy}}</p>
+      <input type="hidden" name="{{formVersion}}" data-param="version">
+      <input type="hidden" name="{{formOs}}" data-param="os">
+      <input type="hidden" name="{{formLang}}" data-param="lang" value="{{slug}}">
+      <p class="small">{{unPrivacy}} {{unShared}}</p>
       <button class="button primary">{{unSend}}</button>
       <p class="failed" id="failed" role="alert" hidden>{{unFailed}}</p>
     </form>
@@ -40,6 +43,10 @@
     const thanks = document.getElementById('thanks');
     const failed = document.getElementById('failed');
     const button = form.querySelector('button');
+    const params = new URLSearchParams(location.hash.slice(1));
+    for (const input of form.querySelectorAll('[data-param]')) {
+      input.value = params.get(input.dataset.param)?.slice(0, 40) ?? input.value;
+    }
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
       button.disabled = true;

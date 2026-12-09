@@ -14,6 +14,6 @@ export function installUrl(homepage, locale, os) {
   return `${pageUrl(homepage, locale)}#${OS_ANCHORS[os] ?? 'install'}`;
 }
 
-export function uninstallUrl(homepage, locale) {
-  return `${pageUrl(homepage, locale)}uninstalled/`;
+export function uninstallUrl(homepage, locale, { version, os }) {
+  return `${pageUrl(homepage, locale)}uninstalled/#${new URLSearchParams({ version, os, lang: locale })}`;
 }
