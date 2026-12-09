@@ -373,5 +373,11 @@
   },
   "reportByEmail": {
     "message": "No GitHub account? Click Copy, then email the debug info to:"
+  },
+  "preparingDuringAd": {
+    "message": "Preparing subtitles… an ad is playing in the Titl tab"
+  },
+  "scoutAdLate": {
+    "message": "Ad in the Titl tab: subtitles may be late"
   }
 }

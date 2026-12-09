@@ -373,5 +373,11 @@
   },
   "reportByEmail": {
     "message": "¿No tienes cuenta de GitHub? Haz clic en «Copiar» y envía la información de depuración por correo a:"
+  },
+  "preparingDuringAd": {
+    "message": "Preparando subtítulos… hay un anuncio en la pestaña de Titl"
+  },
+  "scoutAdLate": {
+    "message": "Anuncio en la pestaña de Titl: los subtítulos pueden retrasarse"
   }
 }

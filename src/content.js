@@ -21,6 +21,7 @@
   const ENGINE_LLM = 'llm';
   const MODE_LOOKAHEAD = 'lookahead';
   const MODE_LIVE = 'live';
+  const SCOUT_AD_NOTE_LEAD_SEC = 15;
   const t = (key, ...subs) => chrome.i18n?.getMessage(key, subs.map(String)) || key;
 
   let root = null;
@@ -47,6 +48,7 @@
   let waiting = false;
   let resumingByUs = false;
   let checkOnPlay = false;
+  let scoutAd = false;
 
   let revealed = false;
   let hintEl = null;
@@ -224,10 +226,16 @@
 
   function updateBadge() {
     if (!ensureOverlay()) return;
-    const text = waiting ? t('preparingSubtitles') : translationNotice || statusText;
+    const text = waiting ? t(scoutAd ? 'preparingDuringAd' : 'preparingSubtitles') : translationNotice || statusText || scoutAdNote();
     if (badgeEl.textContent === text) return;
     badgeEl.textContent = text;
     badgeEl.classList.toggle('ct-visible', Boolean(text));
+  }
+
+  function scoutAdNote() {
+    const video = getVideo();
+    if (!scoutAd || mode !== MODE_LOOKAHEAD || !video || isAd()) return '';
+    return coveredAhead(video.currentTime) < SCOUT_AD_NOTE_LEAD_SEC ? t('scoutAdLate') : '';
   }
 
   function showStatus({ lag, delayed, error }) {
@@ -590,6 +598,7 @@
       pauseUntilReady(video);
     }
 
+    if (scoutAd) updateBadge();
     const cue = isAd() ? null : cueAt(video.currentTime + options.showEarlySec);
     renderCue(cue);
     translateCues();
@@ -634,6 +643,7 @@
     skipTranslationWait = false;
     translateChain = Promise.resolve();
     waiting = false;
+    scoutAd = false;
     liveOriginal = liveTranslation = statusText = translationNotice = '';
     liveHistory = [];
     resizeObserver?.disconnect();
@@ -667,6 +677,10 @@
         break;
       case 'status':
         showStatus(msg);
+        break;
+      case 'scout-ad':
+        scoutAd = Boolean(msg.ad);
+        updateBadge();
         break;
       case 'language':
         setLanguage(msg.language);
