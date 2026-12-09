@@ -109,5 +109,19 @@
   "consentText": "Trang này dùng Google Analytics để đếm lượt truy cập và lượt nhấp, chỉ khi bạn đồng ý. Bản thân tiện ích Titl không bao giờ theo dõi bạn.",
   "consentAccept": "Cho phép",
   "consentDecline": "Từ chối",
-  "cookieSettings": "Cài đặt cookie"
+  "cookieSettings": "Cài đặt cookie",
+  "unTitle": "Rất tiếc khi bạn rời đi",
+  "unQuestion": "Vì sao bạn gỡ Titl?",
+  "unHelper": "Tôi không nghĩ phải cài thêm một chương trình riêng",
+  "unSetup": "Tôi không làm cho nó chạy được",
+  "unQuality": "Phụ đề hoặc bản dịch chưa đủ tốt",
+  "unSlow": "Nó chạy quá chậm trên máy của tôi",
+  "unDone": "Tôi không cần nữa",
+  "unOther": "Lý do khác",
+  "unDetails": "Bạn muốn nói thêm điều gì không? (không bắt buộc)",
+  "unPrivacy": "Chúng tôi không hỏi tên hay email của bạn. Câu trả lời được lưu trong Google Biểu mẫu, vì vậy vui lòng không ghi thông tin cá nhân.",
+  "unSend": "Gửi",
+  "unThanks": "Cảm ơn bạn! Câu trả lời của bạn giúp Titl tốt hơn.",
+  "unFailed": "Không gửi được câu trả lời. Vui lòng thử lại.",
+  "unHelp": "Cần giúp để chạy Titl? Hãy gửi email tới <a href=\"mailto:titl@devs.team\">titl@devs.team</a>."
 }

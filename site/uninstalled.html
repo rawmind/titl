@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="{{htmlLang}}" dir="{{dir}}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>{{unTitle}} · Titl</title>
+  <link rel="icon" type="image/png" sizes="32x32" href="{{base}}icons/icon32.png">
+  <link rel="icon" type="image/svg+xml" href="{{base}}icons/icon.svg">
+  <link rel="stylesheet" href="{{base}}style.css">
+</head>
+<body>
+  <header class="nav">
+    <a class="brand" href="{{home}}">
+      <img src="{{base}}icons/icon48.png" width="32" height="32" alt="">
+      <span>Titl</span>
+    </a>
+  </header>
+
+  <main class="goodbye">
+    <h1>{{unTitle}}</h1>
+    <form id="feedback" method="post" action="{{formAction}}">
+      <fieldset>
+        <legend>{{unQuestion}}</legend>
+{{reasons}}
+      </fieldset>
+      <label class="details">{{unDetails}}
+        <textarea name="{{formDetails}}" rows="4" maxlength="1000"></textarea>
+      </label>
+      <p class="small">{{unPrivacy}}</p>
+      <button class="button primary">{{unSend}}</button>
+      <p class="failed" id="failed" role="alert" hidden>{{unFailed}}</p>
+    </form>
+    <p class="thanks" id="thanks" role="status" tabindex="-1" hidden>{{unThanks}}</p>
+    <p class="small">{{unHelp}}</p>
+  </main>
+
+  <script>
+    const form = document.getElementById('feedback');
+    const thanks = document.getElementById('thanks');
+    const failed = document.getElementById('failed');
+    const button = form.querySelector('button');
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      button.disabled = true;
+      failed.hidden = true;
+      try {
+        await fetch(form.action, {
+          method: 'POST',
+          mode: 'no-cors',
+          credentials: 'omit',
+          referrerPolicy: 'no-referrer',
+          body: new URLSearchParams(new FormData(form)),
+        });
+        form.hidden = true;
+        thanks.hidden = false;
+        thanks.focus();
+      } catch {
+        button.disabled = false;
+        failed.hidden = false;
+      }
+    });
+  </script>
+</body>
+</html>

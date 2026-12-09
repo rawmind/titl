@@ -685,3 +685,89 @@ html:has(.zoomed[open]) {
     border-radius: 0;
   }
 }
+
+.goodbye {
+  max-width: 640px;
+  padding-top: 40px;
+  padding-bottom: 56px;
+}
+
+.goodbye h1 {
+  font-size: clamp(30px, 5vw, 42px);
+  margin: 0 0 24px;
+}
+
+.goodbye fieldset {
+  border: 0;
+  margin: 0 0 24px;
+  padding: 0;
+}
+
+.goodbye legend {
+  padding: 0;
+  margin-bottom: 12px;
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.goodbye .reason {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  margin-bottom: 8px;
+  padding: 12px 16px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+.goodbye .reason:hover {
+  border-color: var(--muted);
+}
+
+.goodbye .reason:has(:checked) {
+  border-color: var(--accent);
+}
+
+.goodbye input[type="radio"] {
+  accent-color: var(--accent);
+}
+
+.goodbye .details {
+  display: block;
+  font-weight: 600;
+}
+
+.goodbye textarea {
+  display: block;
+  width: 100%;
+  margin-top: 8px;
+  padding: 12px 16px;
+  font: inherit;
+  font-weight: 400;
+  color: var(--text);
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  resize: vertical;
+}
+
+.goodbye button {
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.goodbye button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.goodbye .thanks {
+  font-size: 20px;
+}
+
+.goodbye .failed {
+  color: #ff8a80;
+}

@@ -4,7 +4,8 @@ import { createHash } from 'node:crypto';
 import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { FAQ, INDEXNOW_KEY, LANGUAGES, build, loadStrings, render } from '../site/build.mjs';
+import { FAQ, FEEDBACK_FORM, INDEXNOW_KEY, LANGUAGES, UNINSTALL_REASONS, build, loadStrings, render, renderUninstalled } from '../site/build.mjs';
+import { uninstallUrl } from '../src/site.js';
 import { submission } from '../site/indexnow.mjs';
 
 const template = readFileSync(new URL('../site/template.html', import.meta.url), 'utf8');
@@ -220,4 +221,41 @@ test('sitemap gives every language page a lastmod date', () => {
   } finally {
     rmSync(out, { recursive: true, force: true });
   }
+});
+
+test('the page the extension opens on uninstall is built in every language, kept out of search and loads no analytics', () => {
+  const out = mkdtempSync(join(tmpdir(), 'titl-uninstalled-'));
+  try {
+    build(out);
+    for (const lang of LANGUAGES) {
+      const dir = join(out, uninstallUrl(SITE, lang.slug).slice(SITE.length));
+      const html = readFileSync(join(dir, 'index.html'), 'utf8');
+      assert.match(html, new RegExp(`<html lang="${lang.htmlLang}" dir="${lang.rtl ? 'rtl' : 'ltr'}">`));
+      assert.match(html, /<meta name="robots" content="noindex">/);
+      assert.doesNotMatch(html, /\{\{\w+\}\}|gtag|googletagmanager/, lang.slug);
+      for (const [, file] of html.matchAll(/(?:src|href)="(\.\.[^"]*)"/g)) assert.ok(existsSync(join(dir, file)), `${lang.slug}: ${file}`);
+    }
+    assert.doesNotMatch(readFileSync(join(out, 'sitemap.xml'), 'utf8'), /uninstalled/);
+  } finally {
+    rmSync(out, { recursive: true, force: true });
+  }
+});
+
+test('uninstall answers use the same values in every language', () => {
+  const page = readFileSync(new URL('../site/uninstalled.html', import.meta.url), 'utf8');
+  const form = { action: 'https://example.test/formResponse', reason: 'entry.1', details: 'entry.2' };
+  for (const lang of LANGUAGES) {
+    const html = renderUninstalled(page, lang, strings[lang.slug], form);
+    const radios = [...html.matchAll(/<input type="radio" name="([^"]+)" value="([^"]+)" required> <span>([^<]+)</g)];
+    assert.deepEqual(radios.map((m) => [m[1], m[2], m[3]]), UNINSTALL_REASONS.map(({ value, key }) => [form.reason, value, strings[lang.slug][key]]));
+    assert.match(html, /<form id="feedback" method="post" action="https:\/\/example\.test\/formResponse">/);
+    assert.match(html, /<textarea name="entry\.2"/);
+  }
+});
+
+test('uninstall answers go to a Google Form', () => {
+  assert.match(FEEDBACK_FORM.action, /^https:\/\/docs\.google\.com\/forms\/d\/e\/[\w-]+\/formResponse$/);
+  assert.match(FEEDBACK_FORM.reason, /^entry\.\d+$/);
+  assert.match(FEEDBACK_FORM.details, /^entry\.\d+$/);
+  assert.notEqual(FEEDBACK_FORM.reason, FEEDBACK_FORM.details);
 });

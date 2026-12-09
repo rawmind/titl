@@ -2,6 +2,11 @@
 
 All notable changes to this project. Versions follow [Semantic Versioning](https://semver.org).
 
+## Unreleased
+
+### Added
+- **Uninstall question:** removing Titl opens a page that asks why, in 14 languages. Answering is optional; nothing is sent unless you press **Send**.
+
 ## [0.1.28](https://github.com/rawmind/titl/releases/tag/v0.1.28) - 2026-12-09
 
 ### Added

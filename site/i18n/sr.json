@@ -109,5 +109,19 @@
   "consentText": "Ovaj sajt koristi Google Analytics za brojanje poseta i klikova, samo ako se slažete. Samo proširenje Titl vas nikada ne prati.",
   "consentAccept": "Dozvoli",
   "consentDecline": "Odbij",
-  "cookieSettings": "Podešavanja kolačića"
+  "cookieSettings": "Podešavanja kolačića",
+  "unTitle": "Žao nam je što odlazite",
+  "unQuestion": "Zašto ste uklonili Titl?",
+  "unHelper": "Nisam očekivao/la da moram da instaliram poseban program",
+  "unSetup": "Nisam uspeo/la da ga pokrenem",
+  "unQuality": "Titlovi ili prevod nisu bili dovoljno dobri",
+  "unSlow": "Bio je prespor na mom računaru",
+  "unDone": "Više mi ne treba",
+  "unOther": "Nešto drugo",
+  "unDetails": "Želite li još nešto da nam kažete? (neobavezno)",
+  "unPrivacy": "Ne tražimo ime ni imejl. Vaš odgovor se čuva u Google obrascima, pa vas molimo da ne unosite lične podatke.",
+  "unSend": "Pošalji",
+  "unThanks": "Hvala! Vaš odgovor pomaže da Titl bude bolji.",
+  "unFailed": "Odgovor nije poslat. Pokušajte ponovo.",
+  "unHelp": "Treba vam pomoć da pokrenete Titl? Pišite na <a href=\"mailto:titl@devs.team\">titl@devs.team</a>."
 }

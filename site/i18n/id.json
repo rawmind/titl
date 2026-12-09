@@ -109,5 +109,19 @@
   "consentText": "Situs ini memakai Google Analytics untuk menghitung kunjungan dan klik, hanya jika Anda setuju. Ekstensi Titl sendiri tidak pernah melacak Anda.",
   "consentAccept": "Izinkan",
   "consentDecline": "Tolak",
-  "cookieSettings": "Pengaturan cookie"
+  "cookieSettings": "Pengaturan cookie",
+  "unTitle": "Sayang sekali Anda pergi",
+  "unQuestion": "Mengapa Anda menghapus Titl?",
+  "unHelper": "Saya tidak menyangka harus memasang program terpisah",
+  "unSetup": "Saya tidak berhasil menjalankannya",
+  "unQuality": "Subtitel atau terjemahannya kurang bagus",
+  "unSlow": "Terlalu lambat di komputer saya",
+  "unDone": "Saya tidak membutuhkannya lagi",
+  "unOther": "Alasan lain",
+  "unDetails": "Ada lagi yang ingin Anda sampaikan? (opsional)",
+  "unPrivacy": "Kami tidak meminta nama atau email Anda. Jawaban Anda disimpan di Google Formulir, jadi jangan sertakan data pribadi.",
+  "unSend": "Kirim",
+  "unThanks": "Terima kasih! Jawaban Anda membantu Titl menjadi lebih baik.",
+  "unFailed": "Jawaban Anda gagal dikirim. Silakan coba lagi.",
+  "unHelp": "Perlu bantuan menjalankan Titl? Kirim email ke <a href=\"mailto:titl@devs.team\">titl@devs.team</a>."
 }

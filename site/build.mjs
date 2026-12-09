@@ -44,6 +44,23 @@ const LINKS = {
 
 export const FAQ = ['8', '10', '1', '2', '3', '6', '7', '9', '11', '12', '4', '5'];
 
+export const FEEDBACK_FORM = {
+  action: 'https://docs.google.com/forms/d/e/1FAIpQLSdIwzBEIKA2WmiGV8Ci5HevvXjoxFzYMAUyICPgQSbxFgGWaQ/formResponse',
+  reason: 'entry.1564052758',
+  details: 'entry.457499398',
+};
+
+export const UNINSTALL_REASONS = [
+  { value: 'separate-program', key: 'unHelper' },
+  { value: 'not-working', key: 'unSetup' },
+  { value: 'quality', key: 'unQuality' },
+  { value: 'slow', key: 'unSlow' },
+  { value: 'not-needed', key: 'unDone' },
+  { value: 'other', key: 'unOther' },
+];
+
+export const UNINSTALL_DIR = 'uninstalled';
+
 const here = dirname(fileURLToPath(import.meta.url));
 const root = join(here, '..');
 
@@ -139,6 +156,25 @@ export function render(template, lang, strings) {
   });
 }
 
+export function renderUninstalled(template, lang, strings, form = FEEDBACK_FORM) {
+  const values = {
+    ...strings,
+    htmlLang: lang.htmlLang,
+    dir: lang.rtl ? 'rtl' : 'ltr',
+    base: lang.slug === 'en' ? '../' : '../../',
+    home: '../',
+    formAction: escapeAttr(form.action),
+    formDetails: escapeAttr(form.details),
+    reasons: UNINSTALL_REASONS.map(
+      ({ value, key }) => `        <label class="reason"><input type="radio" name="${escapeAttr(form.reason)}" value="${value}" required> <span>${strings[key]}</span></label>`,
+    ).join('\n'),
+  };
+  return template.replace(/\{\{(\w+)\}\}/g, (m, key) => {
+    if (!(key in values)) throw new Error(`${lang.slug}: missing ${key}`);
+    return values[key];
+  });
+}
+
 export function renderLlms(text) {
   const values = {
     ...LINKS,
@@ -163,14 +199,16 @@ export function lastModified(slug) {
 
 export function build(out = join(root, 'dist', 'site')) {
   const template = readFileSync(join(here, 'template.html'), 'utf8');
+  const uninstalled = readFileSync(join(here, 'uninstalled.html'), 'utf8');
   const strings = loadStrings();
   rmSync(out, { recursive: true, force: true });
   mkdirSync(join(out, 'store'), { recursive: true });
   mkdirSync(join(out, 'icons'), { recursive: true });
   for (const lang of LANGUAGES) {
     const dir = lang.slug === 'en' ? out : join(out, lang.slug);
-    mkdirSync(dir, { recursive: true });
+    mkdirSync(join(dir, UNINSTALL_DIR), { recursive: true });
     writeFileSync(join(dir, 'index.html'), render(template, lang, strings[lang.slug]));
+    writeFileSync(join(dir, UNINSTALL_DIR, 'index.html'), renderUninstalled(uninstalled, lang, strings[lang.slug]));
   }
   cpSync(join(here, 'style.css'), join(out, 'style.css'));
   for (const f of readdirSync(join(root, 'store')).filter((name) => name.endsWith('.png'))) {
