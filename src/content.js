@@ -257,7 +257,7 @@
     if (badgeTextEl.textContent !== text) badgeTextEl.textContent = text;
     if (skipLinkEl.hidden === canSkip) skipLinkEl.hidden = !canSkip;
     badgeEl.classList.toggle('ct-visible', text !== '');
-    root.classList.toggle('ct-badge-shown', text !== '');
+    root.classList.toggle('ct-skip-shown', canSkip);
   }
 
   function adInTitlTab() {

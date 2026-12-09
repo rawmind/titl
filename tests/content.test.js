@@ -204,7 +204,7 @@ test('during playback, an ad in the Titl tab is noted only when subtitles are ab
   page.tick();
   assert.equal(page.badge(), 'scoutAdLate');
   assert.equal(page.badgeVisible(), true);
-  assert.equal(page.overlayRaised(), true);
+  assert.equal(page.overlayRaised(), false);
   cues(page, A, [[0, 600]]);
   page.tick();
   assert.equal(page.badge(), '');
@@ -293,10 +293,15 @@ test('a skippable ad in the Titl tab gets a link that opens that tab', async () 
   page.tick();
   assert.equal(page.badge(), 'scoutAdLate');
   assert.equal(page.skipLink().hidden, false);
+  assert.equal(page.overlayRaised(), true);
   page.skipLink().focus();
   page.skipLink().dispatchEvent(new Event('click'));
   assert.ok(page.sent.some((m) => m.type === 'show-scout'));
   assert.equal(page.skipLink().focused, false);
+  page.send({ type: 'scout-ad', ad: false, skippable: false });
+  page.tick();
+  assert.equal(page.skipLink().hidden, true);
+  assert.equal(page.overlayRaised(), false);
 });
 
 test('the next video waiting on an ad also offers the link', async () => {

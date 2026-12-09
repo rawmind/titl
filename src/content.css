@@ -18,8 +18,8 @@
   bottom: 24px;
 }
 
-.ct-overlay.ct-badge-shown,
-.html5-video-player.ytp-autohide .ct-overlay.ct-badge-shown {
+.ct-overlay.ct-skip-shown,
+.html5-video-player.ytp-autohide .ct-overlay.ct-skip-shown {
   bottom: 100px;
 }
 
