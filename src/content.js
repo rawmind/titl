@@ -22,6 +22,7 @@
   const MODE_LOOKAHEAD = 'lookahead';
   const MODE_LIVE = 'live';
   const SCOUT_AD_NOTE_LEAD_SEC = 15;
+  const SCOUT_AD_EXPIRE_MS = 12000;
   const t = (key, ...subs) => chrome.i18n?.getMessage(key, subs.map(String)) || key;
 
   let root = null;
@@ -49,6 +50,8 @@
   let resumingByUs = false;
   let checkOnPlay = false;
   let scoutAd = false;
+  let scoutAdAt = 0;
+  let scoutSkipsAds = false;
 
   let revealed = false;
   let hintEl = null;
@@ -108,6 +111,7 @@
       box.append(secondary, primary, hintEl);
       badgeEl = document.createElement('div');
       badgeEl.className = 'ct-badge';
+      badgeEl.dir = 'auto';
       root.append(badgeEl, box);
     }
     ensureToggle(player);
@@ -226,16 +230,23 @@
 
   function updateBadge() {
     if (!ensureOverlay()) return;
-    const text = waiting ? t(scoutAd ? 'preparingDuringAd' : 'preparingSubtitles') : translationNotice || statusText || scoutAdNote();
+    const text = waiting ? t(adInTitlTab() ? 'preparingDuringAd' : 'preparingSubtitles') : translationNotice || statusText || scoutAdNote();
     if (badgeEl.textContent === text) return;
     badgeEl.textContent = text;
     badgeEl.classList.toggle('ct-visible', Boolean(text));
   }
 
+  function adInTitlTab() {
+    return scoutAd && Date.now() - scoutAdAt < SCOUT_AD_EXPIRE_MS;
+  }
+
   function scoutAdNote() {
     const video = getVideo();
-    if (!scoutAd || mode !== MODE_LOOKAHEAD || !video || isAd()) return '';
-    return coveredAhead(video.currentTime) < SCOUT_AD_NOTE_LEAD_SEC ? t('scoutAdLate') : '';
+    if (!adInTitlTab() || mode !== MODE_LOOKAHEAD || !video || isAd()) return '';
+    const ahead = transcribedAhead(video.currentTime);
+    const toEnd = ahead >= 0 && Number.isFinite(video.duration) && video.currentTime + ahead >= video.duration - 1;
+    if (toEnd || ahead >= SCOUT_AD_NOTE_LEAD_SEC) return '';
+    return t(scoutSkipsAds ? 'scoutAdLate' : 'scoutAdLateSkipOff');
   }
 
   function showStatus({ lag, delayed, error }) {
@@ -484,6 +495,11 @@
     translateChain = Promise.resolve();
   }
 
+  function transcribedAhead(time) {
+    const range = coverage.find(([a, b]) => time >= a - 1 && time <= b);
+    return range ? range[1] - time : -1;
+  }
+
   function coveredAhead(time) {
     const range = coverage.find(([a, b]) => time >= a - 1 && time <= b);
     if (!range) return -1;
@@ -644,6 +660,7 @@
     translateChain = Promise.resolve();
     waiting = false;
     scoutAd = false;
+    scoutAdAt = 0;
     liveOriginal = liveTranslation = statusText = translationNotice = '';
     liveHistory = [];
     resizeObserver?.disconnect();
@@ -680,6 +697,8 @@
         break;
       case 'scout-ad':
         scoutAd = Boolean(msg.ad);
+        scoutAdAt = Date.now();
+        scoutSkipsAds = Boolean(msg.skipAds);
         updateBadge();
         break;
       case 'language':

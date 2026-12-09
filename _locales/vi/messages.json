@@ -324,7 +324,7 @@
     "message": "Khuyên dùng. Titl khởi động trình nhận dạng giọng nói trên máy tính này khi bạn bật phụ đề. Chỉ tắt nếu bạn tự chạy whisper-server."
   },
   "skipAdsHint": {
-    "message": "Chỉ ở chế độ nghe trước. Bỏ qua quảng cáo trong tab ẩn để phụ đề sẵn sàng sớm hơn. Quảng cáo bạn đang xem không bị ảnh hưởng."
+    "message": "Chỉ ở chế độ nghe trước. Bỏ qua quảng cáo trong tab ẩn để phụ đề sẵn sàng sớm hơn. Quảng cáo bạn đang xem không bị ảnh hưởng. Tắt theo mặc định vì tính năng này thay bạn nhấn nút «Bỏ qua quảng cáo» của YouTube; hãy bật nếu bạn thấy ổn."
   },
   "showEarlyHint": {
     "message": "Chỉ ở chế độ nghe trước. Hiện mỗi dòng sớm hơn một chút trước khi được nói, để bạn có thời gian đọc. Tăng lên nếu thấy các dòng đến muộn."
@@ -379,5 +379,8 @@
   },
   "scoutAdLate": {
     "message": "Quảng cáo trong tab Titl: phụ đề có thể bị chậm"
+  },
+  "scoutAdLateSkipOff": {
+    "message": "Quảng cáo trong tab Titl: phụ đề có thể bị chậm. Bạn có thể cho Titl bỏ qua loại quảng cáo này trong Cài đặt."
   }
 }

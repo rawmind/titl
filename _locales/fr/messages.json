@@ -324,7 +324,7 @@
     "message": "Recommandé. Titl lance la reconnaissance vocale sur cet ordinateur quand vous activez les sous-titres. Désactivez-le seulement si vous lancez whisper-server vous-même."
   },
   "skipAdsHint": {
-    "message": "Mode anticipé uniquement. Passe les publicités dans l'onglet caché pour que les sous-titres soient prêts plus tôt. Les publicités que vous regardez ne sont pas touchées."
+    "message": "Mode anticipé uniquement. Passe les publicités dans l'onglet caché pour que les sous-titres soient prêts plus tôt. Les publicités que vous regardez ne sont pas touchées. Désactivé par défaut, car il appuie à votre place sur le bouton « Ignorer l'annonce » de YouTube ; activez-le si cela vous convient."
   },
   "showEarlyHint": {
     "message": "Mode anticipé uniquement. Affiche chaque ligne un instant avant qu'elle soit prononcée, pour vous laisser le temps de la lire. Augmentez si les lignes semblent en retard."
@@ -379,5 +379,8 @@
   },
   "scoutAdLate": {
     "message": "Publicité dans l'onglet Titl : les sous-titres peuvent être en retard"
+  },
+  "scoutAdLateSkipOff": {
+    "message": "Publicité dans l'onglet Titl : les sous-titres peuvent être en retard. Titl peut passer ces publicités dans les Options."
   }
 }

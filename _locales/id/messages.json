@@ -324,7 +324,7 @@
     "message": "Disarankan. Titl menjalankan pengenal suara di komputer ini saat Anda menyalakan subtitel. Matikan hanya jika Anda menjalankan whisper-server sendiri."
   },
   "skipAdsHint": {
-    "message": "Hanya mode lookahead. Melewati iklan di tab tersembunyi agar subtitel siap lebih cepat. Iklan yang Anda tonton tidak terpengaruh."
+    "message": "Hanya mode lookahead. Melewati iklan di tab tersembunyi agar subtitel siap lebih cepat. Iklan yang Anda tonton tidak terpengaruh. Nonaktif secara default, karena fitur ini menekan tombol «Lewati iklan» YouTube untuk Anda; aktifkan jika Anda tidak keberatan."
   },
   "showEarlyHint": {
     "message": "Hanya mode lookahead. Menampilkan setiap baris sesaat sebelum diucapkan, agar sempat dibaca. Naikkan jika baris terasa terlambat."
@@ -379,5 +379,8 @@
   },
   "scoutAdLate": {
     "message": "Iklan di tab Titl: subtitel mungkin terlambat"
+  },
+  "scoutAdLateSkipOff": {
+    "message": "Iklan di tab Titl: subtitel mungkin terlambat. Titl bisa melewati iklan seperti ini di Pengaturan."
   }
 }

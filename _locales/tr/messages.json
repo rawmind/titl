@@ -324,7 +324,7 @@
     "message": "Önerilir. Altyazıları açtığınızda Titl bu bilgisayarda konuşma tanıyıcıyı başlatır. Yalnızca whisper-server'ı kendiniz çalıştırıyorsanız kapatın."
   },
   "skipAdsHint": {
-    "message": "Yalnızca ileri dinleme modunda. Altyazılar daha erken hazır olsun diye gizli sekmedeki reklamları atlar. İzlediğiniz reklamlara dokunulmaz."
+    "message": "Yalnızca ileri dinleme modunda. Altyazılar daha erken hazır olsun diye gizli sekmedeki reklamları atlar. İzlediğiniz reklamlara dokunulmaz. Varsayılan olarak kapalıdır, çünkü sizin yerinize YouTube'un «Reklamı atla» düğmesine basar; sizce sakıncası yoksa açın."
   },
   "showEarlyHint": {
     "message": "Yalnızca ileri dinleme modunda. Her satırı söylenmeden bir an önce gösterir, böylece okumaya vaktiniz olur. Satırlar geç geliyor gibiyse artırın."
@@ -379,5 +379,8 @@
   },
   "scoutAdLate": {
     "message": "Titl sekmesinde reklam: altyazılar gecikebilir"
+  },
+  "scoutAdLateSkipOff": {
+    "message": "Titl sekmesinde reklam: altyazılar gecikebilir. Titl bu reklamları Ayarlar'dan atlayabilir."
   }
 }

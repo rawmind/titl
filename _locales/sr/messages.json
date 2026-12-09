@@ -324,7 +324,7 @@
     "message": "Preporučeno. Titl sam pokreće prepoznavanje govora na ovom računaru kada uključite titlove. Isključite samo ako whisper-server pokrećete sami."
   },
   "skipAdsHint": {
-    "message": "Samo u režimu unapred. Preskače reklame u skrivenoj kartici da bi titlovi bili spremni ranije. Reklame koje vi gledate se ne diraju."
+    "message": "Samo u režimu unapred. Preskače reklame u skrivenoj kartici da bi titlovi bili spremni ranije. Reklame koje vi gledate se ne diraju. Podrazumevano je isključeno jer umesto vas pritiska YouTube dugme „Preskoči oglas“; uključite ako vam to odgovara."
   },
   "showEarlyHint": {
     "message": "Samo u režimu unapred. Prikazuje red malo pre nego što bude izgovoren, da stignete da ga pročitate. Povećajte ako redovi kasne."
@@ -379,5 +379,8 @@
   },
   "scoutAdLate": {
     "message": "Reklama u Titl kartici: titlovi mogu kasniti"
+  },
+  "scoutAdLateSkipOff": {
+    "message": "Reklama u Titl kartici: titlovi mogu kasniti. U podešavanjima možete dozvoliti da Titl preskače takve reklame."
   }
 }

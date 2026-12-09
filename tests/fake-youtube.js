@@ -152,11 +152,13 @@ export function openYouTube(videoId) {
   const sent = [];
   const window = new EventTarget();
   const location = { href: `https://www.youtube.com/watch?v=${videoId}` };
+  const clock = { now: Date.now() };
   const context = vm.createContext({
     window,
     self: window,
     location,
     URL,
+    Date: new Proxy(Date, { get: (target, prop) => (prop === 'now' ? () => clock.now : Reflect.get(target, prop)) }),
     Promise,
     setTimeout,
     clearTimeout,
@@ -191,6 +193,9 @@ export function openYouTube(videoId) {
     sent,
     send: (msg) => listener(msg, {}, () => {}),
     tick: () => ticks.forEach((fn) => fn()),
+    advance: (ms) => {
+      clock.now += ms;
+    },
     badge: () => player.querySelector('.ct-badge')?.textContent ?? '',
     waitingForSubtitles: () => page.badge() === 'preparingSubtitles',
     navigate(id) {
