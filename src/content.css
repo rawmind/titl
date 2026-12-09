@@ -18,6 +18,11 @@
   bottom: 24px;
 }
 
+.ct-overlay.ct-badge-shown,
+.html5-video-player.ytp-autohide .ct-overlay.ct-badge-shown {
+  bottom: 100px;
+}
+
 .ct-text {
   display: none;
   flex-direction: column;
