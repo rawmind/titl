@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { RATING_KEY, RATING_MIN_SESSION_MS } from '../src/rating.js';
 import { MODE } from '../src/settings.js';
 
-const listeners = { message: [], removed: [] };
+const listeners = { message: [], removed: [], installed: [] };
 const openTabs = new Set();
 const areas = { session: {}, local: {} };
 const storage = (name) => ({
@@ -16,7 +16,7 @@ globalThis.chrome = {
   storage: { session: storage('session'), local: storage('local') },
   runtime: {
     onMessage: event(listeners.message),
-    onInstalled: event([]),
+    onInstalled: event(listeners.installed),
     onStartup: event([]),
     getContexts: async () => [],
     sendMessage: async () => {},
@@ -72,4 +72,13 @@ test('a short session does not count', async () => {
 
 test('several stops at once still count the session once', async () => {
   assert.equal((await stopAfter({}, 3)).sessions, 1);
+});
+
+test('updating the extension turns Skip ads on once', async () => {
+  areas.local = { settings: { skipAds: false } };
+  for (const fn of listeners.installed) fn({});
+  await new Promise((resolve) => {
+    setTimeout(resolve, 20);
+  });
+  assert.equal(areas.local.settings.skipAds, true);
 });

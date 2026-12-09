@@ -35,6 +35,23 @@ export function scriptFor(config) {
   return config.language === SERBIAN ? config.script : DEFAULTS.script;
 }
 
+export const MIGRATIONS_KEY = 'migrations';
+export const MIGRATION = Object.freeze({ SKIP_ADS_ON: 'skipAdsOn' });
+
+export function migrateSettings(settings, done = []) {
+  if (done.includes(MIGRATION.SKIP_ADS_ON)) return { settings, done };
+  const next = settings && settings.skipAds === false ? { ...settings, skipAds: true } : settings;
+  return { settings: next, done: [...done, MIGRATION.SKIP_ADS_ON] };
+}
+
+export async function runMigrations() {
+  const stored = await chrome.storage.local.get(['settings', MIGRATIONS_KEY]);
+  const done = stored[MIGRATIONS_KEY] ?? [];
+  const next = migrateSettings(stored.settings, done);
+  if (next.done.length === done.length) return;
+  await chrome.storage.local.set({ ...(next.settings ? { settings: next.settings } : {}), [MIGRATIONS_KEY]: next.done });
+}
+
 export async function loadSettings() {
   const { settings } = await chrome.storage.local.get('settings');
   return { ...DEFAULTS, ...settings };

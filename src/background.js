@@ -1,4 +1,4 @@
-import { AUTO, MODE, loadSettings, validateSettings } from './settings.js';
+import { AUTO, MODE, loadSettings, runMigrations, validateSettings } from './settings.js';
 import { LookaheadSession } from './lookahead.js';
 import { resolveServer } from './server.js';
 import { translateWithLlm } from './llm.js';
@@ -285,5 +285,8 @@ async function closeStrayLookaheadTabs() {
   }
 }
 
-chrome.runtime.onInstalled.addListener(() => closeStrayLookaheadTabs().catch(() => {}));
+chrome.runtime.onInstalled.addListener(() => {
+  closeStrayLookaheadTabs().catch(() => {});
+  runMigrations().catch((err) => recordError('migration', err));
+});
 chrome.runtime.onStartup.addListener(() => closeStrayLookaheadTabs().catch(() => {}));
