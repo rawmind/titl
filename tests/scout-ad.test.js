@@ -192,7 +192,7 @@ test('the ad ending while the Titl tab is being opened still brings the video ta
   const opening = session.showScout();
   session.onScoutState(scoutState(false));
   await opening;
-  assert.deepEqual(calls.filter(([kind]) => kind === 'tab').at(-1), ['tab', MAIN_TAB, { active: true }]);
+  assert.deepEqual(calls.findLast(([kind]) => kind === 'tab'), ['tab', MAIN_TAB, { active: true }]);
   assert.deepEqual(calls.at(-1), ['group', 8, { title: 'Titl', color: 'grey', collapsed: true }]);
   assert.equal(session.scoutShown, false);
 });
