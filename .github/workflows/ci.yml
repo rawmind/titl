@@ -306,7 +306,7 @@ jobs:
           gh release edit "$TAG" --repo "$GITHUB_REPOSITORY" --notes-file notes.md
 
   winget:
-    if: startsWith(github.ref, 'refs/tags/v') && !contains(github.ref_name, '-') && needs.publish.result == 'success'
+    if: ${{ !cancelled() && startsWith(github.ref, 'refs/tags/v') && !contains(github.ref_name, '-') && needs.publish.result == 'success' }}
     needs: publish
     runs-on: ubuntu-latest
     env:
