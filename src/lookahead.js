@@ -229,7 +229,8 @@ export class LookaheadSession {
   async showScout() {
     if (this.scoutTabId == null) return;
     const tab = await chrome.tabs.get(this.scoutTabId);
-    if (tab.groupId !== chrome.tabGroups.TAB_GROUP_ID_NONE) await chrome.tabGroups.update(tab.groupId, { collapsed: false });
+    this.focusReturned = true;
+    if (tab.groupId !== chrome.tabGroups.TAB_GROUP_ID_NONE) await chrome.tabGroups.update(tab.groupId, { collapsed: false }).catch(() => {});
     await chrome.tabs.update(this.scoutTabId, { active: true });
     this.scoutShown = true;
   }
@@ -268,6 +269,7 @@ export class LookaheadSession {
     const ad = Boolean(state.ad) && state.videoId === this.videoId;
     const skippable = ad && Boolean(state.skippable);
     const now = Date.now();
+    if (this.scoutShown && this.scoutAd && !ad) chrome.tabs.update(this.mainTabId, { active: true }).catch(() => {});
     if (ad !== this.scoutAd || skippable !== this.scoutSkippable || (ad && now - this.scoutAdSentAt >= SCOUT_AD_REFRESH_MS)) {
       this.scoutAd = ad;
       this.scoutSkippable = skippable;

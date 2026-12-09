@@ -6,14 +6,16 @@ import { DEFAULTS } from '../src/settings.js';
 const MAIN_TAB = 1;
 const sent = [];
 const calls = [];
+let scoutGroupId = 7;
+let groupUpdate = async (groupId, props) => calls.push(['group', groupId, props]);
 globalThis.chrome = {
   tabs: {
     sendMessage: async (tabId, msg) => sent.push([tabId, msg]),
     update: async (tabId, props) => calls.push(['tab', tabId, props]),
-    get: async (tabId) => ({ id: tabId, groupId: 7 }),
+    get: async (tabId) => ({ id: tabId, groupId: scoutGroupId }),
     group: async () => 8,
   },
-  tabGroups: { TAB_GROUP_ID_NONE: -1, update: async (groupId, props) => calls.push(['group', groupId, props]) },
+  tabGroups: { TAB_GROUP_ID_NONE: -1, update: (groupId, props) => groupUpdate(groupId, props) },
 };
 
 const scoutState = (ad, videoId = 'v') => ({ videoId, time: 1, paused: true, ad, capture: null });
@@ -90,4 +92,70 @@ test('the link opens the Titl tab, and returning to the video tucks it away agai
     setImmediate(resolve);
   });
   assert.equal(calls.length, 3);
+});
+
+const SCOUT = 2;
+const shownSession = async () => {
+  const session = new LookaheadSession(MAIN_TAB, DEFAULTS);
+  session.videoId = 'v';
+  session.scoutTabId = SCOUT;
+  session.onScoutState({ ...scoutState(true), skippable: true });
+  await session.showScout();
+  calls.length = 0;
+  return session;
+};
+
+test('an ungrouped Titl tab is still opened', async () => {
+  calls.length = 0;
+  scoutGroupId = -1;
+  try {
+    const session = new LookaheadSession(MAIN_TAB, DEFAULTS);
+    session.scoutTabId = SCOUT;
+    await session.showScout();
+    assert.deepEqual(calls, [['tab', SCOUT, { active: true }]]);
+    assert.equal(session.scoutShown, true);
+  } finally {
+    scoutGroupId = 7;
+  }
+});
+
+test('the Titl tab opens even when expanding its group fails', async () => {
+  calls.length = 0;
+  groupUpdate = async () => {
+    throw new Error('no group');
+  };
+  try {
+    const session = new LookaheadSession(MAIN_TAB, DEFAULTS);
+    session.scoutTabId = SCOUT;
+    await session.showScout();
+    assert.deepEqual(calls, [['tab', SCOUT, { active: true }]]);
+    assert.equal(session.scoutShown, true);
+  } finally {
+    groupUpdate = async (groupId, props) => calls.push(['group', groupId, props]);
+  }
+});
+
+test('the start-up focus return does not pull the user out of the opened Titl tab', async () => {
+  const session = await shownSession();
+  await session.returnFocus();
+  assert.deepEqual(calls, []);
+});
+
+test('when the ad ends in the opened Titl tab, the video tab comes back', async () => {
+  const session = await shownSession();
+  session.onScoutState({ ...scoutState(true), skippable: true });
+  assert.deepEqual(calls, []);
+  session.onScoutState(scoutState(false));
+  assert.deepEqual(calls, [['tab', MAIN_TAB, { active: true }]]);
+});
+
+test('an ad ending while the Titl tab is tucked away leaves the tabs alone', () => {
+  calls.length = 0;
+  const session = new LookaheadSession(MAIN_TAB, DEFAULTS);
+  session.videoId = 'v';
+  session.scoutTabId = SCOUT;
+  session.focusReturned = true;
+  session.onScoutState(scoutState(true));
+  session.onScoutState(scoutState(false));
+  assert.deepEqual(calls, []);
 });

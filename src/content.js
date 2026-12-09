@@ -125,7 +125,6 @@
         e.preventDefault();
         e.stopPropagation();
         sendToBackground({ type: 'show-scout' });
-        updateBadge();
       });
       for (const type of ['pointerdown', 'mousedown', 'dblclick', 'keydown', 'keyup', 'keypress']) skipLinkEl.addEventListener(type, (e) => e.stopPropagation());
       badgeEl.append(badgeTextEl, skipLinkEl);
