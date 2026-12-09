@@ -77,6 +77,9 @@
   "detectedLanguage": {
     "message": "$1（已检测）"
   },
+  "detectedLanguageHint": {
+    "message": "检测可能会混淆相近的语言，例如克罗地亚语和塞尔维亚语。如有错误，请在设置中选择所说的语言。"
+  },
   "serbianScript": {
     "message": "塞尔维亚语文字"
   },

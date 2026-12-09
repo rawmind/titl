@@ -123,6 +123,15 @@ body {
   color: var(--text);
 }
 
+.langs {
+  position: relative;
+}
+
+.langs .spoken {
+  display: flex;
+  align-items: center;
+}
+
 .langs .value {
   overflow: hidden;
   text-overflow: ellipsis;
@@ -220,4 +229,60 @@ body {
 
 .text-button:hover {
   color: var(--text);
+}
+
+.info {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  margin-left: 6px;
+  border-radius: 50%;
+  background: rgba(245, 197, 24, 0.18);
+  color: var(--accent);
+  font-size: 10px;
+  font-weight: 800;
+  line-height: 1;
+  cursor: help;
+  outline: none;
+  transition: background 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.info:hover,
+.info:focus-visible {
+  background: var(--accent);
+  color: var(--bg);
+  box-shadow: 0 0 0 4px rgba(245, 197, 24, 0.18);
+}
+
+.tip {
+  position: absolute;
+  z-index: 20;
+  right: 0;
+  bottom: calc(100% + 10px);
+  left: 0;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--accent);
+  border-radius: 12px;
+  background: var(--surface-2);
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.5);
+  color: var(--text);
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1.45;
+  white-space: normal;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(4px);
+  transition: opacity 0.15s ease, transform 0.15s ease, visibility 0.15s;
+  pointer-events: none;
+}
+
+.info:hover .tip,
+.info:focus .tip {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
 }

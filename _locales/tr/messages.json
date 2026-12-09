@@ -77,6 +77,9 @@
   "detectedLanguage": {
     "message": "$1 (algılandı)"
   },
+  "detectedLanguageHint": {
+    "message": "Algılama, Hırvatça ve Sırpça gibi yakın dilleri karıştırabilir. Yanlışsa konuşulan dili Ayarlar'dan seçin."
+  },
   "serbianScript": {
     "message": "Sırpça alfabe"
   },

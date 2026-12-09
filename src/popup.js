@@ -82,6 +82,7 @@ function spokenLanguage(state) {
 
 function renderLanguages(state) {
   $('spoken').textContent = spokenLanguage(state);
+  $('spokenHint').hidden = settings.language !== AUTO || state?.status !== 'running' || !state.language;
 }
 
 async function checkHelperUpdate() {
