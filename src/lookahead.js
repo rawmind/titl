@@ -306,8 +306,8 @@ export class LookaheadSession {
     const captureError = state.capture?.error ?? null;
     if (captureError && captureError !== this.captureError) this.onError('scout capture', captureError);
     this.captureError = captureError;
-    const ad = Boolean(state.ad) && state.videoId === this.videoId;
-    const skippable = ad && Boolean(state.skippable);
+    const ad = state.ad && state.videoId === this.videoId;
+    const skippable = ad && state.skippable;
     const now = Date.now();
     this.noAdStates = ad ? 0 : this.noAdStates + 1;
     if (this.scoutShown && this.noAdStates === SCOUT_AD_END_STATES) this.returnToMain();
@@ -343,7 +343,7 @@ export class LookaheadSession {
       scoutTabId: this.scoutTabId,
       main: main && { time: main.time, paused: main.paused, ad: main.ad },
       scout: scout && { videoId: scout.videoId, time: scout.time, paused: scout.paused, ad: scout.ad, capture: scout.capture },
-      ad: { playing: Boolean(this.scoutAd), skippable: Boolean(this.scoutSkippable), shown: this.scoutShown, noAdStates: this.noAdStates },
+      ad: { playing: this.scoutAd, skippable: this.scoutSkippable, shown: this.scoutShown, noAdStates: this.noAdStates },
       coveredTo: main ? (coverage.endAt(main.time) ?? null) : null,
       transcriber: { ...transcriber.stats, buffered: transcriber.buffered() },
     };

@@ -29,7 +29,7 @@ const tick = () =>
 const adEnds = (session) => {
   for (let i = 0; i < SCOUT_AD_END_STATES; i++) session.onScoutState(scoutState(false));
 };
-const scoutState = (ad, videoId = 'v') => ({ videoId, time: 1, paused: true, ad, capture: null });
+const scoutState = (ad, videoId = 'v') => ({ videoId, time: 1, paused: true, ad, skippable: false, capture: null });
 const adMessages = () => sent.filter(([, msg]) => msg.type === 'scout-ad').map(([tab, msg]) => [tab, msg.ad]);
 let now = 1_000_000;
 Date.now = () => now;

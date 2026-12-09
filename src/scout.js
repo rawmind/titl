@@ -29,7 +29,10 @@
     });
   const findPlayer = () => document.querySelector('#movie_player') ?? document.querySelector('.html5-video-player');
   const SKIP_BUTTONS = '.ytp-skip-ad-button, .ytp-ad-skip-button, .ytp-ad-skip-button-modern';
-  const isAd = () => Boolean(findPlayer()?.classList.contains('ad-showing'));
+  const isAd = () => {
+    const player = findPlayer();
+    return player !== null && player.classList.contains('ad-showing');
+  };
   const videoId = () => new URL(location.href).searchParams.get('v');
 
   function shutDown() {

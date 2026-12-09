@@ -69,7 +69,10 @@
 
   const findPlayer = () => document.querySelector('#movie_player') ?? document.querySelector('.html5-video-player');
   const getVideo = () => findPlayer()?.querySelector('video') ?? null;
-  const isAd = () => Boolean(findPlayer()?.classList.contains('ad-showing'));
+  const isAd = () => {
+    const player = findPlayer();
+    return player !== null && player.classList.contains('ad-showing');
+  };
 
   function getVideoId() {
     const url = new URL(location.href);
@@ -249,7 +252,7 @@
     if (!ensureOverlay()) return;
     const note = waiting ? '' : translationNotice || statusText || scoutAdNote();
     const text = waiting ? t(adInTitlTab() ? 'preparingDuringAd' : 'preparingSubtitles') : note;
-    const aboutAd = waiting ? adInTitlTab() : Boolean(note) && note === scoutAdNote();
+    const aboutAd = waiting ? adInTitlTab() : note !== '' && note === scoutAdNote();
     const canSkip = aboutAd && scoutSkippable;
     if (badgeTextEl.textContent !== text) badgeTextEl.textContent = text;
     if (skipLinkEl.hidden === canSkip) skipLinkEl.hidden = !canSkip;
@@ -717,9 +720,9 @@
         showStatus(msg);
         break;
       case 'scout-ad':
-        scoutAd = Boolean(msg.ad);
+        scoutAd = msg.ad;
         scoutAdAt = Date.now();
-        scoutSkippable = Boolean(msg.skippable);
+        scoutSkippable = msg.skippable;
         updateBadge();
         break;
       case 'language':
