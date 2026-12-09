@@ -548,10 +548,17 @@
       }
     });
     video.addEventListener('playing', () => {
-      if (mode === MODE_LOOKAHEAD && checkOnPlay) {
+      if (mode === MODE_LOOKAHEAD && checkOnPlay && !isAd()) {
         checkOnPlay = false;
         pauseUntilReady(video);
       }
+    });
+    video.addEventListener('loadstart', () => {
+      if (mode !== MODE_LOOKAHEAD) return;
+      waiting = false;
+      resumingByUs = false;
+      checkOnPlay = true;
+      updateBadge();
     });
   }
 
@@ -576,7 +583,7 @@
     if (video !== attachedVideo) attachVideo(video);
     const videoId = getVideoId();
     if (videoId !== cueVideoId) resetCues(videoId);
-    if (checkOnPlay && !video.paused) {
+    if (checkOnPlay && !video.paused && !isAd()) {
       checkOnPlay = false;
       pauseUntilReady(video);
     }
