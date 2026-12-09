@@ -75,11 +75,14 @@
 }
 
 .ct-badge.ct-visible {
-  display: block;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  column-gap: 8px;
+  text-align: center;
 }
 
 .ct-badge-link {
-  margin-inline-start: 8px;
   padding: 0;
   border: 0;
   background: none;
