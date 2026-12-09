@@ -7,6 +7,11 @@ import { SERBIAN, scriptFor } from './settings.js';
 
 const TAIL_SEC = 1;
 
+export const SCOUT_AD_REFRESH_MS = 5000;
+export const SCOUT_AD_END_STATES = 2;
+export const HIDE_SCOUT_ATTEMPTS = 4;
+export const HIDE_SCOUT_RETRY_MS = 150;
+
 export class LookaheadTranscriber {
   constructor(config, { transcribe: request, onCues, onError, onLanguage = () => {} }) {
     this.config = config;
@@ -166,7 +171,18 @@ export class LookaheadSession {
     this.stopped = false;
     this.onError = onError;
     this.captureError = null;
-    this.stats = { startedAt: Date.now(), scoutStates: 0, scoutAt: null, audioBlocks: 0, audioSec: 0, audioAt: null, otherVideoAudio: 0, seeks: 0, cues: 0 };
+    this.scoutAd = false;
+    this.scoutAdSentAt = 0;
+    this.scoutSkippable = false;
+    this.scoutShown = false;
+    this.noAdStates = 0;
+    this.tuckPending = false;
+    this.tucking = false;
+    this.groupId = null;
+    this.returnPending = false;
+    this.returning = false;
+    this.leftWhileReturning = false;
+    this.stats = { startedAt: Date.now(), scoutStates: 0, scoutAt: null, audioBlocks: 0, audioSec: 0, audioAt: null, otherVideoAudio: 0, seeks: 0, cues: 0, ads: 0, adAt: null, adMs: 0, scoutOpens: 0 };
     const pace = new Pace(onTiming);
     this.transcriber = new LookaheadTranscriber(config, {
       transcribe: (samples, language) => transcribe(config, samples, { verbose: true, language, pace }),
@@ -189,6 +205,7 @@ export class LookaheadSession {
       active: true,
     });
     this.scoutTabId = tab.id;
+    this.windowId = tab.windowId;
     await chrome.tabs.update(tab.id, { muted: true });
     setTimeout(() => this.returnFocus(), 8000);
   }
@@ -207,17 +224,97 @@ export class LookaheadSession {
     this.focusReturned = true;
     try {
       await chrome.tabs.update(this.mainTabId, { active: true });
-      await this.hideScout();
-    } catch {}
+    } catch {
+      return;
+    }
+    await this.tuckScout();
   }
 
   async hideScout() {
-    const groupId = await chrome.tabs.group({ tabIds: this.scoutTabId });
-    await chrome.tabGroups.update(groupId, { title: 'Titl', color: 'grey', collapsed: true });
+    const tab = await chrome.tabs.get(this.scoutTabId);
+    if (this.groupId == null || tab.groupId !== this.groupId) this.groupId = await chrome.tabs.group({ tabIds: this.scoutTabId });
+    await chrome.tabGroups.update(this.groupId, { title: 'Titl', color: 'grey', collapsed: true });
+  }
+
+  async tuckScout() {
+    this.tuckPending = true;
+    if (this.tucking) return;
+    this.tucking = true;
+    try {
+      let failures = 0;
+      while (this.tuckPending && !this.stopped && !this.scoutShown && !this.returnPending) {
+        this.tuckPending = false;
+        try {
+          await this.hideScout();
+          failures = 0;
+        } catch {
+          this.tuckPending = true;
+          failures++;
+          if (failures >= HIDE_SCOUT_ATTEMPTS) return;
+          await new Promise((resolve) => {
+            setTimeout(resolve, HIDE_SCOUT_RETRY_MS);
+          });
+        }
+      }
+    } finally {
+      this.tucking = false;
+    }
+  }
+
+  async returnToMain() {
+    if (this.returning) return;
+    this.scoutShown = false;
+    this.returnPending = false;
+    this.returning = true;
+    this.leftWhileReturning = false;
+    try {
+      await chrome.tabs.update(this.mainTabId, { active: true });
+    } catch {
+      this.returning = false;
+      if (this.stopped) return;
+      if (this.leftWhileReturning) this.tuckScout();
+      else this.returnPending = true;
+      return;
+    }
+    this.returning = false;
+    await this.tuckScout();
   }
 
   toMain(msg) {
     return chrome.tabs.sendMessage(this.mainTabId, msg).catch(() => {});
+  }
+
+  async showScout() {
+    if (this.scoutTabId == null || !this.scoutAd) return;
+    const returnWasPending = this.returnPending;
+    this.scoutShown = true;
+    this.focusReturned = true;
+    try {
+      const tab = await chrome.tabs.get(this.scoutTabId);
+      if (this.groupId != null && tab.groupId === this.groupId) await chrome.tabGroups.update(this.groupId, { collapsed: false }).catch(() => {});
+      await chrome.tabs.update(this.scoutTabId, { active: true });
+      this.stats.scoutOpens++;
+      this.returnPending = false;
+    } catch (err) {
+      this.scoutShown = false;
+      if (!returnWasPending) {
+        if (this.returning) this.leftWhileReturning = true;
+        this.returnPending = false;
+        this.tuckScout();
+      }
+      throw err;
+    }
+    if (!this.scoutShown) await this.returnToMain();
+  }
+
+  onTabActivated(tabId, windowId) {
+    if (tabId === this.scoutTabId) return;
+    if (windowId != null && this.windowId != null && windowId !== this.windowId) return;
+    if (this.returning) this.leftWhileReturning = true;
+    if (!this.scoutShown && !this.returnPending) return;
+    this.scoutShown = false;
+    this.returnPending = false;
+    this.tuckScout();
   }
 
   command(cmd) {
@@ -240,11 +337,33 @@ export class LookaheadSession {
     this.transcriber.addAudio({ t0: msg.t0, rate: msg.rate, samples });
   }
 
+  settleScoutTab() {
+    if ((this.scoutShown || this.returnPending) && this.noAdStates >= SCOUT_AD_END_STATES) this.returnToMain();
+    else if (this.tuckPending) this.tuckScout();
+  }
+
   onScoutState(state) {
     this.scout = state;
     const captureError = state.capture?.error ?? null;
     if (captureError && captureError !== this.captureError) this.onError('scout capture', captureError);
     this.captureError = captureError;
+    const ad = state.ad && state.videoId === this.videoId;
+    const skippable = ad && state.skippable;
+    const now = Date.now();
+    this.noAdStates = ad ? 0 : this.noAdStates + 1;
+    this.settleScoutTab();
+    if (ad && !this.scoutAd) {
+      this.stats.ads++;
+      this.stats.adAt = now;
+    } else if (!ad && this.scoutAd) {
+      this.stats.adMs += now - this.stats.adAt;
+    }
+    if (ad !== this.scoutAd || skippable !== this.scoutSkippable || (ad && now - this.scoutAdSentAt >= SCOUT_AD_REFRESH_MS)) {
+      this.scoutAd = ad;
+      this.scoutSkippable = skippable;
+      this.scoutAdSentAt = now;
+      this.toMain({ type: 'scout-ad', ad, skippable });
+    }
     this.stats.scoutStates++;
     this.stats.scoutAt = Date.now();
     if (!state.paused && !state.ad) this.returnFocus();
@@ -265,6 +384,7 @@ export class LookaheadSession {
       scoutTabId: this.scoutTabId,
       main: main && { time: main.time, paused: main.paused, ad: main.ad },
       scout: scout && { videoId: scout.videoId, time: scout.time, paused: scout.paused, ad: scout.ad, capture: scout.capture },
+      ad: { playing: this.scoutAd, skippable: this.scoutSkippable, shown: this.scoutShown, noAdStates: this.noAdStates },
       coveredTo: main ? (coverage.endAt(main.time) ?? null) : null,
       transcriber: { ...transcriber.stats, buffered: transcriber.buffered() },
     };
@@ -302,10 +422,7 @@ export class LookaheadSession {
       }
       return;
     }
-    if (scout.ad) {
-      if (config.skipAds) this.command({ skipAd: true });
-      return;
-    }
+    if (scout.ad) return;
 
     const lead = target - main.time;
     const offset = scout.time - target;

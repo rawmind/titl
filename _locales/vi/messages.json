@@ -38,9 +38,6 @@
   "modeHint": {
     "message": "Chế độ nghe trước nghe trước bạn một chút trong một tab ẩn, tắt tiếng, nên mỗi dòng xuất hiện đúng lúc. Chế độ trực tiếp nghe những gì bạn nghe, nên các dòng đến chậm vài giây. Luồng trực tiếp luôn dùng chế độ trực tiếp."
   },
-  "skipAds": {
-    "message": "Nhấn \"Bỏ qua quảng cáo\" trong tab nghe trước ẩn khi YouTube cho phép"
-  },
   "showEarly": {
     "message": "Hiện sớm (giây)"
   },
@@ -326,9 +323,6 @@
   "autoStartHint": {
     "message": "Khuyên dùng. Titl khởi động trình nhận dạng giọng nói trên máy tính này khi bạn bật phụ đề. Chỉ tắt nếu bạn tự chạy whisper-server."
   },
-  "skipAdsHint": {
-    "message": "Chỉ ở chế độ nghe trước. Bỏ qua quảng cáo trong tab ẩn để phụ đề sẵn sàng sớm hơn. Quảng cáo bạn đang xem không bị ảnh hưởng."
-  },
   "showEarlyHint": {
     "message": "Chỉ ở chế độ nghe trước. Hiện mỗi dòng sớm hơn một chút trước khi được nói, để bạn có thời gian đọc. Tăng lên nếu thấy các dòng đến muộn."
   },
@@ -376,5 +370,14 @@
   },
   "reportByEmail": {
     "message": "Không có tài khoản GitHub? Nhấn «Sao chép», rồi gửi thông tin gỡ lỗi qua email tới:"
+  },
+  "preparingDuringAd": {
+    "message": "Đang chuẩn bị phụ đề… tab Titl đang phát quảng cáo"
+  },
+  "scoutAdLate": {
+    "message": "Quảng cáo trong tab Titl: phụ đề có thể bị chậm"
+  },
+  "openScoutToSkip": {
+    "message": "Mở tab Titl để bỏ qua"
   }
 }

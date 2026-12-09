@@ -56,6 +56,21 @@ function playback({ time, paused, ad }) {
   return [clock(time), paused ? 'paused' : 'playing', ad ? 'ad' : null].filter(Boolean).join(', ');
 }
 
+function scoutAdNow(info, now) {
+  if (!info.ad) return null;
+  if (!info.ad.playing) return info.ad.shown ? 'none, Titl tab still open' : 'none';
+  let text = 'playing';
+  if (info.adAt) text += `, for ${((now - info.adAt) / 1000).toFixed(1)} s`;
+  if (info.ad.skippable) text += ', skippable';
+  if (info.ad.shown) text += ', Titl tab open';
+  return text;
+}
+
+function scoutAdsSeen(info) {
+  if (info.ads == null) return null;
+  return `${info.ads}, ${((info.adMs ?? 0) / 1000).toFixed(1)} s in all, Titl tab opened ${info.scoutOpens ?? 0} times`;
+}
+
 export function describeLookahead(state, info, now = Date.now()) {
   if (state?.mode !== MODE.LOOKAHEAD || state.status !== 'running') return [];
   if (!info) return [['problem', 'the background worker has no lookahead session; stop and start subtitles again']];
@@ -66,6 +81,8 @@ export function describeLookahead(state, info, now = Date.now()) {
     ['running for', ago(info.startedAt, now).replace(' ago', '')],
     ['main tab', info.main ? playback(info.main) : 'no report yet'],
     ['scout tab', info.scout ? `${playback(info.scout)}${info.scout.videoId !== info.videoId ? ', other video' : ''}` : 'no report yet'],
+    ['scout ad now', scoutAdNow(info, now)],
+    ['scout ads seen', scoutAdsSeen(info)],
     ['scout reports', `${info.scoutStates}, last ${ago(info.scoutAt, now)}`],
     ['scout capture', capture ? `track ${capture.track ?? 'none'}, ${capture.reads} frames read, ${capture.blocks} blocks, ${capture.sent} sent, ${capture.recaptures ?? 0} re-captures` : 'not reported (old scout script?)'],
     ['scout capture error', capture?.error],

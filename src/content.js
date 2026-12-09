@@ -21,12 +21,16 @@
   const ENGINE_LLM = 'llm';
   const MODE_LOOKAHEAD = 'lookahead';
   const MODE_LIVE = 'live';
+  const SCOUT_AD_NOTE_LEAD_SEC = 15;
+  const SCOUT_AD_EXPIRE_MS = 12000;
   const t = (key, ...subs) => chrome.i18n?.getMessage(key, subs.map(String)) || key;
 
   let root = null;
   let primaryEl = null;
   let secondaryEl = null;
   let badgeEl = null;
+  let badgeTextEl = null;
+  let skipLinkEl = null;
   let resizeObserver = null;
   let statusText = '';
   let translationNotice = '';
@@ -47,6 +51,9 @@
   let waiting = false;
   let resumingByUs = false;
   let checkOnPlay = false;
+  let scoutAd = false;
+  let scoutAdAt = 0;
+  let scoutSkippable = false;
 
   let revealed = false;
   let hintEl = null;
@@ -62,7 +69,10 @@
 
   const findPlayer = () => document.querySelector('#movie_player') ?? document.querySelector('.html5-video-player');
   const getVideo = () => findPlayer()?.querySelector('video') ?? null;
-  const isAd = () => Boolean(findPlayer()?.classList.contains('ad-showing'));
+  const isAd = () => {
+    const player = findPlayer();
+    return player !== null && player.classList.contains('ad-showing');
+  };
 
   function getVideoId() {
     const url = new URL(location.href);
@@ -106,6 +116,22 @@
       box.append(secondary, primary, hintEl);
       badgeEl = document.createElement('div');
       badgeEl.className = 'ct-badge';
+      badgeEl.dir = 'auto';
+      badgeTextEl = document.createElement('span');
+      badgeTextEl.className = 'ct-badge-text';
+      skipLinkEl = document.createElement('button');
+      skipLinkEl.type = 'button';
+      skipLinkEl.className = 'ct-badge-link';
+      skipLinkEl.textContent = t('openScoutToSkip');
+      skipLinkEl.hidden = true;
+      skipLinkEl.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        skipLinkEl.blur();
+        sendToBackground({ type: 'show-scout' });
+      });
+      for (const type of ['pointerdown', 'mousedown', 'dblclick', 'keydown', 'keyup', 'keypress']) skipLinkEl.addEventListener(type, (e) => e.stopPropagation());
+      badgeEl.append(badgeTextEl, skipLinkEl);
       root.append(badgeEl, box);
     }
     ensureToggle(player);
@@ -224,10 +250,27 @@
 
   function updateBadge() {
     if (!ensureOverlay()) return;
-    const text = waiting ? t('preparingSubtitles') : translationNotice || statusText;
-    if (badgeEl.textContent === text) return;
-    badgeEl.textContent = text;
-    badgeEl.classList.toggle('ct-visible', Boolean(text));
+    const note = waiting ? '' : translationNotice || statusText || scoutAdNote();
+    const text = waiting ? t(adInTitlTab() ? 'preparingDuringAd' : 'preparingSubtitles') : note;
+    const aboutAd = waiting ? adInTitlTab() : note !== '' && note === scoutAdNote();
+    const canSkip = aboutAd && scoutSkippable;
+    if (badgeTextEl.textContent !== text) badgeTextEl.textContent = text;
+    if (skipLinkEl.hidden === canSkip) skipLinkEl.hidden = !canSkip;
+    badgeEl.classList.toggle('ct-visible', text !== '');
+    root.classList.toggle('ct-skip-shown', canSkip);
+  }
+
+  function adInTitlTab() {
+    return scoutAd && Date.now() - scoutAdAt < SCOUT_AD_EXPIRE_MS;
+  }
+
+  function scoutAdNote() {
+    const video = getVideo();
+    if (!adInTitlTab() || mode !== MODE_LOOKAHEAD || !video || isAd()) return '';
+    const ahead = transcribedAhead(video.currentTime);
+    const toEnd = ahead >= 0 && Number.isFinite(video.duration) && video.currentTime + ahead >= video.duration - 1;
+    if (toEnd || ahead >= SCOUT_AD_NOTE_LEAD_SEC) return '';
+    return t('scoutAdLate');
   }
 
   function showStatus({ lag, delayed, error }) {
@@ -476,6 +519,11 @@
     translateChain = Promise.resolve();
   }
 
+  function transcribedAhead(time) {
+    const range = coverage.find(([a, b]) => time >= a - 1 && time <= b);
+    return range ? range[1] - time : -1;
+  }
+
   function coveredAhead(time) {
     const range = coverage.find(([a, b]) => time >= a - 1 && time <= b);
     if (!range) return -1;
@@ -590,6 +638,7 @@
       pauseUntilReady(video);
     }
 
+    updateBadge();
     const cue = isAd() ? null : cueAt(video.currentTime + options.showEarlySec);
     renderCue(cue);
     translateCues();
@@ -634,13 +683,16 @@
     skipTranslationWait = false;
     translateChain = Promise.resolve();
     waiting = false;
+    scoutAd = false;
+    scoutAdAt = 0;
+    scoutSkippable = false;
     liveOriginal = liveTranslation = statusText = translationNotice = '';
     liveHistory = [];
     resizeObserver?.disconnect();
     root?.remove();
     toggleEl?.remove();
     toggleEl = null;
-    root = primaryEl = secondaryEl = badgeEl = hintEl = resizeObserver = null;
+    root = primaryEl = secondaryEl = badgeEl = badgeTextEl = skipLinkEl = hintEl = resizeObserver = null;
   }
 
   chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
@@ -667,6 +719,12 @@
         break;
       case 'status':
         showStatus(msg);
+        break;
+      case 'scout-ad':
+        scoutAd = msg.ad;
+        scoutAdAt = Date.now();
+        scoutSkippable = msg.skippable;
+        updateBadge();
         break;
       case 'language':
         setLanguage(msg.language);

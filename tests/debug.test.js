@@ -84,6 +84,18 @@ test('lookahead debug info shows each step from scout capture to subtitles', () 
   assert.equal(rows['audio for another video'], null);
 });
 
+test('lookahead debug info shows the ad in the Titl tab', () => {
+  const now = 100_000;
+  const base = { startedAt: now - 60_000, videoId: 'abc', scoutStates: 1, scoutAt: now, audioBlocks: 0, audioSec: 0, audioAt: null, transcriber: {}, ads: 2, adMs: 15_000, scoutOpens: 1 };
+  const rows = (info) => Object.fromEntries(describeLookahead({ status: 'running', mode: 'lookahead' }, { ...base, ...info }, now));
+  const playing = rows({ adAt: now - 12_300, ad: { playing: true, skippable: true, shown: true, noAdStates: 0 } });
+  assert.equal(playing['scout ad now'], 'playing, for 12.3 s, skippable, Titl tab open');
+  assert.equal(playing['scout ads seen'], '2, 15.0 s in all, Titl tab opened 1 times');
+  assert.equal(rows({ ad: { playing: false, skippable: false, shown: false, noAdStates: 4 } })['scout ad now'], 'none');
+  assert.equal(rows({ ad: { playing: false, skippable: false, shown: true, noAdStates: 1 } })['scout ad now'], 'none, Titl tab still open');
+  assert.equal(rows({ ads: undefined })['scout ads seen'], null);
+});
+
 test('the Serbian model is offered only with small, sr or hr, and the model missing', () => {
   const small = { version: '0.1.21', model: '/m/ggml-small.bin', serbian_model: null };
   assert.deepEqual(serbianOffer(small, SERBIAN), { show: true, model: 'not downloaded', reason: 'shown' });

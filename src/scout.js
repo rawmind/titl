@@ -28,7 +28,11 @@
       setTimeout(r, ms);
     });
   const findPlayer = () => document.querySelector('#movie_player') ?? document.querySelector('.html5-video-player');
-  const isAd = () => Boolean(findPlayer()?.classList.contains('ad-showing'));
+  const SKIP_BUTTONS = '.ytp-skip-ad-button, .ytp-ad-skip-button, .ytp-ad-skip-button-modern';
+  const isAd = () => {
+    const player = findPlayer();
+    return player !== null && player.classList.contains('ad-showing');
+  };
   const videoId = () => new URL(location.href).searchParams.get('v');
 
   function shutDown() {
@@ -63,6 +67,7 @@
       ended: v?.ended ?? false,
       rate: v?.playbackRate ?? 1,
       ad: isAd(),
+      skippable: isAd() && skipButton(),
       capture,
     });
   }
@@ -235,13 +240,11 @@
     }
   }
 
-  function skipAd() {
-    document.querySelector('.ytp-skip-ad-button, .ytp-ad-skip-button, .ytp-ad-skip-button-modern')?.click();
-  }
+  const visible = (el) => el.checkVisibility?.() ?? el.offsetParent !== null;
+  const skipButton = () => [...document.querySelectorAll(SKIP_BUTTONS)].some(visible);
 
   chrome.runtime.onMessage.addListener((msg) => {
     if (msg.type !== 'scout-cmd' || !video || orphaned) return;
-    if (msg.skipAd) skipAd();
     if (msg.rate) video.playbackRate = msg.rate;
     if (msg.seek != null) {
       dropRun();

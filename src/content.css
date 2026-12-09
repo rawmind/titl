@@ -18,6 +18,11 @@
   bottom: 24px;
 }
 
+.ct-overlay.ct-skip-shown,
+.html5-video-player.ytp-autohide .ct-overlay.ct-skip-shown {
+  bottom: 100px;
+}
+
 .ct-text {
   display: none;
   flex-direction: column;
@@ -67,6 +72,23 @@
 
 .ct-badge.ct-visible {
   display: block;
+}
+
+.ct-badge-link {
+  margin-inline-start: 8px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #fff;
+  font: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+.ct-badge-link[hidden] {
+  display: none;
 }
 
 .ct-overlay.ct-blurrable .ct-primary {

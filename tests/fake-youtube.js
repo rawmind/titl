@@ -18,6 +18,15 @@ class FakeElement extends EventTarget {
     this.title = '';
     this.clientHeight = 720;
     this.id = '';
+    this.focused = false;
+  }
+
+  focus() {
+    this.focused = true;
+  }
+
+  blur() {
+    this.focused = false;
   }
 
   get className() {
@@ -152,11 +161,13 @@ export function openYouTube(videoId) {
   const sent = [];
   const window = new EventTarget();
   const location = { href: `https://www.youtube.com/watch?v=${videoId}` };
+  const clock = { now: Date.now() };
   const context = vm.createContext({
     window,
     self: window,
     location,
     URL,
+    Date: new Proxy(Date, { get: (target, prop) => (prop === 'now' ? () => clock.now : Reflect.get(target, prop)) }),
     Promise,
     setTimeout,
     clearTimeout,
@@ -191,7 +202,13 @@ export function openYouTube(videoId) {
     sent,
     send: (msg) => listener(msg, {}, () => {}),
     tick: () => ticks.forEach((fn) => fn()),
-    badge: () => player.querySelector('.ct-badge')?.textContent ?? '',
+    advance: (ms) => {
+      clock.now += ms;
+    },
+    badge: () => player.querySelector('.ct-badge-text')?.textContent ?? '',
+    skipLink: () => player.querySelector('.ct-badge-link'),
+    badgeVisible: () => player.querySelector('.ct-badge').classList.contains('ct-visible'),
+    overlayRaised: () => player.querySelector('.ct-overlay').classList.contains('ct-skip-shown'),
     waitingForSubtitles: () => page.badge() === 'preparingSubtitles',
     navigate(id) {
       location.href = `https://www.youtube.com/watch?v=${id}`;

@@ -38,9 +38,6 @@
   "modeHint": {
     "message": "Lookahead listens a little ahead of you in a hidden, muted tab, so each line appears right on time. Live listens to what you hear, so lines come a few seconds late. Live streams always use live mode."
   },
-  "skipAds": {
-    "message": "Click \"Skip ad\" in the hidden lookahead tab when YouTube offers it"
-  },
   "showEarly": {
     "message": "Show early by (s)"
   },
@@ -326,9 +323,6 @@
   "autoStartHint": {
     "message": "Recommended. Titl starts the speech recognizer on this computer when you turn subtitles on. Turn it off only if you run whisper-server yourself."
   },
-  "skipAdsHint": {
-    "message": "Lookahead mode only. Skips ads in the hidden tab so subtitles are ready sooner. Ads you watch are not touched."
-  },
   "showEarlyHint": {
     "message": "Lookahead mode only. Shows each line a moment before it is spoken, so you have time to read it. Raise it if lines feel late."
   },
@@ -376,5 +370,14 @@
   },
   "reportByEmail": {
     "message": "No GitHub account? Click Copy, then email the debug info to:"
+  },
+  "preparingDuringAd": {
+    "message": "Preparing subtitles… an ad is playing in the Titl tab"
+  },
+  "scoutAdLate": {
+    "message": "Ad in the Titl tab: subtitles may be late"
+  },
+  "openScoutToSkip": {
+    "message": "Open the Titl tab to skip"
   }
 }

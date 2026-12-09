@@ -185,3 +185,178 @@ test('live mode never pauses the video', async () => {
   page.tick();
   assert.equal(page.video.paused, false);
 });
+
+test('while the next video waits, an ad in the Titl tab is named as the reason', async () => {
+  const page = await watchingA();
+  page.navigate(B);
+  page.video.loadNext();
+  page.send({ type: 'scout-ad', ad: true, skippable: false });
+  assert.equal(page.badge(), 'preparingDuringAd');
+  page.send({ type: 'scout-ad', ad: false, skippable: false });
+  assert.equal(page.badge(), 'preparingSubtitles');
+});
+
+test('during playback, an ad in the Titl tab is noted only when subtitles are about to run out', async () => {
+  const page = await watchingA();
+  cues(page, A, [[0, 20]]);
+  page.video.currentTime = 10;
+  page.send({ type: 'scout-ad', ad: true, skippable: false });
+  page.tick();
+  assert.equal(page.badge(), 'scoutAdLate');
+  assert.equal(page.badgeVisible(), true);
+  assert.equal(page.overlayRaised(), false);
+  cues(page, A, [[0, 600]]);
+  page.tick();
+  assert.equal(page.badge(), '');
+  assert.equal(page.badgeVisible(), false);
+  assert.equal(page.overlayRaised(), false);
+  cues(page, A, [[0, 20]]);
+  page.tick();
+  assert.equal(page.badge(), 'scoutAdLate');
+  page.send({ type: 'scout-ad', ad: false, skippable: false });
+  page.tick();
+  assert.equal(page.badge(), '');
+});
+
+test('no note while the main tab is showing its own ad', async () => {
+  const page = await watchingA();
+  cues(page, A, [[0, 20]]);
+  page.video.currentTime = 10;
+  page.player.classList.add('ad-showing');
+  page.send({ type: 'scout-ad', ad: true, skippable: false });
+  page.tick();
+  assert.equal(page.badge(), '');
+});
+
+test('stopping and starting again forgets the ad', async () => {
+  const page = await watchingA();
+  cues(page, A, [[0, 20]]);
+  page.video.currentTime = 10;
+  page.send({ type: 'scout-ad', ad: true, skippable: false });
+  page.send({ type: 'overlay-stop' });
+  page.send({ type: 'overlay-start', mode: MODE.LOOKAHEAD, options: OPTIONS });
+  await settle();
+  cues(page, A, [[0, 20]]);
+  page.tick();
+  assert.notEqual(page.badge(), 'scoutAdLate');
+});
+
+test('no note when the subtitles already reach the end of the video', async () => {
+  const page = await watchingA();
+  page.video.currentTime = 590;
+  page.send({ type: 'scout-ad', ad: true, skippable: false });
+  page.tick();
+  assert.equal(page.badge(), '');
+});
+
+test('slow translation is not blamed on the ad', async () => {
+  const page = await watchingA({ translateTo: 'en', translationEngine: 'llm', minLeadSec: 0 });
+  page.send({ type: 'cues', videoId: A, cues: [{ start: 12, end: 14, text: 'later' }], coverage: [[0, 600]] });
+  page.video.currentTime = 10;
+  page.send({ type: 'scout-ad', ad: true, skippable: false });
+  page.tick();
+  assert.equal(page.badge(), '');
+});
+
+test('an error message takes priority over the ad note', async () => {
+  const page = await watchingA();
+  cues(page, A, [[0, 20]]);
+  page.video.currentTime = 10;
+  page.send({ type: 'scout-ad', ad: true, skippable: false });
+  page.send({ type: 'status', error: 'whisper-server stopped' });
+  page.tick();
+  assert.equal(page.badge(), '⚠ whisper-server stopped');
+});
+
+test('the note disappears if the Titl tab stops reporting the ad', async () => {
+  const page = await watchingA();
+  cues(page, A, [[0, 20]]);
+  page.video.currentTime = 10;
+  page.send({ type: 'scout-ad', ad: true, skippable: false });
+  page.tick();
+  assert.equal(page.badge(), 'scoutAdLate');
+  page.advance(6000);
+  page.send({ type: 'scout-ad', ad: true, skippable: false });
+  page.advance(8000);
+  page.tick();
+  assert.equal(page.badge(), 'scoutAdLate');
+  page.advance(5000);
+  page.tick();
+  assert.equal(page.badge(), '');
+});
+
+test('a skippable ad in the Titl tab gets a link that opens that tab', async () => {
+  const page = await watchingA();
+  cues(page, A, [[0, 20]]);
+  page.video.currentTime = 10;
+  page.send({ type: 'scout-ad', ad: true, skippable: true });
+  page.tick();
+  assert.equal(page.badge(), 'scoutAdLate');
+  assert.equal(page.skipLink().hidden, false);
+  assert.equal(page.overlayRaised(), true);
+  page.skipLink().focus();
+  page.skipLink().dispatchEvent(new Event('click'));
+  assert.ok(page.sent.some((m) => m.type === 'show-scout'));
+  assert.equal(page.skipLink().focused, false);
+  page.send({ type: 'scout-ad', ad: false, skippable: false });
+  page.tick();
+  assert.equal(page.skipLink().hidden, true);
+  assert.equal(page.overlayRaised(), false);
+});
+
+test('the next video waiting on an ad also offers the link', async () => {
+  const page = await watchingA();
+  page.navigate(B);
+  page.video.loadNext();
+  page.send({ type: 'scout-ad', ad: true, skippable: true });
+  assert.equal(page.badge(), 'preparingDuringAd');
+  assert.equal(page.skipLink().hidden, false);
+  assert.equal(page.overlayRaised(), true);
+});
+
+test('an ad ending while the player is briefly gone still clears the link on the next tick', async () => {
+  const page = await watchingA();
+  cues(page, A, [[0, 20]]);
+  page.video.currentTime = 10;
+  page.send({ type: 'scout-ad', ad: true, skippable: true });
+  page.tick();
+  assert.equal(page.skipLink().hidden, false);
+  const body = page.player.parentElement;
+  page.player.remove();
+  page.send({ type: 'scout-ad', ad: false, skippable: false });
+  body.append(page.player);
+  page.tick();
+  assert.equal(page.badge(), '');
+  assert.equal(page.skipLink().hidden, true);
+  assert.equal(page.overlayRaised(), false);
+});
+
+test('no link before YouTube offers skipping', async () => {
+  const page = await watchingA();
+  cues(page, A, [[0, 20]]);
+  page.video.currentTime = 10;
+  page.send({ type: 'scout-ad', ad: true, skippable: false });
+  page.tick();
+  assert.equal(page.badge(), 'scoutAdLate');
+  assert.equal(page.skipLink().hidden, true);
+});
+
+test('no link next to an error message', async () => {
+  const page = await watchingA();
+  cues(page, A, [[0, 20]]);
+  page.video.currentTime = 10;
+  page.send({ type: 'scout-ad', ad: true, skippable: true });
+  page.send({ type: 'status', error: 'whisper-server stopped' });
+  page.tick();
+  assert.equal(page.skipLink().hidden, true);
+});
+
+test('keys pressed on the link do not reach YouTube', async () => {
+  const page = await watchingA();
+  page.send({ type: 'scout-ad', ad: true, skippable: true });
+  for (const type of ['keydown', 'keyup']) {
+    const event = new Event(type, { bubbles: true });
+    page.skipLink().dispatchEvent(event);
+    assert.equal(event.cancelBubble, true, type);
+  }
+});

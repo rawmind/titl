@@ -2,6 +2,18 @@
 
 All notable changes to this project. Versions follow [Semantic Versioning](https://semver.org).
 
+## Unreleased
+
+### Added
+- **Ads in the Titl tab:** when an ad in the hidden lookahead tab delays subtitles, the badge says so: "Preparing subtitles… an ad is playing in the Titl tab" while the next video waits, or "Ad in the Titl tab: subtitles may be late" when fewer than 15 seconds of subtitles are ready. Once YouTube offers skipping, the badge adds **Open the Titl tab to skip**: it switches to that tab so you can press YouTube's Skip, and tucks the tab away again when you return to your video.
+- **Detected language hint:** when the spoken language is auto-detected, a **!** next to it in the popup explains that detection can mix up close languages such as Croatian and Serbian, and that you can set the language in Settings.
+
+### Removed
+- **Skip ads setting:** YouTube's player ignores clicks that aren't made by a person, so the setting never skipped anything; use the badge link instead.
+
+### Fixed
+- **Switching videos:** after clicking another video in the same tab, it now waits on "Preparing subtitles…" until its subtitles are ready, instead of playing right away. This also works after a pre-roll ad and when YouTube reloads the video.
+
 ## [0.1.27](https://github.com/rawmind/titl/releases/tag/v0.1.27) - 2026-12-09
 
 ### Added
