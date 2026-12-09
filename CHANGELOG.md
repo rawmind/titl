@@ -5,7 +5,7 @@ All notable changes to this project. Versions follow [Semantic Versioning](https
 ## Unreleased
 
 ### Added
-- **Ads in the Titl tab:** when an ad in the hidden lookahead tab delays subtitles, the badge says so: "Preparing subtitles… an ad is playing in the Titl tab" while the next video waits, or "Ad in the Titl tab: subtitles may be late" when fewer than 15 seconds of subtitles are ready. With Skip ads off, it adds that Titl can skip such ads in Settings. Skip ads stays off by default, and its hint now says why.
+- **Ads in the Titl tab:** when an ad in the hidden lookahead tab delays subtitles, the badge says so: "Preparing subtitles… an ad is playing in the Titl tab" while the next video waits, or "Ad in the Titl tab: subtitles may be late" when fewer than 15 seconds of subtitles are ready. With Skip ads off, a **Skip ad** link appears as soon as YouTube offers skipping, and pressing it skips that ad in the Titl tab; before then, the badge says Titl can skip such ads in Settings. Skip ads stays off by default, and its hint now says why.
 
 ### Fixed
 - **Switching videos:** after clicking another video in the same tab, it now waits on "Preparing subtitles…" until its subtitles are ready, instead of playing right away. This also works after a pre-roll ad and when YouTube reloads the video.

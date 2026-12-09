@@ -28,6 +28,7 @@
       setTimeout(r, ms);
     });
   const findPlayer = () => document.querySelector('#movie_player') ?? document.querySelector('.html5-video-player');
+  const SKIP_BUTTONS = '.ytp-skip-ad-button, .ytp-ad-skip-button, .ytp-ad-skip-button-modern';
   const isAd = () => Boolean(findPlayer()?.classList.contains('ad-showing'));
   const videoId = () => new URL(location.href).searchParams.get('v');
 
@@ -63,6 +64,7 @@
       ended: v?.ended ?? false,
       rate: v?.playbackRate ?? 1,
       ad: isAd(),
+      skippable: isAd() && Boolean(skipButton()),
       capture,
     });
   }
@@ -235,8 +237,10 @@
     }
   }
 
+  const skipButton = () => document.querySelector(SKIP_BUTTONS);
+
   function skipAd() {
-    document.querySelector('.ytp-skip-ad-button, .ytp-ad-skip-button, .ytp-ad-skip-button-modern')?.click();
+    skipButton()?.click();
   }
 
   chrome.runtime.onMessage.addListener((msg) => {

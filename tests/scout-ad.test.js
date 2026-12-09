@@ -54,3 +54,26 @@ test('a long ad is reported again every few seconds, with the Skip ads setting',
   ]);
   assert.ok(sent.every(([, msg]) => msg.type !== 'scout-ad' || msg.skipAds === false));
 });
+
+test('the main tab hears when the ad becomes skippable', () => {
+  sent.length = 0;
+  const session = new LookaheadSession(MAIN_TAB, DEFAULTS);
+  session.videoId = 'v';
+  session.onScoutState(scoutState(true));
+  session.onScoutState({ ...scoutState(true), skippable: true });
+  const skippable = sent.filter(([, msg]) => msg.type === 'scout-ad').map(([, msg]) => msg.skippable);
+  assert.deepEqual(skippable, [false, true]);
+});
+
+test('Skip ad from the main tab presses skip only in the hidden tab, and only during an ad', () => {
+  sent.length = 0;
+  const SCOUT_TAB = 2;
+  const session = new LookaheadSession(MAIN_TAB, DEFAULTS);
+  session.videoId = 'v';
+  session.scoutTabId = SCOUT_TAB;
+  session.skipAd();
+  session.onScoutState({ ...scoutState(true), skippable: true });
+  session.skipAd();
+  const commands = sent.filter(([, msg]) => msg.type === 'scout-cmd');
+  assert.deepEqual(commands, [[SCOUT_TAB, { type: 'scout-cmd', skipAd: true }]]);
+});

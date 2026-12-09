@@ -382,5 +382,8 @@
   },
   "scoutAdLateSkipOff": {
     "message": "Iklan di tab Titl: subtitel mungkin terlambat. Titl bisa melewati iklan seperti ini di Pengaturan."
+  },
+  "skipScoutAd": {
+    "message": "Lewati iklan"
   }
 }

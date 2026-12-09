@@ -382,5 +382,8 @@
   },
   "scoutAdLateSkipOff": {
     "message": "Anúncio na aba do Titl: as legendas podem atrasar. O Titl pode pular esses anúncios em Opções."
+  },
+  "skipScoutAd": {
+    "message": "Pular anúncio"
   }
 }

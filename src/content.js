@@ -29,6 +29,8 @@
   let primaryEl = null;
   let secondaryEl = null;
   let badgeEl = null;
+  let badgeTextEl = null;
+  let skipLinkEl = null;
   let resizeObserver = null;
   let statusText = '';
   let translationNotice = '';
@@ -52,6 +54,7 @@
   let scoutAd = false;
   let scoutAdAt = 0;
   let scoutSkipsAds = false;
+  let scoutSkippable = false;
 
   let revealed = false;
   let hintEl = null;
@@ -112,6 +115,22 @@
       badgeEl = document.createElement('div');
       badgeEl.className = 'ct-badge';
       badgeEl.dir = 'auto';
+      badgeTextEl = document.createElement('span');
+      badgeTextEl.className = 'ct-badge-text';
+      skipLinkEl = document.createElement('button');
+      skipLinkEl.type = 'button';
+      skipLinkEl.className = 'ct-badge-link';
+      skipLinkEl.textContent = t('skipScoutAd');
+      skipLinkEl.hidden = true;
+      skipLinkEl.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        scoutSkippable = false;
+        sendToBackground({ type: 'skip-scout-ad' });
+        updateBadge();
+      });
+      for (const type of ['pointerdown', 'mousedown', 'dblclick']) skipLinkEl.addEventListener(type, (e) => e.stopPropagation());
+      badgeEl.append(badgeTextEl, skipLinkEl);
       root.append(badgeEl, box);
     }
     ensureToggle(player);
@@ -230,9 +249,12 @@
 
   function updateBadge() {
     if (!ensureOverlay()) return;
-    const text = waiting ? t(adInTitlTab() ? 'preparingDuringAd' : 'preparingSubtitles') : translationNotice || statusText || scoutAdNote();
-    if (badgeEl.textContent === text) return;
-    badgeEl.textContent = text;
+    const note = waiting ? '' : translationNotice || statusText || scoutAdNote();
+    const text = waiting ? t(adInTitlTab() ? 'preparingDuringAd' : 'preparingSubtitles') : note;
+    const aboutAd = waiting ? adInTitlTab() : Boolean(note) && note === scoutAdNote();
+    const canSkip = aboutAd && scoutSkippable && !scoutSkipsAds;
+    if (badgeTextEl.textContent !== text) badgeTextEl.textContent = text;
+    if (skipLinkEl.hidden === canSkip) skipLinkEl.hidden = !canSkip;
     badgeEl.classList.toggle('ct-visible', Boolean(text));
   }
 
@@ -246,7 +268,7 @@
     const ahead = transcribedAhead(video.currentTime);
     const toEnd = ahead >= 0 && Number.isFinite(video.duration) && video.currentTime + ahead >= video.duration - 1;
     if (toEnd || ahead >= SCOUT_AD_NOTE_LEAD_SEC) return '';
-    return t(scoutSkipsAds ? 'scoutAdLate' : 'scoutAdLateSkipOff');
+    return t(scoutSkipsAds || scoutSkippable ? 'scoutAdLate' : 'scoutAdLateSkipOff');
   }
 
   function showStatus({ lag, delayed, error }) {
@@ -661,13 +683,14 @@
     waiting = false;
     scoutAd = false;
     scoutAdAt = 0;
+    scoutSkippable = false;
     liveOriginal = liveTranslation = statusText = translationNotice = '';
     liveHistory = [];
     resizeObserver?.disconnect();
     root?.remove();
     toggleEl?.remove();
     toggleEl = null;
-    root = primaryEl = secondaryEl = badgeEl = hintEl = resizeObserver = null;
+    root = primaryEl = secondaryEl = badgeEl = badgeTextEl = skipLinkEl = hintEl = resizeObserver = null;
   }
 
   chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
@@ -699,6 +722,7 @@
         scoutAd = Boolean(msg.ad);
         scoutAdAt = Date.now();
         scoutSkipsAds = Boolean(msg.skipAds);
+        scoutSkippable = Boolean(msg.skippable);
         updateBadge();
         break;
       case 'language':

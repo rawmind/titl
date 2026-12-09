@@ -382,5 +382,8 @@
   },
   "scoutAdLateSkipOff": {
     "message": "Anuncio en la pestaña de Titl: los subtítulos pueden retrasarse. Titl puede saltar estos anuncios en Opciones."
+  },
+  "skipScoutAd": {
+    "message": "Saltar anuncio"
   }
 }

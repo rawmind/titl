@@ -382,5 +382,8 @@
   },
   "scoutAdLateSkipOff": {
     "message": "Titl sekmesinde reklam: altyazılar gecikebilir. Titl bu reklamları Ayarlar'dan atlayabilir."
+  },
+  "skipScoutAd": {
+    "message": "Reklamı atla"
   }
 }

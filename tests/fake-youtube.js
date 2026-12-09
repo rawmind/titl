@@ -196,7 +196,8 @@ export function openYouTube(videoId) {
     advance: (ms) => {
       clock.now += ms;
     },
-    badge: () => player.querySelector('.ct-badge')?.textContent ?? '',
+    badge: () => player.querySelector('.ct-badge-text')?.textContent ?? '',
+    skipLink: () => player.querySelector('.ct-badge-link'),
     waitingForSubtitles: () => page.badge() === 'preparingSubtitles',
     navigate(id) {
       location.href = `https://www.youtube.com/watch?v=${id}`;

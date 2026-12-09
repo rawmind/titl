@@ -382,5 +382,8 @@
   },
   "scoutAdLateSkipOff": {
     "message": "Publicité dans l'onglet Titl : les sous-titres peuvent être en retard. Titl peut passer ces publicités dans les Options."
+  },
+  "skipScoutAd": {
+    "message": "Ignorer l'annonce"
   }
 }

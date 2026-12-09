@@ -69,6 +69,23 @@
   display: block;
 }
 
+.ct-badge-link {
+  margin-inline-start: 8px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #fff;
+  font: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+.ct-badge-link[hidden] {
+  display: none;
+}
+
 .ct-overlay.ct-blurrable .ct-primary {
   pointer-events: auto;
   cursor: pointer;

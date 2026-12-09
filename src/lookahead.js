@@ -170,6 +170,7 @@ export class LookaheadSession {
     this.captureError = null;
     this.scoutAd = false;
     this.scoutAdSentAt = 0;
+    this.scoutSkippable = false;
     this.stats = { startedAt: Date.now(), scoutStates: 0, scoutAt: null, audioBlocks: 0, audioSec: 0, audioAt: null, otherVideoAudio: 0, seeks: 0, cues: 0 };
     const pace = new Pace(onTiming);
     this.transcriber = new LookaheadTranscriber(config, {
@@ -224,6 +225,10 @@ export class LookaheadSession {
     return chrome.tabs.sendMessage(this.mainTabId, msg).catch(() => {});
   }
 
+  skipAd() {
+    if (this.scoutAd) this.command({ skipAd: true });
+  }
+
   command(cmd) {
     return chrome.tabs.sendMessage(this.scoutTabId, { type: 'scout-cmd', ...cmd }).catch(() => {});
   }
@@ -250,11 +255,13 @@ export class LookaheadSession {
     if (captureError && captureError !== this.captureError) this.onError('scout capture', captureError);
     this.captureError = captureError;
     const ad = Boolean(state.ad) && state.videoId === this.videoId;
+    const skippable = ad && Boolean(state.skippable);
     const now = Date.now();
-    if (ad !== this.scoutAd || (ad && now - this.scoutAdSentAt >= SCOUT_AD_REFRESH_MS)) {
+    if (ad !== this.scoutAd || skippable !== this.scoutSkippable || (ad && now - this.scoutAdSentAt >= SCOUT_AD_REFRESH_MS)) {
       this.scoutAd = ad;
+      this.scoutSkippable = skippable;
       this.scoutAdSentAt = now;
-      this.toMain({ type: 'scout-ad', ad, skipAds: Boolean(this.config.skipAds) });
+      this.toMain({ type: 'scout-ad', ad, skippable, skipAds: Boolean(this.config.skipAds) });
     }
     this.stats.scoutStates++;
     this.stats.scoutAt = Date.now();

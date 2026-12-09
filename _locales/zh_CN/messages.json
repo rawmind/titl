@@ -382,5 +382,8 @@
   },
   "scoutAdLateSkipOff": {
     "message": "Titl 标签页正在播放广告：字幕可能会延迟。可在设置中让 Titl 跳过这类广告。"
+  },
+  "skipScoutAd": {
+    "message": "跳过广告"
   }
 }

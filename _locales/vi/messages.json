@@ -382,5 +382,8 @@
   },
   "scoutAdLateSkipOff": {
     "message": "Quảng cáo trong tab Titl: phụ đề có thể bị chậm. Bạn có thể cho Titl bỏ qua loại quảng cáo này trong Cài đặt."
+  },
+  "skipScoutAd": {
+    "message": "Bỏ qua quảng cáo"
   }
 }

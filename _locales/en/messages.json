@@ -382,5 +382,8 @@
   },
   "scoutAdLateSkipOff": {
     "message": "Ad in the Titl tab: subtitles may be late. Titl can skip such ads in Settings."
+  },
+  "skipScoutAd": {
+    "message": "Skip ad"
   }
 }
