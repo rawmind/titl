@@ -783,3 +783,29 @@ test('a refused open after a refused return during it tucks the Titl tab away in
   await tick();
   assert.deepEqual(calls, []);
 });
+
+test('a refused open before a refused return during it also tucks the Titl tab away', async () => {
+  calls.length = 0;
+  const session = new LookaheadSession(MAIN_TAB, DEFAULTS);
+  session.videoId = 'v';
+  session.scoutTabId = SCOUT;
+  session.groupId = 7;
+  session.onScoutState({ ...scoutState(true), skippable: true });
+  const open = holdActivation();
+  const opening = session.showScout();
+  await tick();
+  const back = holdActivation();
+  adEnds(session);
+  await tick();
+  open.refuse();
+  await assert.rejects(opening, /cannot be edited/);
+  back.refuse();
+  await tick();
+  assert.equal(session.returnPending, false);
+  assert.deepEqual(calls.at(-1), TUCKED);
+  calls.length = 0;
+  session.onScoutState({ ...scoutState(true), skippable: true });
+  session.onTabActivated(OTHER_TAB);
+  await tick();
+  assert.deepEqual(calls, []);
+});

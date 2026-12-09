@@ -298,6 +298,7 @@ export class LookaheadSession {
     } catch (err) {
       this.scoutShown = false;
       if (!returnWasPending) {
+        if (this.returning) this.leftWhileReturning = true;
         this.returnPending = false;
         this.tuckScout();
       }
