@@ -178,6 +178,7 @@ export class LookaheadSession {
     this.noAdStates = 0;
     this.tuckPending = false;
     this.tucking = false;
+    this.groupId = null;
     this.stats = { startedAt: Date.now(), scoutStates: 0, scoutAt: null, audioBlocks: 0, audioSec: 0, audioAt: null, otherVideoAudio: 0, seeks: 0, cues: 0, ads: 0, adAt: null, adMs: 0, scoutOpens: 0 };
     const pace = new Pace(onTiming);
     this.transcriber = new LookaheadTranscriber(config, {
@@ -228,8 +229,8 @@ export class LookaheadSession {
 
   async hideScout() {
     const tab = await chrome.tabs.get(this.scoutTabId);
-    const groupId = tab.groupId === chrome.tabGroups.TAB_GROUP_ID_NONE ? await chrome.tabs.group({ tabIds: this.scoutTabId }) : tab.groupId;
-    await chrome.tabGroups.update(groupId, { title: 'Titl', color: 'grey', collapsed: true });
+    if (this.groupId == null || tab.groupId !== this.groupId) this.groupId = await chrome.tabs.group({ tabIds: this.scoutTabId });
+    await chrome.tabGroups.update(this.groupId, { title: 'Titl', color: 'grey', collapsed: true });
   }
 
   async tuckScout() {
@@ -276,7 +277,7 @@ export class LookaheadSession {
     this.focusReturned = true;
     try {
       const tab = await chrome.tabs.get(this.scoutTabId);
-      if (tab.groupId !== chrome.tabGroups.TAB_GROUP_ID_NONE) await chrome.tabGroups.update(tab.groupId, { collapsed: false }).catch(() => {});
+      if (this.groupId != null && tab.groupId === this.groupId) await chrome.tabGroups.update(this.groupId, { collapsed: false }).catch(() => {});
       await chrome.tabs.update(this.scoutTabId, { active: true });
       this.stats.scoutOpens++;
     } catch (err) {
