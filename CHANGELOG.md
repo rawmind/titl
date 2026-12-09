@@ -2,6 +2,18 @@
 
 All notable changes to this project. Versions follow [Semantic Versioning](https://semver.org).
 
+## [0.1.27](https://github.com/rawmind/titl/releases/tag/v0.1.27) - 2026-12-09
+
+### Added
+- **Rating prompt:** after three subtitle sessions of at least two minutes, on at least two different days, the popup asks "How is Titl working for you?" with **Rate Titl**, **Report a problem** and **No thanks**. Rate and No thanks never ask again; after a problem report it asks once more ten sessions later. Sessions that ended with an error, produced no subtitles or had most speech-recognition requests fail don't count, and it stays quiet for ten minutes after an error. The count stays in the browser and is never sent anywhere.
+- **Report a problem:** opens Options at a new **Report a problem · Debug info** section. **Report on GitHub** opens a short issue form with the debug info already filled in; without a GitHub account, copy the debug info and email it to titl@devs.team.
+
+### Changed
+- **Debug info** lists the helper's files by name only, without their folders, and leaves out video IDs.
+
+### Upgrade
+- Chrome updates the extension by itself. The helper is unchanged; only its version number changes.
+
 ## [0.1.26](https://github.com/rawmind/titl/releases/tag/v0.1.26) - 2026-12-07
 
 ### Fixed
