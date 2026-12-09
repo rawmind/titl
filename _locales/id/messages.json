@@ -80,6 +80,9 @@
   "detectedLanguage": {
     "message": "$1 (terdeteksi)"
   },
+  "detectedLanguageHint": {
+    "message": "Deteksi bisa tertukar antarbahasa yang mirip, seperti Kroasia dan Serbia. Jika salah, pilih bahasa lisan di Pengaturan."
+  },
   "serbianScript": {
     "message": "Aksara Serbia"
   },
