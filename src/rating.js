@@ -24,27 +24,6 @@ export function reviewsUrl() {
   return `https://chromewebstore.google.com/detail/${STORE_ID}/reviews`;
 }
 
-const BROWSERS = [
-  ['Microsoft Edge', 'Edge'],
-  ['Brave', 'Brave'],
-  ['Google Chrome', 'Chrome'],
-  ['Chromium', 'Chromium'],
-];
-
-const SYSTEMS = { mac: 'macOS', win: 'Windows', linux: 'Linux', cros: 'ChromeOS' };
-
-export function browserName(brands = [], isBrave = false) {
-  if (isBrave) return 'Brave';
-  const names = brands.map((b) => b.brand);
-  const match = BROWSERS.find(([brand]) => names.includes(brand));
-  const version = brands.find((b) => b.brand === match?.[0])?.version;
-  return match ? `${match[1]}${version ? ` ${version}` : ''}` : 'Other';
-}
-
-export function systemName({ os, arch } = {}) {
-  return `${SYSTEMS[os] ?? 'Other'}${arch ? ` ${arch}` : ''}`;
-}
-
 export function feedbackUrl(version, browser, system) {
   const details = [`Titl extension ${version}`, browser, system].filter(Boolean).join(' · ');
   const params = new URLSearchParams({ template: ISSUE_TEMPLATE, extra: details });
