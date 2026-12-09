@@ -115,6 +115,16 @@ export class FakeVideo extends FakeElement {
     this.fire('playing');
   }
 
+  reloadThenPlay() {
+    this.fire('emptied');
+    this.readyState = 0;
+    this.currentTime = 0;
+    this.fire('loadstart');
+    this.play();
+    this.readyState = HAVE_ENOUGH_DATA;
+    this.fire('playing');
+  }
+
   loadNext({ autoplay = true } = {}) {
     this.fire('emptied');
     if (autoplay) this.play();
