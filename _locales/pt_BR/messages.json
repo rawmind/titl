@@ -373,5 +373,11 @@
   },
   "reportByEmail": {
     "message": "Não tem conta no GitHub? Clique em «Copiar» e envie as informações de depuração por e-mail para:"
+  },
+  "preparingDuringAd": {
+    "message": "Preparando legendas… um anúncio está passando na aba do Titl"
+  },
+  "scoutAdLate": {
+    "message": "Anúncio na aba do Titl: as legendas podem atrasar"
   }
 }

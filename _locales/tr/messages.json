@@ -373,5 +373,11 @@
   },
   "reportByEmail": {
     "message": "GitHub hesabınız yok mu? «Kopyala»ya tıklayın, ardından hata ayıklama bilgisini şu adrese e-postayla gönderin:"
+  },
+  "preparingDuringAd": {
+    "message": "Altyazılar hazırlanıyor… Titl sekmesinde reklam oynatılıyor"
+  },
+  "scoutAdLate": {
+    "message": "Titl sekmesinde reklam: altyazılar gecikebilir"
   }
 }

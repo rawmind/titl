@@ -166,6 +166,7 @@ export class LookaheadSession {
     this.stopped = false;
     this.onError = onError;
     this.captureError = null;
+    this.scoutAd = false;
     this.stats = { startedAt: Date.now(), scoutStates: 0, scoutAt: null, audioBlocks: 0, audioSec: 0, audioAt: null, otherVideoAudio: 0, seeks: 0, cues: 0 };
     const pace = new Pace(onTiming);
     this.transcriber = new LookaheadTranscriber(config, {
@@ -245,6 +246,11 @@ export class LookaheadSession {
     const captureError = state.capture?.error ?? null;
     if (captureError && captureError !== this.captureError) this.onError('scout capture', captureError);
     this.captureError = captureError;
+    const ad = Boolean(state.ad);
+    if (ad !== this.scoutAd) {
+      this.scoutAd = ad;
+      this.toMain({ type: 'scout-ad', ad });
+    }
     this.stats.scoutStates++;
     this.stats.scoutAt = Date.now();
     if (!state.paused && !state.ad) this.returnFocus();

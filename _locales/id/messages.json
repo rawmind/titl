@@ -373,5 +373,11 @@
   },
   "reportByEmail": {
     "message": "Tidak punya akun GitHub? Klik «Salin», lalu kirim info debug lewat email ke:"
+  },
+  "preparingDuringAd": {
+    "message": "Menyiapkan subtitel… iklan sedang diputar di tab Titl"
+  },
+  "scoutAdLate": {
+    "message": "Iklan di tab Titl: subtitel mungkin terlambat"
   }
 }

@@ -373,5 +373,11 @@
   },
   "reportByEmail": {
     "message": "Không có tài khoản GitHub? Nhấn «Sao chép», rồi gửi thông tin gỡ lỗi qua email tới:"
+  },
+  "preparingDuringAd": {
+    "message": "Đang chuẩn bị phụ đề… tab Titl đang phát quảng cáo"
+  },
+  "scoutAdLate": {
+    "message": "Quảng cáo trong tab Titl: phụ đề có thể bị chậm"
   }
 }

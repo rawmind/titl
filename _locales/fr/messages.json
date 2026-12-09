@@ -373,5 +373,11 @@
   },
   "reportByEmail": {
     "message": "Pas de compte GitHub ? Cliquez sur « Copier », puis envoyez les infos de débogage par e-mail à :"
+  },
+  "preparingDuringAd": {
+    "message": "Préparation des sous-titres… une publicité passe dans l'onglet Titl"
+  },
+  "scoutAdLate": {
+    "message": "Publicité dans l'onglet Titl : les sous-titres peuvent être en retard"
   }
 }

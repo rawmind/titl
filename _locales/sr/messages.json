@@ -373,5 +373,11 @@
   },
   "reportByEmail": {
     "message": "Nemate GitHub nalog? Kliknite „Kopiraj“, pa pošaljite podatke za otklanjanje grešaka na:"
+  },
+  "preparingDuringAd": {
+    "message": "Pripremam titlove… u Titl kartici se prikazuje reklama"
+  },
+  "scoutAdLate": {
+    "message": "Reklama u Titl kartici: titlovi mogu kasniti"
   }
 }

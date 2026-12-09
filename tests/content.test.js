@@ -185,3 +185,54 @@ test('live mode never pauses the video', async () => {
   page.tick();
   assert.equal(page.video.paused, false);
 });
+
+test('while the next video waits, an ad in the Titl tab is named as the reason', async () => {
+  const page = await watchingA();
+  page.navigate(B);
+  page.video.loadNext();
+  page.send({ type: 'scout-ad', ad: true });
+  assert.equal(page.badge(), 'preparingDuringAd');
+  page.send({ type: 'scout-ad', ad: false });
+  assert.equal(page.badge(), 'preparingSubtitles');
+});
+
+test('during playback, an ad in the Titl tab is noted only when subtitles are about to run out', async () => {
+  const page = await watchingA();
+  cues(page, A, [[0, 20]]);
+  page.video.currentTime = 10;
+  page.send({ type: 'scout-ad', ad: true });
+  page.tick();
+  assert.equal(page.badge(), 'scoutAdLate');
+  cues(page, A, [[0, 600]]);
+  page.tick();
+  assert.equal(page.badge(), '');
+  cues(page, A, [[0, 20]]);
+  page.tick();
+  assert.equal(page.badge(), 'scoutAdLate');
+  page.send({ type: 'scout-ad', ad: false });
+  page.tick();
+  assert.equal(page.badge(), '');
+});
+
+test('no note while the main tab is showing its own ad', async () => {
+  const page = await watchingA();
+  cues(page, A, [[0, 20]]);
+  page.video.currentTime = 10;
+  page.player.classList.add('ad-showing');
+  page.send({ type: 'scout-ad', ad: true });
+  page.tick();
+  assert.equal(page.badge(), '');
+});
+
+test('stopping and starting again forgets the ad', async () => {
+  const page = await watchingA();
+  cues(page, A, [[0, 20]]);
+  page.video.currentTime = 10;
+  page.send({ type: 'scout-ad', ad: true });
+  page.send({ type: 'overlay-stop' });
+  page.send({ type: 'overlay-start', mode: MODE.LOOKAHEAD, options: OPTIONS });
+  await settle();
+  cues(page, A, [[0, 20]]);
+  page.tick();
+  assert.notEqual(page.badge(), 'scoutAdLate');
+});

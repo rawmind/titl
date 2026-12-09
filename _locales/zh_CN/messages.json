@@ -373,5 +373,11 @@
   },
   "reportByEmail": {
     "message": "没有 GitHub 账号？点击“复制”，然后把调试信息发送到："
+  },
+  "preparingDuringAd": {
+    "message": "正在准备字幕… Titl 标签页正在播放广告"
+  },
+  "scoutAdLate": {
+    "message": "Titl 标签页正在播放广告：字幕可能会延迟"
   }
 }
