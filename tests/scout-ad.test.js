@@ -95,6 +95,7 @@ test('the link opens the Titl tab, and returning to the video tucks it away agai
 });
 
 const SCOUT = 2;
+const OTHER_TAB = 3;
 const shownSession = async () => {
   const session = new LookaheadSession(MAIN_TAB, DEFAULTS);
   session.videoId = 'v';
@@ -158,4 +159,52 @@ test('an ad ending while the Titl tab is tucked away leaves the tabs alone', () 
   session.onScoutState(scoutState(true));
   session.onScoutState(scoutState(false));
   assert.deepEqual(calls, []);
+});
+
+test('the ad ending after the user left the Titl tab for another tab does not pull them to the video', { todo: 'Fable review item 1' }, async () => {
+  const session = await shownSession();
+  session.onTabActivated(OTHER_TAB);
+  session.onScoutState(scoutState(false));
+  assert.deepEqual(
+    calls.filter(([kind, tabId]) => kind === 'tab' && tabId === MAIN_TAB),
+    [],
+  );
+});
+
+test('the ad ending while the Titl tab is being opened still brings the video tab back', { todo: 'Fable review item 2' }, async () => {
+  calls.length = 0;
+  const session = new LookaheadSession(MAIN_TAB, DEFAULTS);
+  session.videoId = 'v';
+  session.scoutTabId = SCOUT;
+  session.onScoutState({ ...scoutState(true), skippable: true });
+  const opening = session.showScout();
+  session.onScoutState(scoutState(false));
+  await opening;
+  assert.deepEqual(calls.at(-1), ['tab', MAIN_TAB, { active: true }]);
+});
+
+test('a click after the ad already ended does not open the Titl tab', { todo: 'Fable review item 2' }, async () => {
+  calls.length = 0;
+  const session = new LookaheadSession(MAIN_TAB, DEFAULTS);
+  session.videoId = 'v';
+  session.scoutTabId = SCOUT;
+  session.onScoutState({ ...scoutState(true), skippable: true });
+  session.onScoutState(scoutState(false));
+  await session.showScout();
+  assert.deepEqual(calls, []);
+});
+
+test('returning to the video while the Titl tab is being opened leaves it tucked away', { todo: 'Fable review item 2' }, async () => {
+  calls.length = 0;
+  const session = new LookaheadSession(MAIN_TAB, DEFAULTS);
+  session.videoId = 'v';
+  session.scoutTabId = SCOUT;
+  session.onScoutState({ ...scoutState(true), skippable: true });
+  const opening = session.showScout();
+  session.onTabActivated(MAIN_TAB);
+  await opening;
+  await new Promise((resolve) => {
+    setImmediate(resolve);
+  });
+  assert.deepEqual(calls.at(-1), ['group', 8, { title: 'Titl', color: 'grey', collapsed: true }]);
 });
