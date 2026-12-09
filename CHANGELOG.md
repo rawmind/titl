@@ -2,10 +2,13 @@
 
 All notable changes to this project. Versions follow [Semantic Versioning](https://semver.org).
 
-## Unreleased
+## [0.1.29](https://github.com/rawmind/titl/releases/tag/v0.1.29) - 2026-12-09
 
 ### Added
-- **Uninstall question:** removing Titl opens a page that asks why, in 14 languages. Answering is optional; nothing is sent unless you press **Send**.
+- **Uninstall question:** removing Titl opens a page that asks why, in 14 languages. Answering is optional; nothing is sent unless you press **Send**. Titl's version, your operating system and your browser's language go with the answer.
+
+### Upgrade
+- Chrome updates the extension by itself. The helper is unchanged; only its version number changes.
 
 ## [0.1.28](https://github.com/rawmind/titl/releases/tag/v0.1.28) - 2026-12-09
 
