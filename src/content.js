@@ -638,7 +638,7 @@
       pauseUntilReady(video);
     }
 
-    if (scoutAd) updateBadge();
+    updateBadge();
     const cue = isAd() ? null : cueAt(video.currentTime + options.showEarlySec);
     renderCue(cue);
     translateCues();

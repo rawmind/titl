@@ -314,6 +314,23 @@ test('the next video waiting on an ad also offers the link', async () => {
   assert.equal(page.overlayRaised(), true);
 });
 
+test('an ad ending while the player is briefly gone still clears the link on the next tick', async () => {
+  const page = await watchingA();
+  cues(page, A, [[0, 20]]);
+  page.video.currentTime = 10;
+  page.send({ type: 'scout-ad', ad: true, skippable: true });
+  page.tick();
+  assert.equal(page.skipLink().hidden, false);
+  const body = page.player.parentElement;
+  page.player.remove();
+  page.send({ type: 'scout-ad', ad: false, skippable: false });
+  body.append(page.player);
+  page.tick();
+  assert.equal(page.badge(), '');
+  assert.equal(page.skipLink().hidden, true);
+  assert.equal(page.overlayRaised(), false);
+});
+
 test('no link before YouTube offers skipping', async () => {
   const page = await watchingA();
   cues(page, A, [[0, 20]]);
