@@ -13,6 +13,7 @@ globalThis.chrome = {
     sendMessage: async (tabId, msg) => sent.push([tabId, msg]),
     update: async (tabId, props) => calls.push(['tab', tabId, props]),
     get: async (tabId) => ({ id: tabId, groupId: scoutGroupId }),
+    remove: async () => {},
     group: async (opts) => {
       calls.push(['new group', opts.tabIds]);
       return 8;
@@ -170,14 +171,15 @@ test('when the ad ends in the opened Titl tab, the video tab comes back', async 
   assert.deepEqual(calls, [['tab', MAIN_TAB, { active: true }], TUCKED]);
 });
 
-test('an ad ending while the Titl tab is tucked away leaves the tabs alone', () => {
+test('an ad ending while the Titl tab is tucked away leaves the tabs alone', async () => {
   calls.length = 0;
   const session = new LookaheadSession(MAIN_TAB, DEFAULTS);
   session.videoId = 'v';
   session.scoutTabId = SCOUT;
   session.focusReturned = true;
   session.onScoutState(scoutState(true));
-  session.onScoutState(scoutState(false));
+  adEnds(session);
+  await tick();
   assert.deepEqual(calls, []);
 });
 
@@ -296,9 +298,12 @@ test('tucking away an ungrouped Titl tab puts it in a new group', async () => {
   ]);
 });
 
+let tuckAttempts = 0;
 const failingTuck = (failures) => {
   let left = failures;
+  tuckAttempts = 0;
   groupUpdate = async (groupId, props) => {
+    if (props.collapsed) tuckAttempts++;
     if (props.collapsed && left-- > 0) throw new Error('Tabs cannot be edited right now (user may be dragging a tab).');
     calls.push(['group', groupId, props]);
   };
@@ -306,47 +311,72 @@ const failingTuck = (failures) => {
 const restoreTuck = () => {
   groupUpdate = async (groupId, props) => calls.push(['group', groupId, props]);
 };
-const retriesDone = () =>
-  new Promise((resolve) => {
-    setTimeout(resolve, HIDE_SCOUT_RETRY_MS * HIDE_SCOUT_ATTEMPTS + 50);
-  });
+const runRetries = async (t, rounds = HIDE_SCOUT_ATTEMPTS * 2) => {
+  for (let i = 0; i < rounds; i++) {
+    await tick();
+    t.mock.timers.tick(HIDE_SCOUT_RETRY_MS);
+  }
+  await tick();
+};
 
-test('a refused tuck-away after clicking back to the video is retried', async () => {
+test('a refused tuck-away after clicking back to the video is retried', async (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
   const session = await shownSession();
   failingTuck(HIDE_SCOUT_ATTEMPTS - 1);
   try {
     session.onTabActivated(MAIN_TAB);
-    await retriesDone();
+    await runRetries(t);
   } finally {
     restoreTuck();
   }
   assert.deepEqual(calls, [TUCKED]);
+  assert.equal(tuckAttempts, HIDE_SCOUT_ATTEMPTS);
 });
 
-test('tuck-away retries give up after a few attempts', async () => {
+test('tuck-away retries give up after a few attempts', async (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
   const session = await shownSession();
-  failingTuck(HIDE_SCOUT_ATTEMPTS);
+  failingTuck(Infinity);
   try {
     session.onTabActivated(MAIN_TAB);
-    await retriesDone();
+    await runRetries(t);
   } finally {
     restoreTuck();
   }
   assert.deepEqual(calls, []);
+  assert.equal(tuckAttempts, HIDE_SCOUT_ATTEMPTS);
 });
 
-test('tuck-away retries stop once the Titl tab is opened again', async () => {
+test('tuck-away retries stop once the Titl tab is opened again', async (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
   const session = await shownSession();
   failingTuck(1);
   try {
     session.onTabActivated(MAIN_TAB);
     await tick();
     await session.showScout();
-    await retriesDone();
+    await runRetries(t);
   } finally {
     restoreTuck();
   }
+  assert.equal(tuckAttempts, 1);
   assert.equal(calls.filter(([, , props]) => props?.collapsed === true).length, 0);
+});
+
+test('tuck-away retries stop once the session stops', async (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  const session = await shownSession();
+  failingTuck(1);
+  try {
+    session.onTabActivated(MAIN_TAB);
+    await tick();
+    session.stop();
+    await runRetries(t);
+  } finally {
+    restoreTuck();
+  }
+  assert.equal(tuckAttempts, 1);
+  assert.deepEqual(calls, []);
 });
 
 test('debug info counts ads in the Titl tab, their time and how often the tab was opened', async () => {
