@@ -288,7 +288,7 @@
     "message": "Hata ayıklama bilgisi"
   },
   "debugHint": {
-    "message": "Bir sorun bildirirken bunu ekleyin. Dosya yollarındaki kullanıcı adları gizlenir."
+    "message": "Dosya yollarındaki kullanıcı adları gizlenir."
   },
   "copy": {
     "message": "Kopyala"
@@ -367,5 +367,8 @@
   },
   "debugCopiedForReport": {
     "message": "Hata ayıklama bilgisi kopyalandı: Debug info alanına yapıştırın."
+  },
+  "reportSteps": {
+    "message": "«GitHub'da bildir»e tıklayın: aşağıdaki bilgiler doldurulmuş bir hata raporu açılır. Ne olduğunu yazıp gönderin."
   }
 }

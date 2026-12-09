@@ -35,7 +35,7 @@ test('links go to the store reviews and a pre-filled GitHub issue', () => {
   assert.equal(reviewsUrl(), 'https://chromewebstore.google.com/detail/bpapgchpopccpbgbkfldmdmfmddgoeme/reviews');
   const report = new URL(feedbackUrl('0.1.27'));
   assert.equal(`${report.origin}${report.pathname}`, 'https://github.com/rawmind/titl/issues/new');
-  assert.equal(report.searchParams.get('template'), 'bug_report.yml');
+  assert.equal(report.searchParams.get('template'), 'in_app_issue.yml');
   assert.equal(report.searchParams.get('extra'), 'Titl extension 0.1.27');
   assert.equal(
     new URL(feedbackUrl('0.1.27', 'Edge 131', 'Windows x86-64')).searchParams.get('extra'),

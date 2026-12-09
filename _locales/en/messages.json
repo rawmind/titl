@@ -288,7 +288,7 @@
     "message": "Debug info"
   },
   "debugHint": {
-    "message": "Include this when you report a problem. User names in file paths are hidden."
+    "message": "User names in file paths are hidden."
   },
   "copy": {
     "message": "Copy"
@@ -367,5 +367,8 @@
   },
   "debugCopiedForReport": {
     "message": "Debug info copied: paste it into the Debug info field."
+  },
+  "reportSteps": {
+    "message": "Click Report on GitHub: a bug report opens with the info below already filled in. Describe what happened and submit it."
   }
 }

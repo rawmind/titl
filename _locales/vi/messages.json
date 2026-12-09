@@ -288,7 +288,7 @@
     "message": "Thông tin gỡ lỗi"
   },
   "debugHint": {
-    "message": "Hãy đính kèm khi báo lỗi. Tên người dùng trong đường dẫn tệp được ẩn."
+    "message": "Tên người dùng trong đường dẫn tệp được ẩn."
   },
   "copy": {
     "message": "Sao chép"
@@ -367,5 +367,8 @@
   },
   "debugCopiedForReport": {
     "message": "Đã sao chép thông tin gỡ lỗi: hãy dán vào ô Debug info."
+  },
+  "reportSteps": {
+    "message": "Nhấn «Báo lỗi trên GitHub»: một báo cáo lỗi sẽ mở với thông tin bên dưới đã được điền sẵn. Mô tả điều đã xảy ra rồi gửi."
   }
 }

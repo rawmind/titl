@@ -3,7 +3,7 @@ export const RATING_AFTER_SESSIONS = 3;
 export const RATING_MIN_SESSION_MS = 2 * 60 * 1000;
 export const RATING_DONE = 'done';
 export const ISSUES_URL = 'https://github.com/rawmind/titl/issues/new';
-export const ISSUE_TEMPLATE = 'bug_report.yml';
+export const ISSUE_TEMPLATE = 'in_app_issue.yml';
 export const REPORT_HASH = 'report';
 export const STORE_ID = 'bpapgchpopccpbgbkfldmdmfmddgoeme';
 

@@ -288,7 +288,7 @@
     "message": "Información de depuración"
   },
   "debugHint": {
-    "message": "Inclúyelo cuando informes de un problema. Los nombres de usuario en las rutas de archivo están ocultos."
+    "message": "Los nombres de usuario en las rutas de archivo están ocultos."
   },
   "copy": {
     "message": "Copiar"
@@ -367,5 +367,8 @@
   },
   "debugCopiedForReport": {
     "message": "Información de depuración copiada: pégala en el campo Debug info."
+  },
+  "reportSteps": {
+    "message": "Haz clic en «Informar en GitHub»: se abrirá un informe de error con la información de abajo ya incluida. Describe lo que pasó y envíalo."
   }
 }

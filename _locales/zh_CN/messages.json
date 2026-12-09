@@ -288,7 +288,7 @@
     "message": "调试信息"
   },
   "debugHint": {
-    "message": "报告问题时请附上此信息。文件路径中的用户名已隐藏。"
+    "message": "文件路径中的用户名已隐藏。"
   },
   "copy": {
     "message": "复制"
@@ -367,5 +367,8 @@
   },
   "debugCopiedForReport": {
     "message": "调试信息已复制：请粘贴到 Debug info 字段。"
+  },
+  "reportSteps": {
+    "message": "点击“在 GitHub 上报告”：将打开一个已填好下方信息的错误报告。描述发生了什么，然后提交。"
   }
 }

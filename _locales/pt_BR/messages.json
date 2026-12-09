@@ -288,7 +288,7 @@
     "message": "Informações de depuração"
   },
   "debugHint": {
-    "message": "Inclua isto ao relatar um problema. Os nomes de usuário nos caminhos de arquivo ficam ocultos."
+    "message": "Os nomes de usuário nos caminhos de arquivo ficam ocultos."
   },
   "copy": {
     "message": "Copiar"
@@ -367,5 +367,8 @@
   },
   "debugCopiedForReport": {
     "message": "Informações de depuração copiadas: cole no campo Debug info."
+  },
+  "reportSteps": {
+    "message": "Clique em «Relatar no GitHub»: um relatório de bug abre com as informações abaixo já preenchidas. Descreva o que aconteceu e envie."
   }
 }

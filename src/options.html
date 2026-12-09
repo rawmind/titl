@@ -107,12 +107,15 @@
     </div>
   </form>
   <details id="debug" class="debug">
-    <summary data-i18n="debugInfo">Debug info</summary>
-    <p class="hint" data-i18n="debugHint">Include this when you report a problem. User names in file paths are hidden.</p>
+    <summary><span data-i18n="rateProblem">Report a problem</span> · <span data-i18n="debugInfo">Debug info</span></summary>
+    <p class="report-steps" data-i18n="reportSteps">Click Report on GitHub: a bug report opens with the info below already filled in. Describe what happened and submit it.</p>
+    <div class="debug-actions">
+      <button type="button" id="reportIssue" class="cta" data-i18n="reportOnGithub">Report on GitHub</button>
+      <button type="button" id="copyDebug" class="secondary" data-i18n="copy">Copy</button>
+      <span id="copyResult"></span>
+    </div>
+    <p class="hint" data-i18n="debugHint">User names in file paths are hidden.</p>
     <pre id="debugText"></pre>
-    <button type="button" id="copyDebug" class="secondary" data-i18n="copy">Copy</button>
-    <button type="button" id="reportIssue" class="secondary" data-i18n="reportOnGithub">Report on GitHub</button>
-    <span id="copyResult"></span>
   </details>
   <footer class="page-footer">
     <span data-i18n="footerFree">Titl is free and open source.</span>

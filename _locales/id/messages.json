@@ -288,7 +288,7 @@
     "message": "Info debug"
   },
   "debugHint": {
-    "message": "Sertakan ini saat melaporkan masalah. Nama pengguna di jalur file disembunyikan."
+    "message": "Nama pengguna di jalur file disembunyikan."
   },
   "copy": {
     "message": "Salin"
@@ -367,5 +367,8 @@
   },
   "debugCopiedForReport": {
     "message": "Info debug disalin: tempelkan ke kolom Debug info."
+  },
+  "reportSteps": {
+    "message": "Klik «Laporkan di GitHub»: laporan bug terbuka dengan info di bawah sudah terisi. Jelaskan apa yang terjadi lalu kirim."
   }
 }
