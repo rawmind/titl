@@ -80,6 +80,9 @@
   "detectedLanguage": {
     "message": "$1 (đã nhận diện)"
   },
+  "detectedLanguageHint": {
+    "message": "Tính năng nhận diện có thể nhầm giữa các ngôn ngữ gần nhau, như tiếng Croatia và tiếng Serbia. Nếu sai, hãy chọn ngôn ngữ nói trong Cài đặt."
+  },
   "serbianScript": {
     "message": "Chữ viết tiếng Serbia"
   },
