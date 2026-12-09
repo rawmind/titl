@@ -1,0 +1,47 @@
+name: In-app issue
+description: Quick report from the Titl extension, no technical details needed
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting a problem. Debug info from the extension is already filled in below.
+
+        Security problems: please **don't** open a public issue, see [SECURITY.md](https://github.com/rawmind/titl/blob/master/SECURITY.md).
+
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you saw, including the exact text of any error message.
+      placeholder: Subtitles stopped after I skipped ahead in the video.
+    validations:
+      required: true
+
+  - type: input
+    id: video
+    attributes:
+      label: Video link
+      description: Optional. Helps reproduce the problem.
+      placeholder: https://www.youtube.com/watch?v=...
+
+  - type: textarea
+    id: debug
+    attributes:
+      label: Debug info
+      description: Filled in by the extension. User names in file paths are hidden.
+      value: |
+        <details>
+        <summary>Debug info</summary>
+
+        ```text
+        Paste here
+        ```
+
+        </details>
+
+  - type: textarea
+    id: extra
+    attributes:
+      label: Anything else
+      description: Screenshots or a screen recording help. Drag files here to attach them.
