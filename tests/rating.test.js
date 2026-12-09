@@ -2,11 +2,13 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   RATING_AFTER_SESSIONS,
+  RATING_RETRY_SESSIONS,
   RATING_MIN_SESSION_MS,
   countSession,
   MAX_REPORT_URL,
   feedbackUrl,
   finish,
+  reported,
   reviewsUrl,
   shouldAsk,
 } from '../src/rating.js';
@@ -51,4 +53,17 @@ test('report carries debug info in the form\'s folded block', () => {
   assert.equal(url.searchParams.has('extra'), false);
   assert.equal(new URL(feedbackUrl('0.1.27')).searchParams.has('debug'), false);
   assert.ok(MAX_REPORT_URL <= 8192);
+});
+
+test('after a problem report it asks once more, later', () => {
+  const asked = sessions(RATING_AFTER_SESSIONS);
+  let rating = reported(asked);
+  assert.equal(shouldAsk(rating), false);
+  for (let i = 1; i < RATING_RETRY_SESSIONS; i += 1) rating = countSession(rating, RATING_MIN_SESSION_MS);
+  assert.equal(shouldAsk(rating), false);
+  rating = countSession(rating, RATING_MIN_SESSION_MS);
+  assert.equal(shouldAsk(rating), true);
+  assert.equal(shouldAsk(reported(rating)), false);
+  assert.equal(shouldAsk(countSession(reported(rating), RATING_MIN_SESSION_MS * 100)), false);
+  assert.equal(shouldAsk(finish(rating)), false);
 });

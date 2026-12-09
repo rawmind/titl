@@ -2,6 +2,8 @@ export const RATING_KEY = 'rating';
 export const RATING_AFTER_SESSIONS = 3;
 export const RATING_MIN_SESSION_MS = 2 * 60 * 1000;
 export const RATING_DONE = 'done';
+export const RATING_REPORTED = 'reported';
+export const RATING_RETRY_SESSIONS = 10;
 export const ISSUES_URL = 'https://github.com/rawmind/titl/issues/new';
 export const ISSUE_TEMPLATE = 'in_app_issue.yml';
 export const REPORT_HASH = 'report';
@@ -14,11 +16,19 @@ export function countSession(rating, durationMs) {
 }
 
 export function shouldAsk(rating) {
-  return rating?.status !== RATING_DONE && (rating?.sessions ?? 0) >= RATING_AFTER_SESSIONS;
+  if (rating?.status === RATING_DONE) return false;
+  const askAt = rating?.status === RATING_REPORTED ? rating.askAt : RATING_AFTER_SESSIONS;
+  return (rating?.sessions ?? 0) >= askAt;
 }
 
 export function finish(rating) {
   return { ...(rating ?? { sessions: 0 }), status: RATING_DONE };
+}
+
+export function reported(rating) {
+  if (rating?.status === RATING_REPORTED) return finish(rating);
+  const sessions = rating?.sessions ?? 0;
+  return { ...(rating ?? {}), sessions, status: RATING_REPORTED, askAt: sessions + RATING_RETRY_SESSIONS };
 }
 
 export function reviewsUrl() {
