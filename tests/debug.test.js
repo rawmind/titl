@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { browserFromBrands, browserName, describeLookahead, describeTiming, estimateBackend, formatDebugInfo, modelFor, modelInUse, modelName, serbianOffer } from '../src/debug.js';
+import { browserFromBrands, browserName, describeLookahead, describeTiming, estimateBackend, formatDebugInfo, hideUserNames, modelFor, modelInUse, modelName, serbianOffer } from '../src/debug.js';
 import { CROATIAN, SERBIAN } from '../src/settings.js';
 
 test('debug info is plain text, one section per block, empty values left out', () => {
@@ -128,4 +128,13 @@ test('the model in use comes from the running server when it was started for the
   assert.equal(modelInUse(helper, { ...running, status: 'idle' }, SERBIAN), 'small-sr-distill-v3-q8_0');
   assert.equal(modelInUse(helper, { ...running, serverModel: null }, SERBIAN), 'small-sr-distill-v3-q8_0');
   assert.equal(modelInUse(helper, null, SERBIAN), 'small-sr-distill-v3-q8_0');
+});
+
+test('debug info hides the user name in home folder paths', () => {
+  assert.equal(hideUserNames('model: /Users/jane/Library/Application Support/titl/ggml.bin'), 'model: ~/Library/Application Support/titl/ggml.bin');
+  assert.equal(hideUserNames('log: /home/jane/.local/share/titl/titl.log'), 'log: ~/.local/share/titl/titl.log');
+  assert.equal(hideUserNames('server: C:\\Users\\Jane Smith\\AppData\\Local\\titl\\whisper-server.exe'), 'server: %USERPROFILE%\\AppData\\Local\\titl\\whisper-server.exe');
+  assert.equal(hideUserNames('error: c:/Users/jane/AppData/x'), 'error: %USERPROFILE%/AppData/x');
+  assert.equal(hideUserNames('home: /Users/jane\nnext: C:\\Users\\jane'), 'home: ~\nnext: %USERPROFILE%');
+  assert.equal(hideUserNames('/usr/local/bin/titl and /opt/homebrew'), '/usr/local/bin/titl and /opt/homebrew');
 });

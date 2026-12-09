@@ -288,7 +288,7 @@
     "message": "Informations de débogage"
   },
   "debugHint": {
-    "message": "Joignez-les quand vous signalez un problème. Elles montrent des chemins de fichiers de cet ordinateur, qui peuvent contenir votre nom d'utilisateur."
+    "message": "Joignez-les quand vous signalez un problème. Les noms d'utilisateur dans les chemins de fichiers sont masqués."
   },
   "copy": {
     "message": "Copier"

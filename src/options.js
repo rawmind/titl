@@ -5,7 +5,7 @@ import { localizePage, t, uiLocale } from './i18n.js';
 import { translateWithLlm } from './llm.js';
 import { HOST_NAME, isServerUp } from './server.js';
 import { MAX_REPORT_URL, REPORT_HASH, feedbackUrl } from './rating.js';
-import { browserFromBrands, browserName, describeLookahead, describeTiming, estimateBackend, formatDebugInfo, modelInUse, modelName, SERBIAN_MODEL_LANGUAGES, serbianOffer } from './debug.js';
+import { browserFromBrands, browserName, describeLookahead, describeTiming, estimateBackend, formatDebugInfo, hideUserNames, modelInUse, modelName, SERBIAN_MODEL_LANGUAGES, serbianOffer } from './debug.js';
 
 const $ = (id) => document.getElementById(id);
 const INSTALL_TIMEOUT_MS = 60_000;
@@ -345,7 +345,7 @@ async function collectDebugInfo() {
     serverAnswers(state?.status === 'running' ? state.serverUrl : null),
   ]);
   const [[helper, translator, browser, answers], lookahead] = await Promise.all([slowDebugInfo, lookaheadInfo()]);
-  return formatDebugInfo([
+  return hideUserNames(formatDebugInfo([
     ['Titl', [['version', manifest.version], ['extension id', chrome.runtime.id], ['interface language', uiLocale()]]],
     ['Browser', [['browser', browser], ['system', `${platform.os} ${platform.arch}`]]],
     ['Settings', [
@@ -362,7 +362,7 @@ async function collectDebugInfo() {
     ['Lookahead', describeLookahead(state, lookahead)],
     ["Chrome's translator", [['availability', translator]]],
     ['Last errors', describeErrors(errors)],
-  ]);
+  ]));
 }
 
 let debugTimer = null;

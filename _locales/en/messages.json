@@ -288,7 +288,7 @@
     "message": "Debug info"
   },
   "debugHint": {
-    "message": "Include this when you report a problem. It shows file paths on this computer, which may contain your user name."
+    "message": "Include this when you report a problem. User names in file paths are hidden."
   },
   "copy": {
     "message": "Copy"

@@ -288,7 +288,7 @@
     "message": "Informações de depuração"
   },
   "debugHint": {
-    "message": "Inclua isto ao relatar um problema. Mostra caminhos de arquivos deste computador, que podem conter seu nome de usuário."
+    "message": "Inclua isto ao relatar um problema. Os nomes de usuário nos caminhos de arquivo ficam ocultos."
   },
   "copy": {
     "message": "Copiar"

@@ -288,7 +288,7 @@
     "message": "Hata ayıklama bilgisi"
   },
   "debugHint": {
-    "message": "Bir sorun bildirirken bunu ekleyin. Bu bilgisayardaki dosya yollarını gösterir; bunlar kullanıcı adınızı içerebilir."
+    "message": "Bir sorun bildirirken bunu ekleyin. Dosya yollarındaki kullanıcı adları gizlenir."
   },
   "copy": {
     "message": "Kopyala"

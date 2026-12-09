@@ -288,7 +288,7 @@
     "message": "Informacije za otklanjanje grešaka"
   },
   "debugHint": {
-    "message": "Priložite ovo kada prijavljujete problem. Prikazuje putanje do datoteka na ovom računaru, koje mogu sadržati vaše korisničko ime."
+    "message": "Priložite ovo kada prijavljujete problem. Korisnička imena u putanjama do datoteka su sakrivena."
   },
   "copy": {
     "message": "Kopiraj"

@@ -1,5 +1,15 @@
 import { CROATIAN, MODE, SERBIAN } from './settings.js';
 
+const HOME_PATHS = [
+  [/[A-Za-z]:\\(?:Users|Documents and Settings)\\[^\\\r\n]+?(?=\\|$)/gim, '%USERPROFILE%'],
+  [/[A-Za-z]:\/(?:Users|Documents and Settings)\/[^/\r\n]+?(?=\/|$)/gim, '%USERPROFILE%'],
+  [/\/(?:Users|home)\/[^/\s]+/g, '~'],
+];
+
+export function hideUserNames(text) {
+  return HOME_PATHS.reduce((out, [pattern, replacement]) => out.replace(pattern, replacement), text);
+}
+
 export function formatDebugInfo(sections) {
   return sections
     .map(([title, rows]) => {

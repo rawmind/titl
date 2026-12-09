@@ -288,7 +288,7 @@
     "message": "Thông tin gỡ lỗi"
   },
   "debugHint": {
-    "message": "Hãy đính kèm thông tin này khi báo lỗi. Nó hiển thị đường dẫn tệp trên máy tính này, có thể chứa tên người dùng của bạn."
+    "message": "Hãy đính kèm khi báo lỗi. Tên người dùng trong đường dẫn tệp được ẩn."
   },
   "copy": {
     "message": "Sao chép"
