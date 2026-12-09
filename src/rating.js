@@ -32,8 +32,8 @@ export function debugBlock(debug) {
 }
 
 export function feedbackUrl(version, browser, system, debug) {
-  const details = [`Titl extension ${version}`, browser, system].filter(Boolean).join(' · ');
-  const params = new URLSearchParams({ template: ISSUE_TEMPLATE, extra: details });
+  const params = new URLSearchParams({ template: ISSUE_TEMPLATE });
   if (debug) params.set('debug', debugBlock(debug));
+  else params.set('extra', [`Titl extension ${version}`, browser, system].filter(Boolean).join(' · '));
   return `${ISSUES_URL}?${params}`;
 }

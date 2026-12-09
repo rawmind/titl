@@ -48,6 +48,7 @@ test('report carries debug info in the form\'s folded block', () => {
   const url = new URL(feedbackUrl('0.1.27', 'Chrome 131', 'mac arm', '[Titl]\nversion: 0.1.27'));
   const debug = url.searchParams.get('debug');
   assert.match(debug, /^<details>\n<summary>Debug info<\/summary>\n\n```text\n\[Titl\]\nversion: 0\.1\.27\n```\n\n<\/details>\n$/);
+  assert.equal(url.searchParams.has('extra'), false);
   assert.equal(new URL(feedbackUrl('0.1.27')).searchParams.has('debug'), false);
   assert.ok(MAX_REPORT_URL <= 8192);
 });
