@@ -5,7 +5,15 @@ const SITE_LANGUAGES = {
 
 export const OS_ANCHORS = { mac: 'installation_macos', win: 'installation_windows', linux: 'installation_linux' };
 
-export function installUrl(homepage, locale, os) {
+function pageUrl(homepage, locale) {
   const slug = SITE_LANGUAGES[String(locale ?? '').toLowerCase().split(/[-_]/)[0]];
-  return `${homepage}${slug ? `${slug}/` : ''}#${OS_ANCHORS[os] ?? 'install'}`;
+  return `${homepage}${slug ? `${slug}/` : ''}`;
+}
+
+export function installUrl(homepage, locale, os) {
+  return `${pageUrl(homepage, locale)}#${OS_ANCHORS[os] ?? 'install'}`;
+}
+
+export function uninstallUrl(homepage, locale, { version, os }) {
+  return `${pageUrl(homepage, locale)}uninstalled/#${new URLSearchParams({ version, os, lang: locale })}`;
 }

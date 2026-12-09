@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import { RATING_KEY, RATING_MIN_SESSION_MS } from '../src/rating.js';
 import { MODE } from '../src/settings.js';
 
-const listeners = { message: [], removed: [] };
+const listeners = { message: [], removed: [], installed: [], startup: [] };
+const uninstallUrls = [];
 const openTabs = new Set();
 const areas = { session: {}, local: {} };
 const storage = (name) => ({
@@ -16,8 +17,11 @@ globalThis.chrome = {
   storage: { session: storage('session'), local: storage('local') },
   runtime: {
     onMessage: event(listeners.message),
-    onInstalled: event([]),
-    onStartup: event([]),
+    onInstalled: event(listeners.installed),
+    onStartup: event(listeners.startup),
+    getManifest: () => ({ version: '1.2.3', homepage_url: 'https://example.test/titl/' }),
+    getPlatformInfo: async () => ({ os: 'win' }),
+    setUninstallURL: async (url) => uninstallUrls.push(url),
     getContexts: async () => [],
     sendMessage: async () => {},
   },
@@ -32,6 +36,7 @@ globalThis.chrome = {
     sendMessage: async () => {},
     query: async () => [],
   },
+  i18n: { getUILanguage: () => 'ru' },
   tabGroups: { query: async () => [] },
   offscreen: { closeDocument: async () => {}, createDocument: async () => {} },
   scripting: { executeScript: async () => [], insertCSS: async () => {} },
@@ -73,4 +78,12 @@ test('a short session does not count', async () => {
 
 test('several stops at once still count the session once', async () => {
   assert.equal((await stopAfter({}, 3)).sessions, 1);
+});
+
+test('the uninstall page is set on install, update and browser start', async () => {
+  for (const list of [listeners.installed, listeners.startup]) {
+    uninstallUrls.length = 0;
+    for (const fn of list) await fn();
+    assert.deepEqual(uninstallUrls, ['https://example.test/titl/ru/uninstalled/#version=1.2.3&os=win&lang=ru']);
+  }
 });

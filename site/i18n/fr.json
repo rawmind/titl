@@ -109,5 +109,20 @@
   "consentText": "Ce site utilise Google Analytics pour compter les visites et les clics, uniquement si vous l'acceptez. L'extension Titl elle-même ne vous suit jamais.",
   "consentAccept": "Autoriser",
   "consentDecline": "Refuser",
-  "cookieSettings": "Paramètres des cookies"
+  "cookieSettings": "Paramètres des cookies",
+  "unTitle": "Nous regrettons votre départ",
+  "unQuestion": "Pourquoi avez-vous supprimé Titl ?",
+  "unHelper": "Je ne pensais pas devoir installer un autre programme",
+  "unSetup": "Je n'ai pas réussi à le faire fonctionner",
+  "unQuality": "Les sous-titres ou la traduction n'étaient pas assez bons",
+  "unSlow": "C'était trop lent sur mon ordinateur",
+  "unDone": "Je n'en ai plus besoin",
+  "unOther": "Autre raison",
+  "unDetails": "Autre chose à nous dire ? (facultatif)",
+  "unPrivacy": "Nous ne demandons ni votre nom ni votre e-mail. Votre réponse est enregistrée dans Google Forms : n'y mettez pas d'informations personnelles.",
+  "unShared": "La version de Titl, votre système d'exploitation et la langue du navigateur sont envoyés avec votre réponse.",
+  "unSend": "Envoyer",
+  "unThanks": "Merci ! Votre réponse nous aide à améliorer Titl.",
+  "unFailed": "Impossible d'envoyer votre réponse. Veuillez réessayer.",
+  "unHelp": "Besoin d'aide pour faire fonctionner Titl ? Écrivez à <a href=\"mailto:titl@devs.team\">titl@devs.team</a>."
 }

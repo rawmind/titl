@@ -3,6 +3,8 @@ import { LookaheadSession } from './lookahead.js';
 import { resolveServer } from './server.js';
 import { translateWithLlm } from './llm.js';
 import { pushError } from './errors.js';
+import { uiLocale } from './i18n.js';
+import { uninstallUrl } from './site.js';
 import { RATING_KEY, countSession, sessionCounts } from './rating.js';
 
 const OFFSCREEN_URL = 'src/offscreen.html';
@@ -293,5 +295,15 @@ async function closeStrayLookaheadTabs() {
   }
 }
 
-chrome.runtime.onInstalled.addListener(() => closeStrayLookaheadTabs().catch(() => {}));
-chrome.runtime.onStartup.addListener(() => closeStrayLookaheadTabs().catch(() => {}));
+async function setUninstallPage() {
+  const { version, homepage_url: homepage } = chrome.runtime.getManifest();
+  const { os } = await chrome.runtime.getPlatformInfo();
+  await chrome.runtime.setUninstallURL(uninstallUrl(homepage, uiLocale(), { version, os }));
+}
+
+function onBrowserReady() {
+  return Promise.allSettled([closeStrayLookaheadTabs(), setUninstallPage()]);
+}
+
+chrome.runtime.onInstalled.addListener(onBrowserReady);
+chrome.runtime.onStartup.addListener(onBrowserReady);

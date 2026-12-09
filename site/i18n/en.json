@@ -109,5 +109,20 @@
   "consentText": "This site uses Google Analytics to count visits and clicks, only if you agree. The Titl extension itself never tracks you.",
   "consentAccept": "Allow",
   "consentDecline": "Decline",
-  "cookieSettings": "Cookie settings"
+  "cookieSettings": "Cookie settings",
+  "unTitle": "Sorry to see you go",
+  "unQuestion": "Why did you remove Titl?",
+  "unHelper": "I didn't expect to install a separate program",
+  "unSetup": "I couldn't get it working",
+  "unQuality": "The subtitles or translation weren't good enough",
+  "unSlow": "It was too slow on my computer",
+  "unDone": "I don't need it any more",
+  "unOther": "Something else",
+  "unDetails": "Anything else you'd like to tell us? (optional)",
+  "unPrivacy": "We don't ask for your name or email. Your answer is stored in Google Forms, so please leave out personal details.",
+  "unShared": "Titl's version, your operating system and your browser's language are sent with your answer.",
+  "unSend": "Send",
+  "unThanks": "Thank you! Your answer helps make Titl better.",
+  "unFailed": "Couldn't send your answer. Please try again.",
+  "unHelp": "Need help getting Titl to work? Email <a href=\"mailto:titl@devs.team\">titl@devs.team</a>."
 }

@@ -109,5 +109,20 @@
   "consentText": "本网站仅在你同意后使用 Google Analytics 统计访问量和点击。Titl 扩展本身从不跟踪你。",
   "consentAccept": "允许",
   "consentDecline": "拒绝",
-  "cookieSettings": "Cookie 设置"
+  "cookieSettings": "Cookie 设置",
+  "unTitle": "很遗憾您要离开",
+  "unQuestion": "您为什么移除 Titl？",
+  "unHelper": "没想到还要安装另一个程序",
+  "unSetup": "我没能让它正常运行",
+  "unQuality": "字幕或翻译的质量不够好",
+  "unSlow": "在我的电脑上太慢了",
+  "unDone": "我不再需要它了",
+  "unOther": "其他原因",
+  "unDetails": "还有什么想告诉我们的吗？（可选）",
+  "unPrivacy": "我们不会询问您的姓名或邮箱。您的回答会保存在 Google 表单中，请不要填写个人信息。",
+  "unShared": "Titl 的版本、您的操作系统和浏览器语言会随回答一起发送。",
+  "unSend": "发送",
+  "unThanks": "谢谢！您的回答会帮助 Titl 变得更好。",
+  "unFailed": "未能发送您的回答，请重试。",
+  "unHelp": "需要帮助才能让 Titl 运行？请发邮件至 <a href=\"mailto:titl@devs.team\">titl@devs.team</a>。"
 }

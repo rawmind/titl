@@ -109,5 +109,20 @@
   "consentText": "Bu site ziyaretleri ve tıklamaları saymak için yalnızca siz kabul ederseniz Google Analytics kullanır. Titl eklentisinin kendisi sizi asla takip etmez.",
   "consentAccept": "İzin ver",
   "consentDecline": "Reddet",
-  "cookieSettings": "Çerez ayarları"
+  "cookieSettings": "Çerez ayarları",
+  "unTitle": "Gitmenize üzüldük",
+  "unQuestion": "Titl'i neden kaldırdınız?",
+  "unHelper": "Ayrı bir program yüklemem gerektiğini beklemiyordum",
+  "unSetup": "Çalıştıramadım",
+  "unQuality": "Altyazılar veya çeviri yeterince iyi değildi",
+  "unSlow": "Bilgisayarımda çok yavaştı",
+  "unDone": "Artık ihtiyacım yok",
+  "unOther": "Başka bir neden",
+  "unDetails": "Eklemek istediğiniz bir şey var mı? (isteğe bağlı)",
+  "unPrivacy": "Adınızı veya e-postanızı sormuyoruz. Yanıtınız Google Formlar'da saklanır, bu yüzden lütfen kişisel bilgi yazmayın.",
+  "unShared": "Yanıtınızla birlikte Titl sürümü, işletim sisteminiz ve tarayıcınızın dili de gönderilir.",
+  "unSend": "Gönder",
+  "unThanks": "Teşekkürler! Yanıtınız Titl'i geliştirmemize yardımcı olur.",
+  "unFailed": "Yanıtınız gönderilemedi. Lütfen tekrar deneyin.",
+  "unHelp": "Titl'i çalıştırmak için yardıma mı ihtiyacınız var? <a href=\"mailto:titl@devs.team\">titl@devs.team</a> adresine yazın."
 }
