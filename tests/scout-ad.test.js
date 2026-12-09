@@ -425,6 +425,10 @@ test('a refused return to the video after the ad is tried again on the next repo
   await tick();
   assert.deepEqual(calls, [['tab', MAIN_TAB, { active: true }], TUCKED]);
   assert.equal(session.scoutShown, false);
+  assert.equal(session.returnPending, false);
+  session.onScoutState(scoutState(false));
+  await tick();
+  assert.deepEqual(calls, [['tab', MAIN_TAB, { active: true }], TUCKED]);
 });
 
 test('a refused return is not retried after the session stops', async () => {
@@ -539,16 +543,24 @@ test('Titl\'s own group is reused on the next tuck-away', async () => {
   assert.deepEqual(calls.at(-1), ['group', 8, { title: 'Titl', color: 'grey', collapsed: true }]);
 });
 
-const holdNextActivation = () => {
+const holdActivation = () => {
   const realUpdate = chrome.tabs.update;
-  let refuse;
-  chrome.tabs.update = () => {
+  const held = {};
+  chrome.tabs.update = (tabId, props) => {
     chrome.tabs.update = realUpdate;
     return new Promise((resolve, reject) => {
-      refuse = () => reject(new Error('Tabs cannot be edited right now (user may be dragging a tab).'));
+      held.accept = () => {
+        calls.push(['tab', tabId, props]);
+        resolve();
+      };
+      held.refuse = () => reject(new Error('Tabs cannot be edited right now (user may be dragging a tab).'));
     });
   };
-  return () => refuse();
+  return held;
+};
+const holdNextActivation = () => {
+  const held = holdActivation();
+  return () => held.refuse();
 };
 
 test('switching to another tab while the return to the video is refused leaves the user there', async () => {
@@ -641,4 +653,101 @@ test('a pending tuck-away is not retried after the session stops', async (t) => 
   }
   assert.equal(tuckAttempts, HIDE_SCOUT_ATTEMPTS);
   assert.deepEqual(calls, []);
+});
+
+const reopen = async (session) => {
+  session.onScoutState({ ...scoutState(true), skippable: true });
+  await session.showScout();
+};
+
+test('a pending tuck-away waits while a refused return still has the user on the Titl tab', async (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  const session = await shownSession();
+  failingTuck(1);
+  try {
+    session.onTabActivated(MAIN_TAB);
+    await tick();
+    assert.equal(tuckAttempts, 1);
+    await reopen(session);
+    calls.length = 0;
+    refuseNextActivation();
+    adEnds(session);
+    await tick();
+    assert.equal(session.returnPending, true);
+    await runRetries(t);
+    session.onScoutState({ ...scoutState(true), skippable: true });
+    await runRetries(t);
+  } finally {
+    restoreTuck();
+  }
+  assert.deepEqual(calls, []);
+  assert.equal(tuckAttempts, 1);
+});
+
+test('a second return is not started while one is still in flight', async () => {
+  const session = await shownSession();
+  const held = holdActivation();
+  adEnds(session);
+  await reopen(session);
+  calls.length = 0;
+  adEnds(session);
+  await tick();
+  assert.deepEqual(calls, []);
+  held.refuse();
+  await tick();
+  assert.equal(session.returnPending, true);
+});
+
+test('the video tab\'s own activation during a return is not taken as the user leaving next time', async () => {
+  const session = await shownSession();
+  session.windowId = 1;
+  const first = holdActivation();
+  adEnds(session);
+  session.onTabActivated(MAIN_TAB, 1);
+  first.accept();
+  await tick();
+  await reopen(session);
+  calls.length = 0;
+  refuseNextActivation();
+  adEnds(session);
+  await tick();
+  assert.equal(session.returnPending, true);
+  assert.deepEqual(calls, []);
+});
+
+test('a failed open of the Titl tab keeps a refused return pending', async () => {
+  const session = await shownSession();
+  refuseNextActivation();
+  adEnds(session);
+  await tick();
+  session.onScoutState({ ...scoutState(true), skippable: true });
+  const realGet = chrome.tabs.get;
+  chrome.tabs.get = async () => {
+    chrome.tabs.get = realGet;
+    throw new Error('No tab with id: 2.');
+  };
+  await assert.rejects(session.showScout(), /No tab/);
+  assert.equal(session.returnPending, true);
+});
+
+test('a tuck-away that succeeds gets fresh retries for a request made meanwhile', async (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  const session = await shownSession();
+  let attempts = 0;
+  groupUpdate = async (groupId, props) => {
+    if (!props.collapsed) return calls.push(['group', groupId, props]);
+    attempts++;
+    if (attempts === HIDE_SCOUT_ATTEMPTS) {
+      session.tuckScout();
+      return calls.push(['group', groupId, props]);
+    }
+    throw new Error('Tabs cannot be edited right now (user may be dragging a tab).');
+  };
+  try {
+    session.onTabActivated(MAIN_TAB);
+    await runRetries(t, HIDE_SCOUT_ATTEMPTS * 3);
+  } finally {
+    restoreTuck();
+  }
+  assert.equal(attempts, HIDE_SCOUT_ATTEMPTS * 2);
 });

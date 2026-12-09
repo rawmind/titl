@@ -242,7 +242,7 @@ export class LookaheadSession {
     this.tucking = true;
     try {
       let failures = 0;
-      while (this.tuckPending && !this.stopped && !this.scoutShown) {
+      while (this.tuckPending && !this.stopped && !this.scoutShown && !this.returnPending) {
         this.tuckPending = false;
         try {
           await this.hideScout();
@@ -262,6 +262,7 @@ export class LookaheadSession {
   }
 
   async returnToMain() {
+    if (this.returning) return;
     this.scoutShown = false;
     this.returnPending = false;
     this.returning = true;
@@ -286,13 +287,13 @@ export class LookaheadSession {
   async showScout() {
     if (this.scoutTabId == null || !this.scoutAd) return;
     this.scoutShown = true;
-    this.returnPending = false;
     this.focusReturned = true;
     try {
       const tab = await chrome.tabs.get(this.scoutTabId);
       if (this.groupId != null && tab.groupId === this.groupId) await chrome.tabGroups.update(this.groupId, { collapsed: false }).catch(() => {});
       await chrome.tabs.update(this.scoutTabId, { active: true });
       this.stats.scoutOpens++;
+      this.returnPending = false;
     } catch (err) {
       this.scoutShown = false;
       throw err;
