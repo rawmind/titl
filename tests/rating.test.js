@@ -2,6 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   RATING_AFTER_SESSIONS,
+  RATING_MIN_DAYS,
   RATING_RETRY_SESSIONS,
   RATING_MIN_SESSION_MS,
   countSession,
@@ -13,7 +14,9 @@ import {
   shouldAsk,
 } from '../src/rating.js';
 
-const sessions = (n) => Array.from({ length: n }).reduce((r) => countSession(r, RATING_MIN_SESSION_MS), undefined);
+const DAY = 24 * 60 * 60 * 1000;
+const START = new Date(2026, 11, 1, 20, 0).getTime();
+const sessions = (n, spacing = DAY) => Array.from({ length: n }).reduce((r, _, i) => countSession(r, RATING_MIN_SESSION_MS, START + i * spacing), undefined);
 
 test('asks only after enough real sessions', () => {
   assert.equal(shouldAsk(undefined), false);
@@ -66,4 +69,12 @@ test('after a problem report it asks once more, later', () => {
   assert.equal(shouldAsk(reported(rating)), false);
   assert.equal(shouldAsk(countSession(reported(rating), RATING_MIN_SESSION_MS * 100)), false);
   assert.equal(shouldAsk(finish(rating)), false);
+});
+
+test('needs sessions on at least two different days', () => {
+  const sameEvening = sessions(10, 10 * 60 * 1000);
+  assert.equal(sameEvening.days.length, 1);
+  assert.equal(shouldAsk(sameEvening), false);
+  assert.equal(shouldAsk(countSession(sameEvening, RATING_MIN_SESSION_MS, START + DAY)), true);
+  assert.equal(sessions(30).days.length, RATING_MIN_DAYS);
 });

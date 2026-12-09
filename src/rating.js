@@ -1,5 +1,6 @@
 export const RATING_KEY = 'rating';
 export const RATING_AFTER_SESSIONS = 3;
+export const RATING_MIN_DAYS = 2;
 export const RATING_MIN_SESSION_MS = 2 * 60 * 1000;
 export const RATING_DONE = 'done';
 export const RATING_REPORTED = 'reported';
@@ -9,16 +10,22 @@ export const ISSUE_TEMPLATE = 'in_app_issue.yml';
 export const REPORT_HASH = 'report';
 export const STORE_ID = 'bpapgchpopccpbgbkfldmdmfmddgoeme';
 
-export function countSession(rating, durationMs) {
+export function localDay(now) {
+  const d = new Date(now);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+
+export function countSession(rating, durationMs, now = Date.now()) {
   const current = rating ?? { sessions: 0 };
   if (current.status === RATING_DONE || !(durationMs >= RATING_MIN_SESSION_MS)) return current;
-  return { ...current, sessions: (current.sessions ?? 0) + 1 };
+  const days = [...new Set([...(current.days ?? []), localDay(now)])].slice(-RATING_MIN_DAYS);
+  return { ...current, sessions: (current.sessions ?? 0) + 1, days };
 }
 
 export function shouldAsk(rating) {
   if (rating?.status === RATING_DONE) return false;
-  const askAt = rating?.status === RATING_REPORTED ? rating.askAt : RATING_AFTER_SESSIONS;
-  return (rating?.sessions ?? 0) >= askAt;
+  if (rating?.status === RATING_REPORTED) return (rating.sessions ?? 0) >= rating.askAt;
+  return (rating?.sessions ?? 0) >= RATING_AFTER_SESSIONS && (rating?.days?.length ?? 0) >= RATING_MIN_DAYS;
 }
 
 export function finish(rating) {
