@@ -311,6 +311,7 @@ test('the next video waiting on an ad also offers the link', async () => {
   page.send({ type: 'scout-ad', ad: true, skippable: true });
   assert.equal(page.badge(), 'preparingDuringAd');
   assert.equal(page.skipLink().hidden, false);
+  assert.equal(page.overlayRaised(), true);
 });
 
 test('no link before YouTube offers skipping', async () => {
