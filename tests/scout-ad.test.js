@@ -77,3 +77,14 @@ test('Skip ad from the main tab presses skip only in the hidden tab, and only du
   const commands = sent.filter(([, msg]) => msg.type === 'scout-cmd');
   assert.deepEqual(commands, [[SCOUT_TAB, { type: 'scout-cmd', skipAd: true }]]);
 });
+
+test('after Skip ad the hidden tab state is reported again at once', () => {
+  sent.length = 0;
+  const session = new LookaheadSession(MAIN_TAB, DEFAULTS);
+  session.videoId = 'v';
+  session.scoutTabId = 2;
+  session.onScoutState({ ...scoutState(true), skippable: true });
+  session.skipAd();
+  session.onScoutState({ ...scoutState(true), skippable: true });
+  assert.equal(adMessages().length, 2);
+});

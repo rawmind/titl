@@ -237,7 +237,8 @@
     }
   }
 
-  const skipButton = () => document.querySelector(SKIP_BUTTONS);
+  const visible = (el) => el.checkVisibility?.() ?? el.offsetParent !== null;
+  const skipButton = () => [...document.querySelectorAll(SKIP_BUTTONS)].find(visible);
 
   function skipAd() {
     skipButton()?.click();

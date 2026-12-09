@@ -55,6 +55,7 @@
   let scoutAdAt = 0;
   let scoutSkipsAds = false;
   let scoutSkippable = false;
+  let skipRequested = false;
 
   let revealed = false;
   let hintEl = null;
@@ -125,11 +126,11 @@
       skipLinkEl.addEventListener('click', (e) => {
         e.preventDefault();
         e.stopPropagation();
-        scoutSkippable = false;
+        skipRequested = true;
         sendToBackground({ type: 'skip-scout-ad' });
         updateBadge();
       });
-      for (const type of ['pointerdown', 'mousedown', 'dblclick']) skipLinkEl.addEventListener(type, (e) => e.stopPropagation());
+      for (const type of ['pointerdown', 'mousedown', 'dblclick', 'keydown', 'keyup', 'keypress']) skipLinkEl.addEventListener(type, (e) => e.stopPropagation());
       badgeEl.append(badgeTextEl, skipLinkEl);
       root.append(badgeEl, box);
     }
@@ -252,7 +253,7 @@
     const note = waiting ? '' : translationNotice || statusText || scoutAdNote();
     const text = waiting ? t(adInTitlTab() ? 'preparingDuringAd' : 'preparingSubtitles') : note;
     const aboutAd = waiting ? adInTitlTab() : Boolean(note) && note === scoutAdNote();
-    const canSkip = aboutAd && scoutSkippable && !scoutSkipsAds;
+    const canSkip = aboutAd && scoutSkippable && !scoutSkipsAds && !skipRequested;
     if (badgeTextEl.textContent !== text) badgeTextEl.textContent = text;
     if (skipLinkEl.hidden === canSkip) skipLinkEl.hidden = !canSkip;
     badgeEl.classList.toggle('ct-visible', Boolean(text));
@@ -684,6 +685,7 @@
     scoutAd = false;
     scoutAdAt = 0;
     scoutSkippable = false;
+    skipRequested = false;
     liveOriginal = liveTranslation = statusText = translationNotice = '';
     liveHistory = [];
     resizeObserver?.disconnect();
@@ -723,6 +725,7 @@
         scoutAdAt = Date.now();
         scoutSkipsAds = Boolean(msg.skipAds);
         scoutSkippable = Boolean(msg.skippable);
+        skipRequested = false;
         updateBadge();
         break;
       case 'language':

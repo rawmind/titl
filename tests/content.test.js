@@ -334,3 +334,28 @@ test('no Skip ad link next to an error message', async () => {
   page.tick();
   assert.equal(page.skipLink().hidden, true);
 });
+
+test('after pressing Skip ad the note stays the same and the link returns for the next skippable ad', async () => {
+  const page = await watchingA();
+  cues(page, A, [[0, 20]]);
+  page.video.currentTime = 10;
+  page.send({ type: 'scout-ad', ad: true, skippable: true, skipAds: false });
+  page.tick();
+  page.skipLink().dispatchEvent(new Event('click'));
+  page.tick();
+  assert.equal(page.badge(), 'scoutAdLate');
+  assert.equal(page.skipLink().hidden, true);
+  page.send({ type: 'scout-ad', ad: true, skippable: true, skipAds: false });
+  page.tick();
+  assert.equal(page.skipLink().hidden, false);
+});
+
+test('keys pressed on the Skip ad link do not reach YouTube', async () => {
+  const page = await watchingA();
+  page.send({ type: 'scout-ad', ad: true, skippable: true, skipAds: false });
+  for (const type of ['keydown', 'keyup']) {
+    const event = new Event(type, { bubbles: true });
+    page.skipLink().dispatchEvent(event);
+    assert.equal(event.cancelBubble, true, type);
+  }
+});

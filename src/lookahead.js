@@ -226,7 +226,9 @@ export class LookaheadSession {
   }
 
   skipAd() {
-    if (this.scoutAd) this.command({ skipAd: true });
+    if (!this.scoutAd) return;
+    this.scoutAdSentAt = 0;
+    this.command({ skipAd: true });
   }
 
   command(cmd) {
