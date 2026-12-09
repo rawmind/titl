@@ -288,7 +288,7 @@
     "message": "Informations de débogage"
   },
   "debugHint": {
-    "message": "Les noms d'utilisateur dans les chemins de fichiers sont généralement masqués."
+    "message": "Vérifiez avant d'envoyer : les messages d'erreur peuvent contenir des chemins de fichiers."
   },
   "copy": {
     "message": "Copier"

@@ -288,7 +288,7 @@
     "message": "Info debug"
   },
   "debugHint": {
-    "message": "Nama pengguna di jalur file biasanya disembunyikan."
+    "message": "Periksa sebelum mengirim: pesan galat bisa berisi jalur file."
   },
   "copy": {
     "message": "Salin"

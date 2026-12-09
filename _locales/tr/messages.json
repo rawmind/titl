@@ -288,7 +288,7 @@
     "message": "Hata ayıklama bilgisi"
   },
   "debugHint": {
-    "message": "Dosya yollarındaki kullanıcı adları genellikle gizlenir."
+    "message": "Göndermeden önce kontrol edin: hata mesajları dosya yolları içerebilir."
   },
   "copy": {
     "message": "Kopyala"

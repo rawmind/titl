@@ -288,7 +288,7 @@
     "message": "调试信息"
   },
   "debugHint": {
-    "message": "文件路径中的用户名通常会被隐藏。"
+    "message": "发送前请检查：错误信息中可能包含文件路径。"
   },
   "copy": {
     "message": "复制"

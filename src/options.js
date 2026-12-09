@@ -5,7 +5,7 @@ import { localizePage, t, uiLocale } from './i18n.js';
 import { translateWithLlm } from './llm.js';
 import { HOST_NAME, isServerUp } from './server.js';
 import { CLIPBOARD_NOTE, FEEDBACK_EMAIL, RATING_KEY, RATING_REPORTED, REPORT_HASH, emailUrl, feedbackUrl, reportFits, reported } from './rating.js';
-import { browserFromBrands, browserName, describeLookahead, describeTiming, estimateBackend, formatDebugInfo, hideUserNames, modelInUse, modelName, SERBIAN_MODEL_LANGUAGES, serbianOffer } from './debug.js';
+import { browserFromBrands, browserName, describeLookahead, describeTiming, estimateBackend, fileName, formatDebugInfo, modelInUse, modelName, SERBIAN_MODEL_LANGUAGES, serbianOffer } from './debug.js';
 
 const $ = (id) => document.getElementById(id);
 const INSTALL_TIMEOUT_MS = 60_000;
@@ -305,15 +305,15 @@ function helperRows(helper, state) {
     ['helper build', helper.helper_arch && helper.helper_arch !== helper.arch ? `${helper.helper_arch} (emulated)` : null],
     ['runs on', helper.backend ?? (helper.version ? 'unknown (start subtitles once)' : estimateBackend(state?.timing))],
     ['threads', helper.threads],
-    ['whisper-server', helper.server],
-    ['model', helper.model],
+    ['whisper-server', fileName(helper.server)],
+    ['model', fileName(helper.model)],
     ['model for the spoken language', modelInUse(helper, state, $('language').value)],
     ['model the server last loaded', modelName(helper.server_model)],
     ['Serbian model', offer.model],
     ['Serbian model offer', offer.reason],
     ['extra flags', helper.args?.join(' ')],
     ['setup problem', helper.config_error],
-    ['log', helper.log],
+    ['log', fileName(helper.log)],
   ];
 }
 
@@ -345,7 +345,7 @@ async function collectDebugInfo() {
     serverAnswers(state?.status === 'running' ? state.serverUrl : null),
   ]);
   const [[helper, translator, browser, answers], lookahead] = await Promise.all([slowDebugInfo, lookaheadInfo()]);
-  return hideUserNames(formatDebugInfo([
+  return formatDebugInfo([
     ['Titl', [['version', manifest.version], ['extension id', chrome.runtime.id], ['interface language', uiLocale()]]],
     ['Browser', [['browser', browser], ['system', `${platform.os} ${platform.arch}`]]],
     ['Settings', [
@@ -362,7 +362,7 @@ async function collectDebugInfo() {
     ['Lookahead', describeLookahead(state, lookahead)],
     ["Chrome's translator", [['availability', translator]]],
     ['Last errors', describeErrors(errors)],
-  ]));
+  ]);
 }
 
 const LOADING = '…';
@@ -404,6 +404,14 @@ async function snoozeRating() {
 }
 
 async function reportIssue() {
+  try {
+    await openReport();
+  } catch (err) {
+    say($('copyResult'), t('errorPrefix', err?.message ?? err), false);
+  }
+}
+
+async function openReport() {
   const shown = $('debugText').textContent;
   const debug = shown && shown !== LOADING ? shown : await collectDebugInfo();
   const [{ os, arch }, browser] = await Promise.all([chrome.runtime.getPlatformInfo(), browserVersion()]);

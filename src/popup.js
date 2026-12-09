@@ -3,7 +3,7 @@ import { languageName, translationOptions } from './languages.js';
 import { localizePage, t, uiLocale } from './i18n.js';
 import { HELPER_MISSING, HOST_NAME } from './server.js';
 import { installUrl } from './site.js';
-import { REPORT_HASH, RATING_KEY, finish, reported, reviewsUrl, shouldAsk } from './rating.js';
+import { REPORT_HASH, RATING_KEY, finish, recentError, reported, reviewsUrl, shouldAsk } from './rating.js';
 
 localizePage();
 
@@ -140,6 +140,8 @@ async function closeRating(next = finish) {
 
 async function showRating(state) {
   if (state?.error) return;
+  const { errors } = await chrome.storage.session.get('errors');
+  if (recentError(errors)) return;
   const stored = (await chrome.storage.local.get(RATING_KEY))[RATING_KEY];
   if (shouldAsk(stored)) $('rate').hidden = false;
 }

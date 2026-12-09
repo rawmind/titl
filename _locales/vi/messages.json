@@ -288,7 +288,7 @@
     "message": "Thông tin gỡ lỗi"
   },
   "debugHint": {
-    "message": "Tên người dùng trong đường dẫn tệp thường được ẩn."
+    "message": "Hãy kiểm tra trước khi gửi: thông báo lỗi có thể chứa đường dẫn tệp."
   },
   "copy": {
     "message": "Sao chép"

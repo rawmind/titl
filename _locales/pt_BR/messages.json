@@ -288,7 +288,7 @@
     "message": "Informações de depuração"
   },
   "debugHint": {
-    "message": "Os nomes de usuário nos caminhos de arquivo geralmente ficam ocultos."
+    "message": "Confira antes de enviar: mensagens de erro podem conter caminhos de arquivo."
   },
   "copy": {
     "message": "Copiar"

@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {
   RATING_AFTER_SESSIONS,
   RATING_MIN_DAYS,
+  RATING_QUIET_AFTER_ERROR_MS,
   RATING_RETRY_SESSIONS,
   RATING_MIN_SESSION_MS,
   countSession,
@@ -11,7 +12,9 @@ import {
   CLIPBOARD_NOTE,
   codeFence,
   feedbackUrl,
+  recentError,
   reportFits,
+  sessionCounts,
   finish,
   reported,
   reviewsUrl,
@@ -117,4 +120,21 @@ test('long debug info falls back to a note about the clipboard', () => {
   assert.equal(note, `Titl extension 0.1.27 · Chrome 131 · mac arm\n\n${CLIPBOARD_NOTE}`);
   assert.equal(reportFits(feedbackUrl('0.1.27', null, null, 'x'.repeat(100))), true);
   assert.equal(reportFits(feedbackUrl('0.1.27', null, null, '/ '.repeat(3000))), false);
+});
+
+test('only healthy sessions count', () => {
+  const durationMs = RATING_MIN_SESSION_MS;
+  assert.equal(sessionCounts({ durationMs }), true);
+  assert.equal(sessionCounts({ durationMs, cues: 12, requests: 20, failures: 2 }), true);
+  assert.equal(sessionCounts({ durationMs: durationMs - 1 }), false);
+  assert.equal(sessionCounts({ durationMs, error: 'whisper-server is not running' }), false);
+  assert.equal(sessionCounts({ durationMs, cues: 0, requests: 20, failures: 0 }), false);
+  assert.equal(sessionCounts({ durationMs, cues: 3, requests: 20, failures: 15 }), false);
+});
+
+test('no prompt shortly after an error', () => {
+  const now = 1_000_000_000;
+  assert.equal(recentError(undefined, now), false);
+  assert.equal(recentError([{ at: now - RATING_QUIET_AFTER_ERROR_MS - 1 }], now), false);
+  assert.equal(recentError([{ at: now - 1000 }], now), true);
 });

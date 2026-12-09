@@ -288,7 +288,7 @@
     "message": "Debug info"
   },
   "debugHint": {
-    "message": "User names in file paths are usually hidden."
+    "message": "Check it before sending: error messages can contain file paths."
   },
   "copy": {
     "message": "Copy"

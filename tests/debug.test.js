@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { browserFromBrands, browserName, describeLookahead, describeTiming, estimateBackend, formatDebugInfo, hideUserNames, modelFor, modelInUse, modelName, serbianOffer } from '../src/debug.js';
-import { CROATIAN, SERBIAN } from '../src/settings.js';
+import { browserFromBrands, browserName, describeLookahead, describeTiming, estimateBackend, fileName, formatDebugInfo, modelFor, modelInUse, modelName, serbianOffer } from '../src/debug.js';
+import { CROATIAN, MODE, SERBIAN } from '../src/settings.js';
 
 test('debug info is plain text, one section per block, empty values left out', () => {
   const text = formatDebugInfo([
@@ -130,40 +130,16 @@ test('the model in use comes from the running server when it was started for the
   assert.equal(modelInUse(helper, null, SERBIAN), 'small-sr-distill-v3-q8_0');
 });
 
-test('debug info hides the user name in home folder paths', () => {
-  const cases = [
-    ['model: /Users/jane/Library/Application Support/titl/ggml.bin', 'model: ~/Library/Application Support/titl/ggml.bin'],
-    ['log: /home/jane/.local/share/titl/titl.log', 'log: ~/.local/share/titl/titl.log'],
-    ['server: C:\\Users\\Jane Smith\\AppData\\Local\\titl\\w.exe', 'server: %USERPROFILE%\\AppData\\Local\\titl\\w.exe'],
-    ['error: c:/Users/jane/AppData/x', 'error: %USERPROFILE%/AppData/x'],
-    ['json: "C:\\\\Users\\\\jane\\\\AppData"', 'json: "%USERPROFILE%\\\\AppData"'],
-    ['mixed C:\\Users/jane/x', 'mixed %USERPROFILE%/x'],
-    ['unc \\\\server\\Users\\jane\\x', 'unc %USERPROFILE%\\x'],
-    ['D:\\Profiles\\jane\\x', '%USERPROFILE%\\x'],
-    ['open C:\\Users\\jane: access denied', 'open %USERPROFILE%: access denied'],
-    ['/media/jane/disk/x', '/media/<user>/disk/x'],
-    ['/run/media/jane/disk', '/media/<user>/disk'],
-    ['~jane/x', '~/x'],
-    ['/users/jane/x', '~/x'],
-    ['url %2FUsers%2Fjane%2Fx', 'url ~%2Fx'],
-    ['/Users/Jane Smith/x', '~/x'],
-    ['file:///Users/jane/x', 'file://~/x'],
-    ['/home/jane and /home/bob/x', '~ and ~/x'],
-    ['home: /Users/jane\nnext: C:\\Users\\jane', 'home: ~\nnext: %USERPROFILE%'],
-  ];
-  for (const [input, expected] of cases) assert.equal(hideUserNames(input), expected, input);
-});
-
-test('paths and URLs that are not home folders stay as they are', () => {
-  for (const text of ['/usr/local/bin and /opt/homebrew', 'https://example.com/home/page/Users/list', 'C:\\Program Files\\titl', 'size ~3 MB']) {
-    assert.equal(hideUserNames(text), text);
-  }
+test('helper files are shown by file name only', () => {
+  assert.equal(fileName('/Users/jane/Library/Application Support/titl/ggml-base.bin'), 'ggml-base.bin');
+  assert.equal(fileName('C:\\Users\\Jane Smith\\AppData\\Local\\titl\\whisper-server.exe'), 'whisper-server.exe');
+  assert.equal(fileName(undefined), undefined);
 });
 
 test('debug info never includes the video id', () => {
   const now = 1_000_000;
   const rows = describeLookahead(
-    { mode: 'lookahead', status: 'running' },
+    { mode: MODE.LOOKAHEAD, status: 'running' },
     { startedAt: now, videoId: 'secret1', main: { time: 1, paused: false }, scout: { videoId: 'secret2', time: 2, paused: false }, scoutStates: 1, scoutAt: now, audioBlocks: 0, audioSec: 0, audioAt: null, cues: 0, seeks: 0 },
     now,
   );

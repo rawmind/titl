@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { RATING_KEY, RATING_MIN_SESSION_MS } from '../src/rating.js';
+import { MODE } from '../src/settings.js';
 
 const listeners = { message: [], removed: [] };
 const openTabs = new Set();
@@ -25,7 +26,7 @@ globalThis.chrome = {
     onUpdated: event([]),
     remove: async (tabId) => {
       if (!openTabs.delete(tabId)) throw new Error(`No tab with id: ${tabId}`);
-      await Promise.all(listeners.removed.map((fn) => fn(tabId)));
+      for (const fn of listeners.removed) setTimeout(() => fn(tabId));
     },
     sendMessage: async () => {},
     query: async () => [],
@@ -44,11 +45,14 @@ const send = (msg) =>
     listeners.message[0]({ target: 'background', ...msg }, {}, resolve);
   });
 
-async function stopAfter(state) {
+async function stopAfter(state, stops = 1) {
   areas.local = {};
   openTabs.add(1).add(2);
-  areas.session.state = { tabId: 1, scoutTabId: 2, mode: 'lookahead', status: 'running', startedAt: Date.now() - RATING_MIN_SESSION_MS * 2, ...state };
-  await send({ type: 'stop' });
+  areas.session.state = { tabId: 1, scoutTabId: 2, mode: MODE.LOOKAHEAD, status: 'running', startedAt: Date.now() - RATING_MIN_SESSION_MS * 2, ...state };
+  await Promise.all(Array.from({ length: stops }, () => send({ type: 'stop' })));
+  await new Promise((resolve) => {
+    setTimeout(resolve, 20);
+  });
   return areas.local[RATING_KEY];
 }
 
@@ -64,4 +68,8 @@ test('a session that ended with an error does not count', async () => {
 
 test('a short session does not count', async () => {
   assert.equal(await stopAfter({ startedAt: Date.now() - 1000 }), undefined);
+});
+
+test('several stops at once still count the session once', async () => {
+  assert.equal((await stopAfter({}, 3)).sessions, 1);
 });

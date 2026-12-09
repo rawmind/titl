@@ -3,7 +3,7 @@ import { LookaheadSession } from './lookahead.js';
 import { resolveServer } from './server.js';
 import { translateWithLlm } from './llm.js';
 import { pushError } from './errors.js';
-import { RATING_KEY, countSession } from './rating.js';
+import { RATING_KEY, countSession, sessionCounts } from './rating.js';
 
 const OFFSCREEN_URL = 'src/offscreen.html';
 
@@ -139,9 +139,25 @@ async function recordSession(durationMs) {
   if (next !== stored) await chrome.storage.local.set({ [RATING_KEY]: next });
 }
 
-async function stop(record = true) {
+function sessionStats() {
+  if (!lookahead) return {};
+  const { requests, failures } = lookahead.transcriber.stats;
+  return { cues: lookahead.stats.cues, requests, failures };
+}
+
+let stopping = null;
+
+function stop(record = true) {
+  stopping ??= stopSession(record).finally(() => {
+    stopping = null;
+  });
+  return stopping;
+}
+
+async function stopSession(record) {
   const { tabId, scoutTabId, status, startedAt, error } = await getState();
-  const sessionMs = status === 'running' && startedAt && !error ? Date.now() - startedAt : null;
+  const durationMs = startedAt ? Date.now() - startedAt : null;
+  const counts = record && status === 'running' && sessionCounts({ durationMs, error, ...sessionStats() });
   if (startedAt) await setState({ startedAt: null });
   lookahead?.stop();
   lookahead = null;
@@ -154,7 +170,7 @@ async function stop(record = true) {
   }
   await setState({ tabId: null, scoutTabId: null, mode: null, language: null, status: 'idle', startedAt: null, lag: 0, delayed: false, error: null });
   await sendToTab(tabId, { type: 'overlay-stop' });
-  if (record && sessionMs != null) await recordSession(sessionMs);
+  if (counts) await recordSession(durationMs);
 }
 
 async function restart() {

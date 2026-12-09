@@ -1,18 +1,5 @@
 import { CROATIAN, MODE, SERBIAN } from './settings.js';
 
-const HOME_PATHS = [
-  [/(?:(?<![A-Za-z])[A-Za-z]:|\\\\[^\\/\s]+)[\\/]+(?:Users|Documents and Settings|Profiles)[\\/]+[^\\/\r\n:"'<>|,;)\]]+?(?=[\\/\r\n:"'<>|,;)\]]|$)/gim, '%USERPROFILE%'],
-  [/(?<=^|[\s"'=([,;]|:\s?|file:\/\/)(?:\/run)?\/media\/[^/\s:"'<>|,;)\]]+/gm, '/media/<user>'],
-  [/(?<=^|[\s"'=([,;]|:\s?|file:\/\/)\/(?:Users|home)\/[^/\r\n:"'<>|]*?[^/\s:"'<>|](?=\/)/gim, '~'],
-  [/(?<=^|[\s"'=([,;]|:\s?|file:\/\/)\/(?:Users|home)\/[^/\s:"'<>|,;)\]]+/gim, '~'],
-  [/%2F(?:Users|home)%2F[^%\s&"']+/gi, '~'],
-  [/(?<=^|[\s"'=([,;]|:\s?)~[A-Za-z][\w.-]*/gm, '~'],
-];
-
-export function hideUserNames(text) {
-  return HOME_PATHS.reduce((out, [pattern, replacement]) => out.replace(pattern, replacement), text);
-}
-
 export function formatDebugInfo(sections) {
   return sections
     .map(([title, rows]) => {
@@ -95,7 +82,7 @@ export function describeLookahead(state, info, now = Date.now()) {
 
 export const SERBIAN_MODEL_LANGUAGES = [SERBIAN, CROATIAN];
 
-function fileName(path) {
+export function fileName(path) {
   return path?.split(/[\\/]/).at(-1);
 }
 

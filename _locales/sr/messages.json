@@ -288,7 +288,7 @@
     "message": "Informacije za otklanjanje grešaka"
   },
   "debugHint": {
-    "message": "Korisnička imena u putanjama do datoteka su obično sakrivena."
+    "message": "Proverite pre slanja: poruke o greškama mogu sadržati putanje do datoteka."
   },
   "copy": {
     "message": "Kopiraj"

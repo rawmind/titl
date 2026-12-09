@@ -5,6 +5,8 @@ export const RATING_MIN_SESSION_MS = 2 * 60 * 1000;
 export const RATING_DONE = 'done';
 export const RATING_REPORTED = 'reported';
 export const RATING_RETRY_SESSIONS = 10;
+export const RATING_MAX_FAILURE_SHARE = 0.5;
+export const RATING_QUIET_AFTER_ERROR_MS = 10 * 60 * 1000;
 export const FEEDBACK_EMAIL = 'titl@devs.team';
 export const ISSUES_URL = 'https://github.com/rawmind/titl/issues/new';
 export const ISSUE_TEMPLATE = 'in_app_issue.yml';
@@ -14,6 +16,16 @@ export const STORE_ID = 'bpapgchpopccpbgbkfldmdmfmddgoeme';
 export function localDay(now) {
   const d = new Date(now);
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+
+export function sessionCounts({ durationMs, error, cues, requests = 0, failures = 0 }) {
+  if (error || !(durationMs >= RATING_MIN_SESSION_MS)) return false;
+  if (requests > 0 && failures / requests > RATING_MAX_FAILURE_SHARE) return false;
+  return cues == null || cues > 0;
+}
+
+export function recentError(errors, now = Date.now()) {
+  return Array.isArray(errors) && errors.some((e) => now - e.at < RATING_QUIET_AFTER_ERROR_MS);
 }
 
 export function countSession(rating, durationMs, now = Date.now()) {
