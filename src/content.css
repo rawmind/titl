@@ -20,7 +20,11 @@
 
 .ct-overlay.ct-skip-shown,
 .html5-video-player.ytp-autohide .ct-overlay.ct-skip-shown {
-  bottom: 100px;
+  bottom: clamp(64px, 22%, 100px);
+}
+
+.ct-overlay.ct-skip-shown .ct-badge {
+  order: 1;
 }
 
 .ct-text {
@@ -71,11 +75,14 @@
 }
 
 .ct-badge.ct-visible {
-  display: block;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  column-gap: 8px;
+  text-align: center;
 }
 
 .ct-badge-link {
-  margin-inline-start: 8px;
   padding: 0;
   border: 0;
   background: none;
