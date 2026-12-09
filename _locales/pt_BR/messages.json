@@ -324,7 +324,7 @@
     "message": "Recomendado. O Titl inicia o reconhecimento de fala neste computador quando você liga as legendas. Desligue só se você mesmo executa o whisper-server."
   },
   "skipAdsHint": {
-    "message": "Só no modo antecipado. Pula anúncios na aba oculta para que as legendas fiquem prontas mais cedo. Os anúncios que você assiste não são afetados. Desativado por padrão, porque aperta o botão «Pular anúncio» do YouTube por você; ative se não se importar."
+    "message": "Só no modo antecipado. Pula anúncios na aba oculta para que as legendas fiquem prontas mais cedo. Os anúncios que você assiste não são afetados. Desativado por padrão: pular é um clique automático nos anúncios do YouTube, então o Titl deixa essa escolha com você. Enquanto estiver desativado, os anúncios na aba oculta tocam até o fim, sem som, e as legendas podem começar mais tarde."
   },
   "showEarlyHint": {
     "message": "Só no modo antecipado. Mostra cada linha um instante antes de ser falada, para dar tempo de ler. Aumente se as linhas parecerem atrasadas."

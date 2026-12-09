@@ -324,7 +324,7 @@
     "message": "Recommended. Titl starts the speech recognizer on this computer when you turn subtitles on. Turn it off only if you run whisper-server yourself."
   },
   "skipAdsHint": {
-    "message": "Lookahead mode only. Skips ads in the hidden tab so subtitles are ready sooner. Ads you watch are not touched. Off by default, because it presses YouTube's \"Skip ad\" button for you; turn it on if you're fine with that."
+    "message": "Lookahead mode only. Skips ads in the hidden tab so subtitles are ready sooner. Ads you watch are not touched. Off by default: skipping is an automated click on YouTube's ads, so Titl leaves that choice to you. While it's off, ads in the hidden tab play to the end, muted, and subtitles can start later."
   },
   "showEarlyHint": {
     "message": "Lookahead mode only. Shows each line a moment before it is spoken, so you have time to read it. Raise it if lines feel late."
