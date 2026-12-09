@@ -203,9 +203,11 @@ test('during playback, an ad in the Titl tab is noted only when subtitles are ab
   page.send({ type: 'scout-ad', ad: true, skippable: false });
   page.tick();
   assert.equal(page.badge(), 'scoutAdLate');
+  assert.equal(page.badgeVisible(), true);
   cues(page, A, [[0, 600]]);
   page.tick();
   assert.equal(page.badge(), '');
+  assert.equal(page.badgeVisible(), false);
   cues(page, A, [[0, 20]]);
   page.tick();
   assert.equal(page.badge(), 'scoutAdLate');

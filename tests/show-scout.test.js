@@ -1,5 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { HIDE_SCOUT_RETRY_MS } from '../src/lookahead.js';
 
 const MAIN = 1;
 const SCOUT = 2;
@@ -67,10 +68,13 @@ const send = (msg, fromTab) =>
   new Promise((resolve) => {
     listeners.message[0]({ target: 'background', ...msg }, { tab: fromTab == null ? undefined : { id: fromTab } }, resolve);
   });
-const settle = () =>
-  new Promise((resolve) => {
-    setTimeout(resolve, 10);
-  });
+const settle = async () => {
+  for (let i = 0; i < 5; i++) {
+    await new Promise((resolve) => {
+      setImmediate(resolve);
+    });
+  }
+};
 const activate = async (tabId) => {
   for (const fn of listeners.activated) fn({ tabId, windowId: 1 });
   await settle();
@@ -105,7 +109,8 @@ test('switching back to the video tab tucks the opened Titl tab away', async () 
   assert.deepEqual(calls, [['group', GROUP, { title: 'Titl', color: 'grey', collapsed: true }]]);
 });
 
-test('a failed tuck-away does not break the next show', async () => {
+test('a refused tuck-away is retried, and the next show still works', async (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
   await send({ type: 'show-scout' }, MAIN);
   calls.length = 0;
   refuseTuck = true;
@@ -115,6 +120,9 @@ test('a failed tuck-away does not break the next show', async () => {
     refuseTuck = false;
   }
   assert.deepEqual(calls, []);
+  t.mock.timers.tick(HIDE_SCOUT_RETRY_MS);
+  await settle();
+  assert.deepEqual(calls, [['group', GROUP, { title: 'Titl', color: 'grey', collapsed: true }]]);
   await send({ type: 'show-scout' }, MAIN);
   assert.deepEqual(calls.at(-1), ['tab', SCOUT, { active: true }]);
 });

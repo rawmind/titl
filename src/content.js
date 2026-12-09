@@ -256,7 +256,7 @@
     const canSkip = aboutAd && scoutSkippable;
     if (badgeTextEl.textContent !== text) badgeTextEl.textContent = text;
     if (skipLinkEl.hidden === canSkip) skipLinkEl.hidden = !canSkip;
-    badgeEl.classList.toggle('ct-visible', Boolean(text));
+    badgeEl.classList.toggle('ct-visible', text !== '');
   }
 
   function adInTitlTab() {

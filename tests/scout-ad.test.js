@@ -458,7 +458,7 @@ test('a tuck-away that ran out of retries is tried again on the next report', as
   assert.deepEqual(calls, [TUCKED]);
 });
 
-test('reopening the Titl tab cancels a pending tuck-away', async (t) => {
+test('a pending tuck-away is held off while the Titl tab is open again', async (t) => {
   t.mock.timers.enable({ apis: ['setTimeout'] });
   const session = await shownSession();
   failingTuck(HIDE_SCOUT_ATTEMPTS);
@@ -624,4 +624,21 @@ test('only one tuck-away runs at a time', async (t) => {
     restoreTuck();
   }
   assert.equal(tuckAttempts, HIDE_SCOUT_ATTEMPTS);
+});
+
+test('a pending tuck-away is not retried after the session stops', async (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  const session = await shownSession();
+  failingTuck(HIDE_SCOUT_ATTEMPTS);
+  try {
+    session.onTabActivated(MAIN_TAB);
+    await runRetries(t);
+    session.stop();
+    session.onScoutState(scoutState(false));
+    await tick();
+  } finally {
+    restoreTuck();
+  }
+  assert.equal(tuckAttempts, HIDE_SCOUT_ATTEMPTS);
+  assert.deepEqual(calls, []);
 });

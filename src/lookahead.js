@@ -332,7 +332,7 @@ export class LookaheadSession {
 
   settleScoutTab() {
     if ((this.scoutShown || this.returnPending) && this.noAdStates >= SCOUT_AD_END_STATES) this.returnToMain();
-    else if (this.tuckPending && !this.scoutShown && !this.stopped) this.tuckScout();
+    else if (this.tuckPending && !this.scoutShown) this.tuckScout();
   }
 
   onScoutState(state) {
