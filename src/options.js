@@ -5,7 +5,7 @@ import { localizePage, t, uiLocale } from './i18n.js';
 import { translateWithLlm } from './llm.js';
 import { HOST_NAME, isServerUp } from './server.js';
 import { CLIPBOARD_NOTE, FEEDBACK_EMAIL, RATING_KEY, RATING_REPORTED, REPORT_HASH, emailUrl, feedbackUrl, reportFits, reported } from './rating.js';
-import { browserFromBrands, browserName, describeLookahead, describeTiming, estimateBackend, fileName, formatDebugInfo, modelInUse, modelName, SERBIAN_MODEL_LANGUAGES, serbianOffer } from './debug.js';
+import { browserFromBrands, browserName, describeLookahead, describeTiming, estimateBackend, fileName, shortArgs, formatDebugInfo, modelInUse, modelName, SERBIAN_MODEL_LANGUAGES, serbianOffer } from './debug.js';
 
 const $ = (id) => document.getElementById(id);
 const INSTALL_TIMEOUT_MS = 60_000;
@@ -311,7 +311,7 @@ function helperRows(helper, state) {
     ['model the server last loaded', modelName(helper.server_model)],
     ['Serbian model', offer.model],
     ['Serbian model offer', offer.reason],
-    ['extra flags', helper.args?.join(' ')],
+    ['extra flags', shortArgs(helper.args)],
     ['setup problem', helper.config_error],
     ['log', fileName(helper.log)],
   ];

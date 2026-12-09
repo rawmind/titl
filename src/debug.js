@@ -82,6 +82,10 @@ export function describeLookahead(state, info, now = Date.now()) {
 
 export const SERBIAN_MODEL_LANGUAGES = [SERBIAN, CROATIAN];
 
+export function shortArgs(args) {
+  return args?.map((arg) => (arg.includes('/') || arg.includes('\\') ? fileName(arg) : arg)).join(' ');
+}
+
 export function fileName(path) {
   return path?.split(/[\\/]/).at(-1);
 }
