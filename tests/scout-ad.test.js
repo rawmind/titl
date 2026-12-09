@@ -420,7 +420,7 @@ test('a refused return to the video after the ad is tried again on the next repo
   adEnds(session);
   await tick();
   assert.deepEqual(calls, []);
-  assert.equal(session.scoutShown, true);
+  assert.equal(session.returnPending, true);
   session.onScoutState(scoutState(false));
   await tick();
   assert.deepEqual(calls, [['tab', MAIN_TAB, { active: true }], TUCKED]);
@@ -537,4 +537,91 @@ test('Titl\'s own group is reused on the next tuck-away', async () => {
   }
   assert.equal(calls.filter(([kind]) => kind === 'new group').length, 1);
   assert.deepEqual(calls.at(-1), ['group', 8, { title: 'Titl', color: 'grey', collapsed: true }]);
+});
+
+const holdNextActivation = () => {
+  const realUpdate = chrome.tabs.update;
+  let refuse;
+  chrome.tabs.update = () => {
+    chrome.tabs.update = realUpdate;
+    return new Promise((resolve, reject) => {
+      refuse = () => reject(new Error('Tabs cannot be edited right now (user may be dragging a tab).'));
+    });
+  };
+  return () => refuse();
+};
+
+test('switching to another tab while the return to the video is refused leaves the user there', async () => {
+  const session = await shownSession();
+  session.windowId = 1;
+  const refuse = holdNextActivation();
+  adEnds(session);
+  session.onTabActivated(OTHER_TAB, 1);
+  refuse();
+  await tick();
+  assert.equal(session.returnPending, false);
+  assert.deepEqual(calls, [TUCKED]);
+  session.onScoutState(scoutState(false));
+  await tick();
+  assert.deepEqual(calls, [TUCKED]);
+});
+
+test('switching to another tab after a refused return cancels the retry', async () => {
+  const session = await shownSession();
+  session.windowId = 1;
+  refuseNextActivation();
+  adEnds(session);
+  await tick();
+  session.onTabActivated(OTHER_TAB, 1);
+  await tick();
+  assert.deepEqual(calls, [TUCKED]);
+  session.onScoutState(scoutState(false));
+  await tick();
+  assert.deepEqual(calls, [TUCKED]);
+});
+
+test('reopening the Titl tab after a refused return cancels the retry', async () => {
+  const session = await shownSession();
+  refuseNextActivation();
+  adEnds(session);
+  await tick();
+  session.onScoutState({ ...scoutState(true), skippable: true });
+  await session.showScout();
+  assert.equal(session.returnPending, false);
+});
+
+test('a tuck-away asked for while one is running gets another pass', async () => {
+  const session = await shownSession();
+  const realGet = chrome.tabs.get;
+  let release;
+  chrome.tabs.get = (tabId) => {
+    chrome.tabs.get = realGet;
+    return new Promise((resolve) => {
+      release = () => resolve({ id: tabId, groupId: scoutGroupId });
+    });
+  };
+  session.onTabActivated(MAIN_TAB);
+  await tick();
+  session.tuckScout();
+  release();
+  await tick();
+  await tick();
+  assert.deepEqual(calls, [TUCKED, TUCKED]);
+  assert.equal(session.tuckPending, false);
+});
+
+test('only one tuck-away runs at a time', async (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  const session = await shownSession();
+  failingTuck(Infinity);
+  try {
+    session.onTabActivated(MAIN_TAB);
+    await tick();
+    session.tuckScout();
+    session.tuckScout();
+    await runRetries(t);
+  } finally {
+    restoreTuck();
+  }
+  assert.equal(tuckAttempts, HIDE_SCOUT_ATTEMPTS);
 });
