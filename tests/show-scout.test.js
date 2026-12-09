@@ -76,6 +76,7 @@ const activate = async (tabId) => {
 
 const started = await send({ type: 'start', tabId: MAIN });
 assert.equal(started.ok, true, started.error);
+await send({ type: 'scout-state', videoId: 'v', time: 1, paused: true, ad: true, skippable: true, capture: null }, SCOUT);
 
 test('only the video tab can open the Titl tab', async () => {
   calls.length = 0;

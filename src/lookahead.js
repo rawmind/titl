@@ -195,6 +195,7 @@ export class LookaheadSession {
       active: true,
     });
     this.scoutTabId = tab.id;
+    this.windowId = tab.windowId;
     await chrome.tabs.update(tab.id, { muted: true });
     setTimeout(() => this.returnFocus(), 8000);
   }
@@ -227,16 +228,26 @@ export class LookaheadSession {
   }
 
   async showScout() {
-    if (this.scoutTabId == null) return;
-    const tab = await chrome.tabs.get(this.scoutTabId);
-    this.focusReturned = true;
-    if (tab.groupId !== chrome.tabGroups.TAB_GROUP_ID_NONE) await chrome.tabGroups.update(tab.groupId, { collapsed: false }).catch(() => {});
-    await chrome.tabs.update(this.scoutTabId, { active: true });
+    if (this.scoutTabId == null || !this.scoutAd) return;
     this.scoutShown = true;
+    this.focusReturned = true;
+    try {
+      const tab = await chrome.tabs.get(this.scoutTabId);
+      if (tab.groupId !== chrome.tabGroups.TAB_GROUP_ID_NONE) await chrome.tabGroups.update(tab.groupId, { collapsed: false }).catch(() => {});
+      await chrome.tabs.update(this.scoutTabId, { active: true });
+    } catch (err) {
+      this.scoutShown = false;
+      throw err;
+    }
+    if (this.scoutShown && this.scoutAd) return;
+    this.scoutShown = false;
+    await chrome.tabs.update(this.mainTabId, { active: true });
+    await this.hideScout();
   }
 
-  onTabActivated(tabId) {
-    if (!this.scoutShown || tabId !== this.mainTabId) return;
+  onTabActivated(tabId, windowId) {
+    if (!this.scoutShown || tabId === this.scoutTabId) return;
+    if (windowId != null && this.windowId != null && windowId !== this.windowId) return;
     this.scoutShown = false;
     this.hideScout().catch(() => {});
   }
@@ -269,7 +280,12 @@ export class LookaheadSession {
     const ad = Boolean(state.ad) && state.videoId === this.videoId;
     const skippable = ad && Boolean(state.skippable);
     const now = Date.now();
-    if (this.scoutShown && this.scoutAd && !ad) chrome.tabs.update(this.mainTabId, { active: true }).catch(() => {});
+    if (this.scoutShown && this.scoutAd && !ad) {
+      this.scoutShown = false;
+      chrome.tabs.update(this.mainTabId, { active: true })
+        .then(() => this.hideScout())
+        .catch(() => {});
+    }
     if (ad !== this.scoutAd || skippable !== this.scoutSkippable || (ad && now - this.scoutAdSentAt >= SCOUT_AD_REFRESH_MS)) {
       this.scoutAd = ad;
       this.scoutSkippable = skippable;

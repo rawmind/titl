@@ -268,7 +268,7 @@ chrome.tabs.onUpdated.addListener((tabId, change) => {
   }
 });
 
-chrome.tabs.onActivated.addListener(({ tabId }) => lookahead?.onTabActivated(tabId));
+chrome.tabs.onActivated.addListener(({ tabId, windowId }) => lookahead?.onTabActivated(tabId, windowId));
 
 chrome.tabs.onRemoved.addListener(async (tabId) => {
   const { tabId: mainTabId, scoutTabId } = await getState();

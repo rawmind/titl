@@ -72,7 +72,9 @@ test('the link opens the Titl tab, and returning to the video tucks it away agai
   calls.length = 0;
   const SCOUT_TAB = 2;
   const session = new LookaheadSession(MAIN_TAB, DEFAULTS);
+  session.videoId = 'v';
   session.scoutTabId = SCOUT_TAB;
+  session.onScoutState({ ...scoutState(true), skippable: true });
   session.onTabActivated(MAIN_TAB);
   assert.deepEqual(calls, []);
   await session.showScout();
@@ -111,7 +113,9 @@ test('an ungrouped Titl tab is still opened', async () => {
   scoutGroupId = -1;
   try {
     const session = new LookaheadSession(MAIN_TAB, DEFAULTS);
+    session.videoId = 'v';
     session.scoutTabId = SCOUT;
+    session.onScoutState({ ...scoutState(true), skippable: true });
     await session.showScout();
     assert.deepEqual(calls, [['tab', SCOUT, { active: true }]]);
     assert.equal(session.scoutShown, true);
@@ -127,7 +131,9 @@ test('the Titl tab opens even when expanding its group fails', async () => {
   };
   try {
     const session = new LookaheadSession(MAIN_TAB, DEFAULTS);
+    session.videoId = 'v';
     session.scoutTabId = SCOUT;
+    session.onScoutState({ ...scoutState(true), skippable: true });
     await session.showScout();
     assert.deepEqual(calls, [['tab', SCOUT, { active: true }]]);
     assert.equal(session.scoutShown, true);
@@ -147,7 +153,13 @@ test('when the ad ends in the opened Titl tab, the video tab comes back', async 
   session.onScoutState({ ...scoutState(true), skippable: true });
   assert.deepEqual(calls, []);
   session.onScoutState(scoutState(false));
-  assert.deepEqual(calls, [['tab', MAIN_TAB, { active: true }]]);
+  await new Promise((resolve) => {
+    setImmediate(resolve);
+  });
+  assert.deepEqual(calls, [
+    ['tab', MAIN_TAB, { active: true }],
+    ['group', 8, { title: 'Titl', color: 'grey', collapsed: true }],
+  ]);
 });
 
 test('an ad ending while the Titl tab is tucked away leaves the tabs alone', () => {
@@ -161,7 +173,7 @@ test('an ad ending while the Titl tab is tucked away leaves the tabs alone', () 
   assert.deepEqual(calls, []);
 });
 
-test('the ad ending after the user left the Titl tab for another tab does not pull them to the video', { todo: 'Fable review item 1' }, async () => {
+test('the ad ending after the user left the Titl tab for another tab does not pull them to the video', async () => {
   const session = await shownSession();
   session.onTabActivated(OTHER_TAB);
   session.onScoutState(scoutState(false));
@@ -171,7 +183,7 @@ test('the ad ending after the user left the Titl tab for another tab does not pu
   );
 });
 
-test('the ad ending while the Titl tab is being opened still brings the video tab back', { todo: 'Fable review item 2' }, async () => {
+test('the ad ending while the Titl tab is being opened still brings the video tab back', async () => {
   calls.length = 0;
   const session = new LookaheadSession(MAIN_TAB, DEFAULTS);
   session.videoId = 'v';
@@ -180,10 +192,12 @@ test('the ad ending while the Titl tab is being opened still brings the video ta
   const opening = session.showScout();
   session.onScoutState(scoutState(false));
   await opening;
-  assert.deepEqual(calls.at(-1), ['tab', MAIN_TAB, { active: true }]);
+  assert.deepEqual(calls.filter(([kind]) => kind === 'tab').at(-1), ['tab', MAIN_TAB, { active: true }]);
+  assert.deepEqual(calls.at(-1), ['group', 8, { title: 'Titl', color: 'grey', collapsed: true }]);
+  assert.equal(session.scoutShown, false);
 });
 
-test('a click after the ad already ended does not open the Titl tab', { todo: 'Fable review item 2' }, async () => {
+test('a click after the ad already ended does not open the Titl tab', async () => {
   calls.length = 0;
   const session = new LookaheadSession(MAIN_TAB, DEFAULTS);
   session.videoId = 'v';
@@ -194,7 +208,7 @@ test('a click after the ad already ended does not open the Titl tab', { todo: 'F
   assert.deepEqual(calls, []);
 });
 
-test('returning to the video while the Titl tab is being opened leaves it tucked away', { todo: 'Fable review item 2' }, async () => {
+test('returning to the video while the Titl tab is being opened leaves it tucked away', async () => {
   calls.length = 0;
   const session = new LookaheadSession(MAIN_TAB, DEFAULTS);
   session.videoId = 'v';
@@ -207,4 +221,43 @@ test('returning to the video while the Titl tab is being opened leaves it tucked
     setImmediate(resolve);
   });
   assert.deepEqual(calls.at(-1), ['group', 8, { title: 'Titl', color: 'grey', collapsed: true }]);
+});
+
+test('switching to a tab in another window leaves the opened Titl tab alone', async () => {
+  const session = await shownSession();
+  session.windowId = 1;
+  session.onTabActivated(OTHER_TAB, 2);
+  await new Promise((resolve) => {
+    setImmediate(resolve);
+  });
+  assert.deepEqual(calls, []);
+  assert.equal(session.scoutShown, true);
+});
+
+test('leaving the Titl tab for another tab tucks it away', async () => {
+  const session = await shownSession();
+  session.windowId = 1;
+  session.onTabActivated(OTHER_TAB, 1);
+  await new Promise((resolve) => {
+    setImmediate(resolve);
+  });
+  assert.deepEqual(calls, [['group', 8, { title: 'Titl', color: 'grey', collapsed: true }]]);
+});
+
+test('a failed open of the Titl tab leaves it closed and reports the error', async () => {
+  calls.length = 0;
+  const session = new LookaheadSession(MAIN_TAB, DEFAULTS);
+  session.videoId = 'v';
+  session.scoutTabId = SCOUT;
+  session.onScoutState({ ...scoutState(true), skippable: true });
+  const realUpdate = chrome.tabs.update;
+  chrome.tabs.update = async () => {
+    throw new Error('Tabs cannot be edited right now');
+  };
+  try {
+    await assert.rejects(session.showScout(), /cannot be edited/);
+  } finally {
+    chrome.tabs.update = realUpdate;
+  }
+  assert.equal(session.scoutShown, false);
 });
