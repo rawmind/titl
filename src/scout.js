@@ -64,7 +64,7 @@
       ended: v?.ended ?? false,
       rate: v?.playbackRate ?? 1,
       ad: isAd(),
-      skippable: isAd() && Boolean(skipButton()),
+      skippable: isAd() && skipButton(),
       capture,
     });
   }
@@ -238,7 +238,7 @@
   }
 
   const visible = (el) => el.checkVisibility?.() ?? el.offsetParent !== null;
-  const skipButton = () => [...document.querySelectorAll(SKIP_BUTTONS)].find(visible);
+  const skipButton = () => [...document.querySelectorAll(SKIP_BUTTONS)].some(visible);
 
   chrome.runtime.onMessage.addListener((msg) => {
     if (msg.type !== 'scout-cmd' || !video || orphaned) return;
