@@ -3,6 +3,7 @@ export const RATING_AFTER_SESSIONS = 3;
 export const RATING_MIN_SESSION_MS = 2 * 60 * 1000;
 export const RATING_DONE = 'done';
 export const FEEDBACK_EMAIL = 'titl@devs.team';
+export const STORE_ID = 'bpapgchpopccpbgbkfldmdmfmddgoeme';
 
 export function countSession(rating, durationMs) {
   const current = rating ?? { sessions: 0 };
@@ -18,8 +19,8 @@ export function finish(rating) {
   return { ...(rating ?? { sessions: 0 }), status: RATING_DONE };
 }
 
-export function reviewsUrl(extensionId) {
-  return `https://chromewebstore.google.com/detail/${extensionId}/reviews`;
+export function reviewsUrl() {
+  return `https://chromewebstore.google.com/detail/${STORE_ID}/reviews`;
 }
 
 export function feedbackUrl(version) {

@@ -141,7 +141,7 @@ async function closeRating() {
 async function showRating() {
   const stored = (await chrome.storage.local.get(RATING_KEY))[RATING_KEY];
   if (!shouldAsk(stored)) return;
-  $('rateNow').href = reviewsUrl(chrome.runtime.id);
+  $('rateNow').href = reviewsUrl();
   $('rateProblem').href = feedbackUrl(chrome.runtime.getManifest().version);
   $('rate').hidden = false;
 }
