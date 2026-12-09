@@ -4,6 +4,7 @@ import { languageOptions, translationOptions } from './languages.js';
 import { localizePage, t, uiLocale } from './i18n.js';
 import { translateWithLlm } from './llm.js';
 import { HOST_NAME, isServerUp } from './server.js';
+import { MAX_REPORT_URL, REPORT_HASH, feedbackUrl } from './rating.js';
 import { browserFromBrands, browserName, describeLookahead, describeTiming, estimateBackend, formatDebugInfo, modelInUse, modelName, SERBIAN_MODEL_LANGUAGES, serbianOffer } from './debug.js';
 
 const $ = (id) => document.getElementById(id);
@@ -395,6 +396,26 @@ $('copyDebug').addEventListener('click', async () => {
   await navigator.clipboard.writeText($('debugText').textContent);
   say($('copyResult'), t('copied'), true);
 });
+
+async function reportIssue() {
+  const shown = $('debugText').textContent;
+  const debug = shown && shown !== '…' ? shown : await collectDebugInfo();
+  const [{ os, arch }, browser] = await Promise.all([chrome.runtime.getPlatformInfo(), browserVersion()]);
+  const report = (text) => feedbackUrl(chrome.runtime.getManifest().version, browser, `${os} ${arch}`, text);
+  let url = report(debug);
+  if (url.length > MAX_REPORT_URL) {
+    await navigator.clipboard.writeText(debug);
+    say($('copyResult'), t('debugCopiedForReport'), true);
+    url = report();
+  }
+  window.open(url, '_blank', 'noopener');
+}
+
+$('reportIssue').addEventListener('click', reportIssue);
+if (location.hash === `#${REPORT_HASH}`) {
+  $('debug').open = true;
+  $('debug').scrollIntoView({ block: 'start' });
+}
 
 function placeTip(info) {
   const tip = info.querySelector('.tip');

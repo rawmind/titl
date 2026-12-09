@@ -361,5 +361,11 @@
   },
   "rateProblem": {
     "message": "Informar de un problema"
+  },
+  "reportOnGithub": {
+    "message": "Informar en GitHub"
+  },
+  "debugCopiedForReport": {
+    "message": "Información de depuración copiada: pégala en el campo Debug info."
   }
 }

@@ -361,5 +361,11 @@
   },
   "rateProblem": {
     "message": "Signaler un problème"
+  },
+  "reportOnGithub": {
+    "message": "Signaler sur GitHub"
+  },
+  "debugCopiedForReport": {
+    "message": "Infos de débogage copiées : collez-les dans le champ Debug info."
   }
 }

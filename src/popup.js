@@ -3,8 +3,7 @@ import { languageName, translationOptions } from './languages.js';
 import { localizePage, t, uiLocale } from './i18n.js';
 import { HELPER_MISSING, HOST_NAME } from './server.js';
 import { installUrl } from './site.js';
-import { RATING_KEY, feedbackUrl, finish, reviewsUrl, shouldAsk } from './rating.js';
-import { browserFromBrands, browserName } from './debug.js';
+import { REPORT_HASH, RATING_KEY, finish, reviewsUrl, shouldAsk } from './rating.js';
 
 localizePage();
 
@@ -143,10 +142,7 @@ async function showRating() {
   const stored = (await chrome.storage.local.get(RATING_KEY))[RATING_KEY];
   if (!shouldAsk(stored)) return;
   $('rateNow').href = reviewsUrl();
-  const browser = browserFromBrands(navigator.userAgentData?.brands) ?? browserName(navigator.userAgent);
-  const { os, arch } = await chrome.runtime.getPlatformInfo();
-  const system = `${os} ${arch}`;
-  $('rateProblem').href = feedbackUrl(chrome.runtime.getManifest().version, browser, system);
+  $('rateProblem').href = chrome.runtime.getURL(`${chrome.runtime.getManifest().options_ui.page}#${REPORT_HASH}`);
   $('rate').hidden = false;
 }
 

@@ -4,6 +4,7 @@ export const RATING_MIN_SESSION_MS = 2 * 60 * 1000;
 export const RATING_DONE = 'done';
 export const ISSUES_URL = 'https://github.com/rawmind/titl/issues/new';
 export const ISSUE_TEMPLATE = 'bug_report.yml';
+export const REPORT_HASH = 'report';
 export const STORE_ID = 'bpapgchpopccpbgbkfldmdmfmddgoeme';
 
 export function countSession(rating, durationMs) {
@@ -24,8 +25,15 @@ export function reviewsUrl() {
   return `https://chromewebstore.google.com/detail/${STORE_ID}/reviews`;
 }
 
-export function feedbackUrl(version, browser, system) {
+export const MAX_REPORT_URL = 8000;
+
+export function debugBlock(debug) {
+  return `<details>\n<summary>Debug info</summary>\n\n\`\`\`text\n${debug}\n\`\`\`\n\n</details>\n`;
+}
+
+export function feedbackUrl(version, browser, system, debug) {
   const details = [`Titl extension ${version}`, browser, system].filter(Boolean).join(' · ');
   const params = new URLSearchParams({ template: ISSUE_TEMPLATE, extra: details });
+  if (debug) params.set('debug', debugBlock(debug));
   return `${ISSUES_URL}?${params}`;
 }

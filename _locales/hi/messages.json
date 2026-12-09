@@ -361,5 +361,11 @@
   },
   "rateProblem": {
     "message": "समस्या बताएं"
+  },
+  "reportOnGithub": {
+    "message": "GitHub पर बताएं"
+  },
+  "debugCopiedForReport": {
+    "message": "डीबग जानकारी कॉपी हो गई: इसे Debug info फ़ील्ड में पेस्ट करें।"
   }
 }

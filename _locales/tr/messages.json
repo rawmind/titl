@@ -361,5 +361,11 @@
   },
   "rateProblem": {
     "message": "Sorun bildir"
+  },
+  "reportOnGithub": {
+    "message": "GitHub'da bildir"
+  },
+  "debugCopiedForReport": {
+    "message": "Hata ayıklama bilgisi kopyalandı: Debug info alanına yapıştırın."
   }
 }

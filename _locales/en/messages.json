@@ -361,5 +361,11 @@
   },
   "rateProblem": {
     "message": "Report a problem"
+  },
+  "reportOnGithub": {
+    "message": "Report on GitHub"
+  },
+  "debugCopiedForReport": {
+    "message": "Debug info copied: paste it into the Debug info field."
   }
 }

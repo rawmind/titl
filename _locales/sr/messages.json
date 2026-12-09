@@ -361,5 +361,11 @@
   },
   "rateProblem": {
     "message": "Prijavi problem"
+  },
+  "reportOnGithub": {
+    "message": "Prijavi na GitHub-u"
+  },
+  "debugCopiedForReport": {
+    "message": "Podaci za otklanjanje grešaka su kopirani: nalepite ih u polje Debug info."
   }
 }

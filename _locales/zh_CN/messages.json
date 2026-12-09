@@ -361,5 +361,11 @@
   },
   "rateProblem": {
     "message": "报告问题"
+  },
+  "reportOnGithub": {
+    "message": "在 GitHub 上报告"
+  },
+  "debugCopiedForReport": {
+    "message": "调试信息已复制：请粘贴到 Debug info 字段。"
   }
 }

@@ -361,5 +361,11 @@
   },
   "rateProblem": {
     "message": "Сообщить о проблеме"
+  },
+  "reportOnGithub": {
+    "message": "Сообщить на GitHub"
+  },
+  "debugCopiedForReport": {
+    "message": "Отладочная информация скопирована: вставьте её в поле Debug info."
   }
 }

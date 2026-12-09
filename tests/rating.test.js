@@ -4,6 +4,7 @@ import {
   RATING_AFTER_SESSIONS,
   RATING_MIN_SESSION_MS,
   countSession,
+  MAX_REPORT_URL,
   feedbackUrl,
   finish,
   reviewsUrl,
@@ -42,3 +43,11 @@ test('links go to the store reviews and a pre-filled GitHub issue', () => {
   );
 });
 
+
+test('report carries debug info in the form\'s folded block', () => {
+  const url = new URL(feedbackUrl('0.1.27', 'Chrome 131', 'mac arm', '[Titl]\nversion: 0.1.27'));
+  const debug = url.searchParams.get('debug');
+  assert.match(debug, /^<details>\n<summary>Debug info<\/summary>\n\n```text\n\[Titl\]\nversion: 0\.1\.27\n```\n\n<\/details>\n$/);
+  assert.equal(new URL(feedbackUrl('0.1.27')).searchParams.has('debug'), false);
+  assert.ok(MAX_REPORT_URL <= 8192);
+});

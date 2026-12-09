@@ -361,5 +361,11 @@
   },
   "rateProblem": {
     "message": "الإبلاغ عن مشكلة"
+  },
+  "reportOnGithub": {
+    "message": "الإبلاغ على GitHub"
+  },
+  "debugCopiedForReport": {
+    "message": "تم نسخ معلومات التصحيح: الصقها في حقل Debug info."
   }
 }

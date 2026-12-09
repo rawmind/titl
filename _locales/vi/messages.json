@@ -361,5 +361,11 @@
   },
   "rateProblem": {
     "message": "Báo lỗi"
+  },
+  "reportOnGithub": {
+    "message": "Báo lỗi trên GitHub"
+  },
+  "debugCopiedForReport": {
+    "message": "Đã sao chép thông tin gỡ lỗi: hãy dán vào ô Debug info."
   }
 }

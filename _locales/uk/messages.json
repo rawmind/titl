@@ -361,5 +361,11 @@
   },
   "rateProblem": {
     "message": "Повідомити про проблему"
+  },
+  "reportOnGithub": {
+    "message": "Повідомити на GitHub"
+  },
+  "debugCopiedForReport": {
+    "message": "Налагоджувальну інформацію скопійовано: вставте її в поле Debug info."
   }
 }

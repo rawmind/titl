@@ -361,5 +361,11 @@
   },
   "rateProblem": {
     "message": "Laporkan masalah"
+  },
+  "reportOnGithub": {
+    "message": "Laporkan di GitHub"
+  },
+  "debugCopiedForReport": {
+    "message": "Info debug disalin: tempelkan ke kolom Debug info."
   }
 }
