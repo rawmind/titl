@@ -395,3 +395,72 @@ test('debug info counts ads in the Titl tab, their time and how often the tab wa
   assert.equal(info.scoutOpens, 1);
   assert.deepEqual(info.ad, { playing: false, skippable: false, shown: false, noAdStates: SCOUT_AD_END_STATES });
 });
+
+const refuseNextActivation = () => {
+  const realUpdate = chrome.tabs.update;
+  chrome.tabs.update = async () => {
+    chrome.tabs.update = realUpdate;
+    throw new Error('Tabs cannot be edited right now (user may be dragging a tab).');
+  };
+};
+
+test('a refused return to the video after the ad is tried again on the next report', async () => {
+  const session = await shownSession();
+  refuseNextActivation();
+  adEnds(session);
+  await tick();
+  assert.deepEqual(calls, []);
+  assert.equal(session.scoutShown, true);
+  session.onScoutState(scoutState(false));
+  await tick();
+  assert.deepEqual(calls, [['tab', MAIN_TAB, { active: true }], TUCKED]);
+  assert.equal(session.scoutShown, false);
+});
+
+test('a refused return is not retried after the session stops', async () => {
+  const session = await shownSession();
+  refuseNextActivation();
+  adEnds(session);
+  session.stop();
+  await tick();
+  session.onScoutState(scoutState(false));
+  await tick();
+  assert.deepEqual(calls, []);
+  assert.equal(session.scoutShown, false);
+});
+
+test('a tuck-away that ran out of retries is tried again on the next report', async (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  const session = await shownSession();
+  failingTuck(HIDE_SCOUT_ATTEMPTS);
+  try {
+    session.onTabActivated(MAIN_TAB);
+    await runRetries(t);
+    assert.deepEqual(calls, []);
+    session.onScoutState(scoutState(false));
+    await tick();
+  } finally {
+    restoreTuck();
+  }
+  assert.deepEqual(calls, [TUCKED]);
+  session.onScoutState(scoutState(false));
+  await tick();
+  assert.deepEqual(calls, [TUCKED]);
+});
+
+test('reopening the Titl tab cancels a pending tuck-away', async (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  const session = await shownSession();
+  failingTuck(HIDE_SCOUT_ATTEMPTS);
+  try {
+    session.onTabActivated(MAIN_TAB);
+    await runRetries(t);
+    await session.showScout();
+    calls.length = 0;
+    session.onScoutState({ ...scoutState(true), skippable: true });
+    await tick();
+  } finally {
+    restoreTuck();
+  }
+  assert.deepEqual(calls, []);
+});

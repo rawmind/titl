@@ -176,6 +176,8 @@ export class LookaheadSession {
     this.scoutSkippable = false;
     this.scoutShown = false;
     this.noAdStates = 0;
+    this.tuckPending = false;
+    this.tucking = false;
     this.stats = { startedAt: Date.now(), scoutStates: 0, scoutAt: null, audioBlocks: 0, audioSec: 0, audioAt: null, otherVideoAudio: 0, seeks: 0, cues: 0, ads: 0, adAt: null, adMs: 0, scoutOpens: 0 };
     const pace = new Pace(onTiming);
     this.transcriber = new LookaheadTranscriber(config, {
@@ -231,16 +233,25 @@ export class LookaheadSession {
   }
 
   async tuckScout() {
-    for (let attempt = 1; ; attempt++) {
-      try {
-        return await this.hideScout();
-      } catch {
-        if (attempt >= HIDE_SCOUT_ATTEMPTS) return;
-        await new Promise((resolve) => {
-          setTimeout(resolve, HIDE_SCOUT_RETRY_MS);
-        });
-        if (this.stopped || this.scoutShown) return;
+    this.tuckPending = true;
+    if (this.tucking) return;
+    this.tucking = true;
+    try {
+      for (let attempt = 1; ; attempt++) {
+        try {
+          await this.hideScout();
+          this.tuckPending = false;
+          return;
+        } catch {
+          if (attempt >= HIDE_SCOUT_ATTEMPTS) return;
+          await new Promise((resolve) => {
+            setTimeout(resolve, HIDE_SCOUT_RETRY_MS);
+          });
+          if (this.stopped || this.scoutShown) return;
+        }
       }
+    } finally {
+      this.tucking = false;
     }
   }
 
@@ -249,6 +260,7 @@ export class LookaheadSession {
     try {
       await chrome.tabs.update(this.mainTabId, { active: true });
     } catch {
+      if (!this.stopped) this.scoutShown = true;
       return;
     }
     await this.tuckScout();
@@ -310,7 +322,8 @@ export class LookaheadSession {
     const skippable = ad && state.skippable;
     const now = Date.now();
     this.noAdStates = ad ? 0 : this.noAdStates + 1;
-    if (this.scoutShown && this.noAdStates === SCOUT_AD_END_STATES) this.returnToMain();
+    if (this.scoutShown && this.noAdStates >= SCOUT_AD_END_STATES) this.returnToMain();
+    else if (this.tuckPending && !this.scoutShown && !this.stopped) this.tuckScout();
     if (ad && !this.scoutAd) {
       this.stats.ads++;
       this.stats.adAt = now;
