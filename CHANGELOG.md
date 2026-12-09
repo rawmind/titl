@@ -2,7 +2,7 @@
 
 All notable changes to this project. Versions follow [Semantic Versioning](https://semver.org).
 
-## Unreleased
+## [0.1.28](https://github.com/rawmind/titl/releases/tag/v0.1.28) - 2026-12-09
 
 ### Added
 - **Ads in the Titl tab:** when an ad in the hidden lookahead tab delays subtitles, the badge says so: "Preparing subtitles… an ad is playing in the Titl tab" while the next video waits, or "Ad in the Titl tab: subtitles may be late" when fewer than 15 seconds of subtitles are ready. Once YouTube offers skipping, the badge adds **Open the Titl tab to skip**: it switches to that tab so you can press YouTube's Skip, and tucks the tab away again when you return to your video.
@@ -13,6 +13,9 @@ All notable changes to this project. Versions follow [Semantic Versioning](https
 
 ### Fixed
 - **Switching videos:** after clicking another video in the same tab, it now waits on "Preparing subtitles…" until its subtitles are ready, instead of playing right away. This also works after a pre-roll ad and when YouTube reloads the video.
+
+### Upgrade
+- Chrome updates the extension by itself. The helper is unchanged; only its version number changes.
 
 ## [0.1.27](https://github.com/rawmind/titl/releases/tag/v0.1.27) - 2026-12-09
 
