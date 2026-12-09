@@ -20,7 +20,11 @@
 
 .ct-overlay.ct-skip-shown,
 .html5-video-player.ytp-autohide .ct-overlay.ct-skip-shown {
-  bottom: 100px;
+  bottom: clamp(64px, 22%, 100px);
+}
+
+.ct-overlay.ct-skip-shown .ct-badge {
+  order: 1;
 }
 
 .ct-text {
