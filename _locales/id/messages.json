@@ -370,5 +370,8 @@
   },
   "reportSteps": {
     "message": "Klik «Laporkan di GitHub»: laporan bug terbuka dengan info di bawah sudah terisi. Jelaskan apa yang terjadi lalu kirim."
+  },
+  "reportByEmail": {
+    "message": "Tidak punya akun GitHub? Klik «Salin», lalu kirim info debug lewat email ke:"
   }
 }

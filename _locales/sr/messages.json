@@ -370,5 +370,8 @@
   },
   "reportSteps": {
     "message": "Kliknite „Prijavi na GitHub-u“: otvoriće se prijava greške sa već popunjenim podacima ispod. Opišite šta se desilo i pošaljite je."
+  },
+  "reportByEmail": {
+    "message": "Nemate GitHub nalog? Kliknite „Kopiraj“, pa pošaljite podatke za otklanjanje grešaka na:"
   }
 }

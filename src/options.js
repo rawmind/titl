@@ -4,7 +4,7 @@ import { languageOptions, translationOptions } from './languages.js';
 import { localizePage, t, uiLocale } from './i18n.js';
 import { translateWithLlm } from './llm.js';
 import { HOST_NAME, isServerUp } from './server.js';
-import { MAX_REPORT_URL, REPORT_HASH, feedbackUrl } from './rating.js';
+import { FEEDBACK_EMAIL, MAX_REPORT_URL, REPORT_HASH, emailUrl, feedbackUrl } from './rating.js';
 import { browserFromBrands, browserName, describeLookahead, describeTiming, estimateBackend, formatDebugInfo, hideUserNames, modelInUse, modelName, SERBIAN_MODEL_LANGUAGES, serbianOffer } from './debug.js';
 
 const $ = (id) => document.getElementById(id);
@@ -412,6 +412,8 @@ async function reportIssue() {
 }
 
 $('reportIssue').addEventListener('click', reportIssue);
+$('reportEmail').textContent = FEEDBACK_EMAIL;
+$('reportEmail').href = emailUrl(chrome.runtime.getManifest().version);
 if (location.hash === `#${REPORT_HASH}`) {
   $('debug').open = true;
   $('debug').scrollIntoView({ block: 'start' });

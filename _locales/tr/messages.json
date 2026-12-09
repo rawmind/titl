@@ -370,5 +370,8 @@
   },
   "reportSteps": {
     "message": "«GitHub'da bildir»e tıklayın: aşağıdaki bilgiler doldurulmuş bir hata raporu açılır. Ne olduğunu yazıp gönderin."
+  },
+  "reportByEmail": {
+    "message": "GitHub hesabınız yok mu? «Kopyala»ya tıklayın, ardından hata ayıklama bilgisini şu adrese e-postayla gönderin:"
   }
 }

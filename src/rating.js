@@ -5,6 +5,7 @@ export const RATING_MIN_SESSION_MS = 2 * 60 * 1000;
 export const RATING_DONE = 'done';
 export const RATING_REPORTED = 'reported';
 export const RATING_RETRY_SESSIONS = 10;
+export const FEEDBACK_EMAIL = 'titl@devs.team';
 export const ISSUES_URL = 'https://github.com/rawmind/titl/issues/new';
 export const ISSUE_TEMPLATE = 'in_app_issue.yml';
 export const REPORT_HASH = 'report';
@@ -55,4 +56,8 @@ export function feedbackUrl(version, browser, system, debug) {
   if (debug) params.set('debug', debugBlock(debug));
   else params.set('extra', [`Titl extension ${version}`, browser, system].filter(Boolean).join(' · '));
   return `${ISSUES_URL}?${params}`;
+}
+
+export function emailUrl(version) {
+  return `mailto:${FEEDBACK_EMAIL}?${new URLSearchParams({ subject: `Titl ${version}: problem report` }).toString().replaceAll('+', '%20')}`;
 }

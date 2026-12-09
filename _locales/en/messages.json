@@ -370,5 +370,8 @@
   },
   "reportSteps": {
     "message": "Click Report on GitHub: a bug report opens with the info below already filled in. Describe what happened and submit it."
+  },
+  "reportByEmail": {
+    "message": "No GitHub account? Click Copy, then email the debug info to:"
   }
 }

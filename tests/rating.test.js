@@ -7,6 +7,7 @@ import {
   RATING_MIN_SESSION_MS,
   countSession,
   MAX_REPORT_URL,
+  emailUrl,
   feedbackUrl,
   finish,
   reported,
@@ -77,4 +78,8 @@ test('needs sessions on at least two different days', () => {
   assert.equal(shouldAsk(sameEvening), false);
   assert.equal(shouldAsk(countSession(sameEvening, RATING_MIN_SESSION_MS, START + DAY)), true);
   assert.equal(sessions(30).days.length, RATING_MIN_DAYS);
+});
+
+test('email fallback goes to the project address with the version in the subject', () => {
+  assert.equal(emailUrl('0.1.27'), 'mailto:titl@devs.team?subject=Titl%200.1.27%3A%20problem%20report');
 });

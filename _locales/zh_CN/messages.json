@@ -370,5 +370,8 @@
   },
   "reportSteps": {
     "message": "点击“在 GitHub 上报告”：将打开一个已填好下方信息的错误报告。描述发生了什么，然后提交。"
+  },
+  "reportByEmail": {
+    "message": "没有 GitHub 账号？点击“复制”，然后把调试信息发送到："
   }
 }

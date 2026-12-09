@@ -370,5 +370,8 @@
   },
   "reportSteps": {
     "message": "Nhấn «Báo lỗi trên GitHub»: một báo cáo lỗi sẽ mở với thông tin bên dưới đã được điền sẵn. Mô tả điều đã xảy ra rồi gửi."
+  },
+  "reportByEmail": {
+    "message": "Không có tài khoản GitHub? Nhấn «Sao chép», rồi gửi thông tin gỡ lỗi qua email tới:"
   }
 }

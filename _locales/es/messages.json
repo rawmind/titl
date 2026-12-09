@@ -370,5 +370,8 @@
   },
   "reportSteps": {
     "message": "Haz clic en «Informar en GitHub»: se abrirá un informe de error con la información de abajo ya incluida. Describe lo que pasó y envíalo."
+  },
+  "reportByEmail": {
+    "message": "¿No tienes cuenta de GitHub? Haz clic en «Copiar» y envía la información de depuración por correo a:"
   }
 }

@@ -370,5 +370,8 @@
   },
   "reportSteps": {
     "message": "Clique em «Relatar no GitHub»: um relatório de bug abre com as informações abaixo já preenchidas. Descreva o que aconteceu e envie."
+  },
+  "reportByEmail": {
+    "message": "Não tem conta no GitHub? Clique em «Copiar» e envie as informações de depuração por e-mail para:"
   }
 }

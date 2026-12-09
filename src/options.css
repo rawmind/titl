@@ -161,6 +161,16 @@ fieldset .secondary + span {
   color: var(--text);
 }
 
+.report-email {
+  margin: 10px 0 0;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.report-email a {
+  user-select: all;
+}
+
 .debug-actions {
   display: flex;
   flex-wrap: wrap;
