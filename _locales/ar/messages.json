@@ -349,5 +349,17 @@
   },
   "lagThresholdHint": {
     "message": "في الوضع المباشر فقط. ينبّهك Titl عندما تتأخر الترجمة هذا العدد من الثواني عمّا تسمعه."
+  },
+  "rateAsk": {
+    "message": "كيف يعمل Titl معك؟"
+  },
+  "rateNow": {
+    "message": "★ قيّم Titl"
+  },
+  "rateDismiss": {
+    "message": "لا، شكرًا"
+  },
+  "rateProblem": {
+    "message": "الإبلاغ عن مشكلة"
   }
 }

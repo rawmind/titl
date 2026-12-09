@@ -185,3 +185,25 @@ body {
   height: 30px;
   padding: 0 14px;
 }
+
+.rate .update-actions {
+  flex-wrap: wrap;
+}
+
+.rate .secondary:hover {
+  text-decoration: none;
+}
+
+.text-button {
+  margin-inline-start: auto;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  cursor: pointer;
+}
+
+.text-button:hover {
+  color: var(--text);
+}

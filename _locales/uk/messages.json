@@ -349,5 +349,17 @@
   },
   "lagThresholdHint": {
     "message": "Лише в прямому режимі. Titl попередить, коли субтитри відстануть від звуку на стільки секунд."
+  },
+  "rateAsk": {
+    "message": "Як вам Titl?"
+  },
+  "rateNow": {
+    "message": "★ Оцінити Titl"
+  },
+  "rateDismiss": {
+    "message": "Ні, дякую"
+  },
+  "rateProblem": {
+    "message": "Повідомити про проблему"
   }
 }

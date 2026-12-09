@@ -349,5 +349,17 @@
   },
   "lagThresholdHint": {
     "message": "Mode en direct uniquement. Titl vous prévient quand les sous-titres ont ce nombre de secondes de retard sur le son."
+  },
+  "rateAsk": {
+    "message": "Comment Titl fonctionne-t-il pour vous ?"
+  },
+  "rateNow": {
+    "message": "★ Noter Titl"
+  },
+  "rateDismiss": {
+    "message": "Non merci"
+  },
+  "rateProblem": {
+    "message": "Signaler un problème"
   }
 }

@@ -349,5 +349,17 @@
   },
   "lagThresholdHint": {
     "message": "Samo u režimu uživo. Titl vas upozorava kada titlovi kasne toliko sekundi za zvukom."
+  },
+  "rateAsk": {
+    "message": "Kako vam radi Titl?"
+  },
+  "rateNow": {
+    "message": "★ Oceni Titl"
+  },
+  "rateDismiss": {
+    "message": "Ne, hvala"
+  },
+  "rateProblem": {
+    "message": "Prijavi problem"
   }
 }

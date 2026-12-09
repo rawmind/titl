@@ -349,5 +349,17 @@
   },
   "lagThresholdHint": {
     "message": "Só no modo ao vivo. O Titl avisa quando as legendas estão esse número de segundos atrás do que você ouve."
+  },
+  "rateAsk": {
+    "message": "Como o Titl está funcionando para você?"
+  },
+  "rateNow": {
+    "message": "★ Avaliar o Titl"
+  },
+  "rateDismiss": {
+    "message": "Não, obrigado"
+  },
+  "rateProblem": {
+    "message": "Relatar um problema"
   }
 }

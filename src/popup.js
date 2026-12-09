@@ -3,6 +3,7 @@ import { languageName, translationOptions } from './languages.js';
 import { localizePage, t, uiLocale } from './i18n.js';
 import { HELPER_MISSING, HOST_NAME } from './server.js';
 import { installUrl } from './site.js';
+import { RATING_KEY, feedbackUrl, finish, reviewsUrl, shouldAsk } from './rating.js';
 
 localizePage();
 
@@ -130,6 +131,30 @@ $('target').addEventListener('change', changeTranslateTo);
 
 $('updateButton').addEventListener('click', updateHelper);
 checkHelperUpdate();
+
+async function closeRating() {
+  const stored = (await chrome.storage.local.get(RATING_KEY))[RATING_KEY];
+  await chrome.storage.local.set({ [RATING_KEY]: finish(stored) });
+  $('rate').hidden = true;
+}
+
+async function showRating() {
+  const stored = (await chrome.storage.local.get(RATING_KEY))[RATING_KEY];
+  if (!shouldAsk(stored)) return;
+  $('rateNow').href = reviewsUrl(chrome.runtime.id);
+  $('rateProblem').href = feedbackUrl(chrome.runtime.getManifest().version);
+  $('rate').hidden = false;
+}
+
+for (const link of [$('rateNow'), $('rateProblem')]) {
+  link.addEventListener('click', async (e) => {
+    e.preventDefault();
+    await chrome.tabs.create({ url: link.href });
+    await closeRating();
+  });
+}
+$('rateDismiss').addEventListener('click', closeRating);
+showRating();
 
 const initial = (await chrome.storage.session.get('state')).state;
 render(initial);

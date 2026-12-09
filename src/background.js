@@ -3,6 +3,7 @@ import { LookaheadSession } from './lookahead.js';
 import { resolveServer } from './server.js';
 import { translateWithLlm } from './llm.js';
 import { pushError } from './errors.js';
+import { RATING_KEY, countSession } from './rating.js';
 
 const OFFSCREEN_URL = 'src/offscreen.html';
 
@@ -125,14 +126,21 @@ async function start(tabId) {
     serverLanguage: config.language,
     ...(config.language === AUTO ? {} : { language: config.language }),
     status: 'running',
+    startedAt: Date.now(),
     lag: 0,
     delayed: false,
     error: null,
   });
 }
 
+async function recordSession(durationMs) {
+  const stored = (await chrome.storage.local.get(RATING_KEY))[RATING_KEY];
+  const next = countSession(stored, durationMs);
+  if (next !== stored) await chrome.storage.local.set({ [RATING_KEY]: next });
+}
+
 async function stop() {
-  const { tabId, scoutTabId } = await getState();
+  const { tabId, scoutTabId, status, startedAt } = await getState();
   lookahead?.stop();
   lookahead = null;
   if (scoutTabId != null) await chrome.tabs.remove(scoutTabId).catch(() => {});
@@ -142,8 +150,9 @@ async function stop() {
     await chrome.runtime.sendMessage({ target: 'offscreen', type: 'stop' }).catch(() => {});
     await chrome.offscreen.closeDocument().catch(() => {});
   }
-  await setState({ tabId: null, scoutTabId: null, mode: null, language: null, status: 'idle', lag: 0, delayed: false, error: null });
+  await setState({ tabId: null, scoutTabId: null, mode: null, language: null, status: 'idle', startedAt: null, lag: 0, delayed: false, error: null });
   await sendToTab(tabId, { type: 'overlay-stop' });
+  if (status === 'running' && startedAt) await recordSession(Date.now() - startedAt);
 }
 
 async function restart() {

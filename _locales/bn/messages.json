@@ -349,5 +349,17 @@
   },
   "lagThresholdHint": {
     "message": "শুধু লাইভ মোডে। সাবটাইটেল শোনা শব্দের চেয়ে এত সেকেন্ড পিছিয়ে পড়লে Titl আপনাকে জানায়।"
+  },
+  "rateAsk": {
+    "message": "Titl আপনার জন্য কেমন কাজ করছে?"
+  },
+  "rateNow": {
+    "message": "★ Titl রেট করুন"
+  },
+  "rateDismiss": {
+    "message": "না, ধন্যবাদ"
+  },
+  "rateProblem": {
+    "message": "সমস্যা জানান"
   }
 }

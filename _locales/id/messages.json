@@ -349,5 +349,17 @@
   },
   "lagThresholdHint": {
     "message": "Hanya mode langsung. Titl memberi tahu saat subtitel tertinggal sekian detik dari yang Anda dengar."
+  },
+  "rateAsk": {
+    "message": "Bagaimana Titl bekerja untuk Anda?"
+  },
+  "rateNow": {
+    "message": "★ Beri rating Titl"
+  },
+  "rateDismiss": {
+    "message": "Tidak, terima kasih"
+  },
+  "rateProblem": {
+    "message": "Laporkan masalah"
   }
 }

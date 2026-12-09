@@ -349,5 +349,17 @@
   },
   "lagThresholdHint": {
     "message": "Solo en modo en directo. Titl te avisa cuando los subtítulos van tantos segundos por detrás de lo que oyes."
+  },
+  "rateAsk": {
+    "message": "¿Qué tal te funciona Titl?"
+  },
+  "rateNow": {
+    "message": "★ Valorar Titl"
+  },
+  "rateDismiss": {
+    "message": "No, gracias"
+  },
+  "rateProblem": {
+    "message": "Informar de un problema"
   }
 }

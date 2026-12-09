@@ -349,5 +349,17 @@
   },
   "lagThresholdHint": {
     "message": "Yalnızca canlı modda. Altyazılar duyduğunuzdan bu kadar saniye geride kaldığında Titl sizi uyarır."
+  },
+  "rateAsk": {
+    "message": "Titl sizin için nasıl çalışıyor?"
+  },
+  "rateNow": {
+    "message": "★ Titl'ı puanla"
+  },
+  "rateDismiss": {
+    "message": "Hayır, teşekkürler"
+  },
+  "rateProblem": {
+    "message": "Sorun bildir"
   }
 }

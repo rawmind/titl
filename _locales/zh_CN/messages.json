@@ -349,5 +349,17 @@
   },
   "lagThresholdHint": {
     "message": "仅限实时模式。字幕比你听到的声音落后这么多秒时，Titl 会提醒你。"
+  },
+  "rateAsk": {
+    "message": "Titl 用起来怎么样？"
+  },
+  "rateNow": {
+    "message": "★ 为 Titl 评分"
+  },
+  "rateDismiss": {
+    "message": "不用了"
+  },
+  "rateProblem": {
+    "message": "报告问题"
   }
 }

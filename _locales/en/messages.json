@@ -349,5 +349,17 @@
   },
   "lagThresholdHint": {
     "message": "Live mode only. Titl tells you when the subtitles are this many seconds behind what you hear."
+  },
+  "rateAsk": {
+    "message": "How is Titl working for you?"
+  },
+  "rateNow": {
+    "message": "★ Rate Titl"
+  },
+  "rateDismiss": {
+    "message": "No thanks"
+  },
+  "rateProblem": {
+    "message": "Report a problem"
   }
 }

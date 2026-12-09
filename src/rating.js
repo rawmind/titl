@@ -1,0 +1,27 @@
+export const RATING_KEY = 'rating';
+export const RATING_AFTER_SESSIONS = 3;
+export const RATING_MIN_SESSION_MS = 2 * 60 * 1000;
+export const RATING_DONE = 'done';
+export const FEEDBACK_EMAIL = 'titl@devs.team';
+
+export function countSession(rating, durationMs) {
+  const current = rating ?? { sessions: 0 };
+  if (current.status === RATING_DONE || !(durationMs >= RATING_MIN_SESSION_MS)) return current;
+  return { ...current, sessions: (current.sessions ?? 0) + 1 };
+}
+
+export function shouldAsk(rating) {
+  return rating?.status !== RATING_DONE && (rating?.sessions ?? 0) >= RATING_AFTER_SESSIONS;
+}
+
+export function finish(rating) {
+  return { ...(rating ?? { sessions: 0 }), status: RATING_DONE };
+}
+
+export function reviewsUrl(extensionId) {
+  return `https://chromewebstore.google.com/detail/${extensionId}/reviews`;
+}
+
+export function feedbackUrl(version) {
+  return `mailto:${FEEDBACK_EMAIL}?subject=${encodeURIComponent(`Titl ${version}: problem report`)}`;
+}

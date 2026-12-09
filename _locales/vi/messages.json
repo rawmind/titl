@@ -349,5 +349,17 @@
   },
   "lagThresholdHint": {
     "message": "Chỉ ở chế độ trực tiếp. Titl báo cho bạn khi phụ đề chậm hơn những gì bạn nghe bằng số giây này."
+  },
+  "rateAsk": {
+    "message": "Titl hoạt động thế nào với bạn?"
+  },
+  "rateNow": {
+    "message": "★ Đánh giá Titl"
+  },
+  "rateDismiss": {
+    "message": "Không, cảm ơn"
+  },
+  "rateProblem": {
+    "message": "Báo lỗi"
   }
 }

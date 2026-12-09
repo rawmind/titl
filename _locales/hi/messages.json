@@ -349,5 +349,17 @@
   },
   "lagThresholdHint": {
     "message": "सिर्फ़ लाइव मोड में। जब सबटाइटल सुनी जा रही आवाज़ से इतने सेकंड पीछे हों, Titl आपको बताता है।"
+  },
+  "rateAsk": {
+    "message": "Titl आपके लिए कैसा काम कर रहा है?"
+  },
+  "rateNow": {
+    "message": "★ Titl को रेट करें"
+  },
+  "rateDismiss": {
+    "message": "नहीं, धन्यवाद"
+  },
+  "rateProblem": {
+    "message": "समस्या बताएं"
   }
 }
