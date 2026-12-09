@@ -751,3 +751,35 @@ test('a tuck-away that succeeds gets fresh retries for a request made meanwhile'
   }
   assert.equal(attempts, HIDE_SCOUT_ATTEMPTS * 2);
 });
+
+test('a refused open after a refused return during it tucks the Titl tab away instead of waiting', async () => {
+  calls.length = 0;
+  const session = new LookaheadSession(MAIN_TAB, DEFAULTS);
+  session.videoId = 'v';
+  session.scoutTabId = SCOUT;
+  session.groupId = 7;
+  session.onScoutState({ ...scoutState(true), skippable: true });
+  const realGet = chrome.tabs.get;
+  let release;
+  chrome.tabs.get = (tabId) => {
+    chrome.tabs.get = realGet;
+    return new Promise((resolve) => {
+      release = () => resolve({ id: tabId, groupId: 7 });
+    });
+  };
+  const opening = session.showScout();
+  refuseNextActivation();
+  adEnds(session);
+  await tick();
+  assert.equal(session.returnPending, true);
+  refuseNextActivation();
+  release();
+  await assert.rejects(opening, /cannot be edited/);
+  await tick();
+  assert.equal(session.returnPending, false);
+  assert.deepEqual(calls.at(-1), TUCKED);
+  calls.length = 0;
+  session.onScoutState({ ...scoutState(true), skippable: true });
+  await tick();
+  assert.deepEqual(calls, []);
+});

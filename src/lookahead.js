@@ -286,6 +286,7 @@ export class LookaheadSession {
 
   async showScout() {
     if (this.scoutTabId == null || !this.scoutAd) return;
+    const returnWasPending = this.returnPending;
     this.scoutShown = true;
     this.focusReturned = true;
     try {
@@ -296,6 +297,10 @@ export class LookaheadSession {
       this.returnPending = false;
     } catch (err) {
       this.scoutShown = false;
+      if (!returnWasPending) {
+        this.returnPending = false;
+        this.tuckScout();
+      }
       throw err;
     }
     if (!this.scoutShown) await this.returnToMain();
