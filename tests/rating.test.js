@@ -30,7 +30,10 @@ test('never asks again after any answer', () => {
   assert.equal(shouldAsk(countSession(done, RATING_MIN_SESSION_MS)), false);
 });
 
-test('links go to the store reviews and a problem report email', () => {
+test('links go to the store reviews and a pre-filled GitHub issue', () => {
   assert.equal(reviewsUrl(), 'https://chromewebstore.google.com/detail/bpapgchpopccpbgbkfldmdmfmddgoeme/reviews');
-  assert.equal(feedbackUrl('0.1.27'), 'mailto:titl@devs.team?subject=Titl%200.1.27%3A%20problem%20report');
+  const report = new URL(feedbackUrl('0.1.27'));
+  assert.equal(`${report.origin}${report.pathname}`, 'https://github.com/rawmind/titl/issues/new');
+  assert.equal(report.searchParams.get('template'), 'bug_report.yml');
+  assert.equal(report.searchParams.get('extra'), 'Titl extension 0.1.27');
 });

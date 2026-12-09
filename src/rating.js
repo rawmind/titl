@@ -2,7 +2,8 @@ export const RATING_KEY = 'rating';
 export const RATING_AFTER_SESSIONS = 3;
 export const RATING_MIN_SESSION_MS = 2 * 60 * 1000;
 export const RATING_DONE = 'done';
-export const FEEDBACK_EMAIL = 'titl@devs.team';
+export const ISSUES_URL = 'https://github.com/rawmind/titl/issues/new';
+export const ISSUE_TEMPLATE = 'bug_report.yml';
 export const STORE_ID = 'bpapgchpopccpbgbkfldmdmfmddgoeme';
 
 export function countSession(rating, durationMs) {
@@ -24,5 +25,6 @@ export function reviewsUrl() {
 }
 
 export function feedbackUrl(version) {
-  return `mailto:${FEEDBACK_EMAIL}?subject=${encodeURIComponent(`Titl ${version}: problem report`)}`;
+  const params = new URLSearchParams({ template: ISSUE_TEMPLATE, extra: `Titl extension ${version}` });
+  return `${ISSUES_URL}?${params}`;
 }
