@@ -149,8 +149,8 @@ async function showRating() {
 for (const [link, next] of [[$('rateNow'), finish], [$('rateProblem'), reported]]) {
   link.addEventListener('click', async (e) => {
     e.preventDefault();
-    await chrome.tabs.create({ url: link.href });
     await closeRating(next);
+    await chrome.tabs.create({ url: link.href });
   });
 }
 $('rateDismiss').addEventListener('click', () => closeRating());
