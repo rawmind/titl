@@ -17,7 +17,7 @@ export const DEFAULTS = {
   showOriginal: true,
   blurTranslation: false,
   subtitleSize: 100,
-  skipAds: false,
+  skipAds: true,
   mode: MODE.LOOKAHEAD,
   showEarlySec: 0.3,
   minLeadSec: 3,
