@@ -1,6 +1,6 @@
 name: In-app issue
 description: Quick report from the Titl extension, no technical details needed
-labels: [bug]
+labels: [bug, in-app]
 body:
   - type: markdown
     attributes:
