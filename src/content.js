@@ -536,9 +536,10 @@
 
   function attachVideo(video) {
     attachedVideo = video;
-    video.addEventListener('seeked', () => mode === MODE_LOOKAHEAD && pauseUntilReady(video));
+    const active = () => mode === MODE_LOOKAHEAD && video === attachedVideo;
+    video.addEventListener('seeked', () => active() && pauseUntilReady(video));
     video.addEventListener('play', () => {
-      if (mode !== MODE_LOOKAHEAD) return;
+      if (!active()) return;
       if (resumingByUs) {
         resumingByUs = false;
       } else if (waiting) {
@@ -548,16 +549,17 @@
       }
     });
     video.addEventListener('playing', () => {
-      if (mode === MODE_LOOKAHEAD && checkOnPlay && !isAd()) {
+      if (active() && checkOnPlay && !isAd()) {
         checkOnPlay = false;
         pauseUntilReady(video);
       }
     });
     video.addEventListener('loadstart', () => {
-      if (mode !== MODE_LOOKAHEAD) return;
-      waiting = false;
-      resumingByUs = false;
+      if (!active()) return;
+      if (!video.paused) waiting = false;
+      resumingByUs = waiting;
       checkOnPlay = true;
+      skipTranslationWait = false;
       updateBadge();
     });
   }
@@ -583,7 +585,7 @@
     if (video !== attachedVideo) attachVideo(video);
     const videoId = getVideoId();
     if (videoId !== cueVideoId) resetCues(videoId);
-    if (checkOnPlay && !video.paused && !isAd()) {
+    if (checkOnPlay && !video.paused && !isAd() && video.readyState >= HTMLMediaElement.HAVE_FUTURE_DATA) {
       checkOnPlay = false;
       pauseUntilReady(video);
     }
