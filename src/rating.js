@@ -38,8 +38,10 @@ export function reported(rating) {
   return { ...(rating ?? {}), sessions, status: RATING_REPORTED, askAt: sessions + RATING_RETRY_SESSIONS };
 }
 
+export const REVIEW_CAMPAIGN = { utm_source: 'titl', utm_medium: 'rating_prompt' };
+
 export function reviewsUrl() {
-  return `https://chromewebstore.google.com/detail/${STORE_ID}/reviews`;
+  return `https://chromewebstore.google.com/detail/${STORE_ID}/reviews?${new URLSearchParams(REVIEW_CAMPAIGN)}`;
 }
 
 export const MAX_REPORT_URL = 8000;

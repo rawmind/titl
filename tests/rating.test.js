@@ -37,7 +37,7 @@ test('never asks again after any answer', () => {
 });
 
 test('links go to the store reviews and a pre-filled GitHub issue', () => {
-  assert.equal(reviewsUrl(), 'https://chromewebstore.google.com/detail/bpapgchpopccpbgbkfldmdmfmddgoeme/reviews');
+  assert.equal(reviewsUrl(), 'https://chromewebstore.google.com/detail/bpapgchpopccpbgbkfldmdmfmddgoeme/reviews?utm_source=titl&utm_medium=rating_prompt');
   const report = new URL(feedbackUrl('0.1.27'));
   assert.equal(`${report.origin}${report.pathname}`, 'https://github.com/rawmind/titl/issues/new');
   assert.equal(report.searchParams.get('template'), 'in_app_issue.yml');
