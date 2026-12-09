@@ -36,7 +36,7 @@ export function finish(rating) {
 export function reported(rating) {
   if (rating?.status === RATING_REPORTED) return finish(rating);
   const sessions = rating?.sessions ?? 0;
-  return { ...(rating ?? {}), sessions, status: RATING_REPORTED, askAt: sessions + RATING_RETRY_SESSIONS };
+  return { ...rating, sessions, status: RATING_REPORTED, askAt: sessions + RATING_RETRY_SESSIONS };
 }
 
 export const REVIEW_CAMPAIGN = { utm_source: 'titl', utm_medium: 'rating_prompt' };
