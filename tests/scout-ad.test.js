@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { LookaheadSession, SCOUT_AD_REFRESH_MS } from '../src/lookahead.js';
+import { HIDE_SCOUT_ATTEMPTS, HIDE_SCOUT_RETRY_MS, LookaheadSession, SCOUT_AD_END_STATES, SCOUT_AD_REFRESH_MS } from '../src/lookahead.js';
 import { DEFAULTS } from '../src/settings.js';
 
 const MAIN_TAB = 1;
@@ -13,11 +13,22 @@ globalThis.chrome = {
     sendMessage: async (tabId, msg) => sent.push([tabId, msg]),
     update: async (tabId, props) => calls.push(['tab', tabId, props]),
     get: async (tabId) => ({ id: tabId, groupId: scoutGroupId }),
-    group: async () => 8,
+    group: async (opts) => {
+      calls.push(['new group', opts.tabIds]);
+      return 8;
+    },
   },
   tabGroups: { TAB_GROUP_ID_NONE: -1, update: (groupId, props) => groupUpdate(groupId, props) },
 };
 
+const TUCKED = ['group', 7, { title: 'Titl', color: 'grey', collapsed: true }];
+const tick = () =>
+  new Promise((resolve) => {
+    setImmediate(resolve);
+  });
+const adEnds = (session) => {
+  for (let i = 0; i < SCOUT_AD_END_STATES; i++) session.onScoutState(scoutState(false));
+};
 const scoutState = (ad, videoId = 'v') => ({ videoId, time: 1, paused: true, ad, capture: null });
 const adMessages = () => sent.filter(([, msg]) => msg.type === 'scout-ad').map(([tab, msg]) => [tab, msg.ad]);
 let now = 1_000_000;
@@ -88,7 +99,7 @@ test('the link opens the Titl tab, and returning to the video tucks it away agai
   await new Promise((resolve) => {
     setImmediate(resolve);
   });
-  assert.deepEqual(calls.at(-1), ['group', 8, { title: 'Titl', color: 'grey', collapsed: true }]);
+  assert.deepEqual(calls.at(-1), TUCKED);
   session.onTabActivated(MAIN_TAB);
   await new Promise((resolve) => {
     setImmediate(resolve);
@@ -152,14 +163,11 @@ test('when the ad ends in the opened Titl tab, the video tab comes back', async 
   const session = await shownSession();
   session.onScoutState({ ...scoutState(true), skippable: true });
   assert.deepEqual(calls, []);
+  for (let i = 1; i < SCOUT_AD_END_STATES; i++) session.onScoutState(scoutState(false));
+  assert.deepEqual(calls, []);
   session.onScoutState(scoutState(false));
-  await new Promise((resolve) => {
-    setImmediate(resolve);
-  });
-  assert.deepEqual(calls, [
-    ['tab', MAIN_TAB, { active: true }],
-    ['group', 8, { title: 'Titl', color: 'grey', collapsed: true }],
-  ]);
+  await tick();
+  assert.deepEqual(calls, [['tab', MAIN_TAB, { active: true }], TUCKED]);
 });
 
 test('an ad ending while the Titl tab is tucked away leaves the tabs alone', () => {
@@ -176,7 +184,7 @@ test('an ad ending while the Titl tab is tucked away leaves the tabs alone', () 
 test('the ad ending after the user left the Titl tab for another tab does not pull them to the video', async () => {
   const session = await shownSession();
   session.onTabActivated(OTHER_TAB);
-  session.onScoutState(scoutState(false));
+  adEnds(session);
   assert.deepEqual(
     calls.filter(([kind, tabId]) => kind === 'tab' && tabId === MAIN_TAB),
     [],
@@ -190,10 +198,11 @@ test('the ad ending while the Titl tab is being opened still brings the video ta
   session.scoutTabId = SCOUT;
   session.onScoutState({ ...scoutState(true), skippable: true });
   const opening = session.showScout();
-  session.onScoutState(scoutState(false));
+  adEnds(session);
   await opening;
+  await tick();
   assert.deepEqual(calls.findLast(([kind]) => kind === 'tab'), ['tab', MAIN_TAB, { active: true }]);
-  assert.deepEqual(calls.at(-1), ['group', 8, { title: 'Titl', color: 'grey', collapsed: true }]);
+  assert.deepEqual(calls.at(-1), TUCKED);
   assert.equal(session.scoutShown, false);
 });
 
@@ -220,7 +229,7 @@ test('returning to the video while the Titl tab is being opened leaves it tucked
   await new Promise((resolve) => {
     setImmediate(resolve);
   });
-  assert.deepEqual(calls.at(-1), ['group', 8, { title: 'Titl', color: 'grey', collapsed: true }]);
+  assert.deepEqual(calls.at(-1), TUCKED);
 });
 
 test('switching to a tab in another window leaves the opened Titl tab alone', async () => {
@@ -241,7 +250,7 @@ test('leaving the Titl tab for another tab tucks it away', async () => {
   await new Promise((resolve) => {
     setImmediate(resolve);
   });
-  assert.deepEqual(calls, [['group', 8, { title: 'Titl', color: 'grey', collapsed: true }]]);
+  assert.deepEqual(calls, [TUCKED]);
 });
 
 test('a failed open of the Titl tab leaves it closed and reports the error', async () => {
@@ -260,4 +269,99 @@ test('a failed open of the Titl tab leaves it closed and reports the error', asy
     chrome.tabs.update = realUpdate;
   }
   assert.equal(session.scoutShown, false);
+});
+
+test('a one-state gap between ads does not send the user back to the video', async () => {
+  const session = await shownSession();
+  session.onScoutState(scoutState(false));
+  session.onScoutState({ ...scoutState(true), skippable: true });
+  session.onScoutState(scoutState(false));
+  await tick();
+  assert.deepEqual(calls, []);
+  assert.equal(session.scoutShown, true);
+});
+
+test('tucking away an ungrouped Titl tab puts it in a new group', async () => {
+  const session = await shownSession();
+  scoutGroupId = -1;
+  try {
+    session.onTabActivated(MAIN_TAB);
+    await tick();
+  } finally {
+    scoutGroupId = 7;
+  }
+  assert.deepEqual(calls, [
+    ['new group', SCOUT],
+    ['group', 8, { title: 'Titl', color: 'grey', collapsed: true }],
+  ]);
+});
+
+const failingTuck = (failures) => {
+  let left = failures;
+  groupUpdate = async (groupId, props) => {
+    if (props.collapsed && left-- > 0) throw new Error('Tabs cannot be edited right now (user may be dragging a tab).');
+    calls.push(['group', groupId, props]);
+  };
+};
+const restoreTuck = () => {
+  groupUpdate = async (groupId, props) => calls.push(['group', groupId, props]);
+};
+const retriesDone = () =>
+  new Promise((resolve) => {
+    setTimeout(resolve, HIDE_SCOUT_RETRY_MS * HIDE_SCOUT_ATTEMPTS + 50);
+  });
+
+test('a refused tuck-away after clicking back to the video is retried', async () => {
+  const session = await shownSession();
+  failingTuck(HIDE_SCOUT_ATTEMPTS - 1);
+  try {
+    session.onTabActivated(MAIN_TAB);
+    await retriesDone();
+  } finally {
+    restoreTuck();
+  }
+  assert.deepEqual(calls, [TUCKED]);
+});
+
+test('tuck-away retries give up after a few attempts', async () => {
+  const session = await shownSession();
+  failingTuck(HIDE_SCOUT_ATTEMPTS);
+  try {
+    session.onTabActivated(MAIN_TAB);
+    await retriesDone();
+  } finally {
+    restoreTuck();
+  }
+  assert.deepEqual(calls, []);
+});
+
+test('tuck-away retries stop once the Titl tab is opened again', async () => {
+  const session = await shownSession();
+  failingTuck(1);
+  try {
+    session.onTabActivated(MAIN_TAB);
+    await tick();
+    await session.showScout();
+    await retriesDone();
+  } finally {
+    restoreTuck();
+  }
+  assert.equal(calls.filter(([, , props]) => props?.collapsed === true).length, 0);
+});
+
+test('debug info counts ads in the Titl tab, their time and how often the tab was opened', async () => {
+  const session = new LookaheadSession(MAIN_TAB, DEFAULTS);
+  session.videoId = 'v';
+  session.scoutTabId = SCOUT;
+  session.onScoutState({ ...scoutState(true), skippable: true });
+  assert.deepEqual(session.debugInfo().ad, { playing: true, skippable: true, shown: false, noAdStates: 0 });
+  await session.showScout();
+  assert.equal(session.debugInfo().ad.shown, true);
+  now += 7000;
+  adEnds(session);
+  const info = session.debugInfo();
+  assert.equal(info.ads, 1);
+  assert.equal(info.adMs, 7000);
+  assert.equal(info.scoutOpens, 1);
+  assert.deepEqual(info.ad, { playing: false, skippable: false, shown: false, noAdStates: SCOUT_AD_END_STATES });
 });

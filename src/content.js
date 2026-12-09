@@ -124,6 +124,7 @@
       skipLinkEl.addEventListener('click', (e) => {
         e.preventDefault();
         e.stopPropagation();
+        skipLinkEl.blur();
         sendToBackground({ type: 'show-scout' });
       });
       for (const type of ['pointerdown', 'mousedown', 'dblclick', 'keydown', 'keyup', 'keypress']) skipLinkEl.addEventListener(type, (e) => e.stopPropagation());

@@ -289,8 +289,10 @@ test('a skippable ad in the Titl tab gets a link that opens that tab', async () 
   page.tick();
   assert.equal(page.badge(), 'scoutAdLate');
   assert.equal(page.skipLink().hidden, false);
+  page.skipLink().focus();
   page.skipLink().dispatchEvent(new Event('click'));
   assert.ok(page.sent.some((m) => m.type === 'show-scout'));
+  assert.equal(page.skipLink().focused, false);
 });
 
 test('the next video waiting on an ad also offers the link', async () => {

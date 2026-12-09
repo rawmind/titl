@@ -18,6 +18,15 @@ class FakeElement extends EventTarget {
     this.title = '';
     this.clientHeight = 720;
     this.id = '';
+    this.focused = false;
+  }
+
+  focus() {
+    this.focused = true;
+  }
+
+  blur() {
+    this.focused = false;
   }
 
   get className() {

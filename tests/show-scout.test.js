@@ -10,6 +10,7 @@ const areas = { session: {}, local: { settings: { autoStartServer: false } } };
 const calls = [];
 let scoutGet = async (tabId) => ({ id: tabId, groupId: GROUP });
 let groupTab = async () => GROUP;
+let refuseTuck = false;
 const storage = (name) => ({
   get: async (key) => (typeof key === 'string' ? { [key]: areas[name][key] } : Object.fromEntries(key.map((k) => [k, areas[name][k]]))),
   set: async (items) => Object.assign(areas[name], structuredClone(items)),
@@ -44,6 +45,7 @@ globalThis.chrome = {
     TAB_GROUP_ID_NONE: -1,
     query: async () => [],
     update: async (groupId, props) => {
+      if (props.collapsed && refuseTuck) throw new Error('Tabs cannot be edited right now (user may be dragging a tab).');
       calls.push(['group', groupId, props]);
     },
   },
@@ -100,15 +102,14 @@ test('switching back to the video tab tucks the opened Titl tab away', async () 
 
 test('a failed tuck-away does not break the next show', async () => {
   await send({ type: 'show-scout' }, MAIN);
-  groupTab = async () => {
-    throw new Error('Tabs cannot be edited right now (user may be dragging a tab).');
-  };
+  calls.length = 0;
+  refuseTuck = true;
   try {
     await activate(MAIN);
   } finally {
-    groupTab = async () => GROUP;
+    refuseTuck = false;
   }
-  calls.length = 0;
+  assert.deepEqual(calls, []);
   await send({ type: 'show-scout' }, MAIN);
   assert.deepEqual(calls.at(-1), ['tab', SCOUT, { active: true }]);
 });
