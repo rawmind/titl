@@ -4,7 +4,7 @@ import { languageOptions, translationOptions } from './languages.js';
 import { localizePage, t, uiLocale } from './i18n.js';
 import { translateWithLlm } from './llm.js';
 import { HOST_NAME, isServerUp } from './server.js';
-import { FEEDBACK_EMAIL, MAX_REPORT_URL, REPORT_HASH, emailUrl, feedbackUrl } from './rating.js';
+import { CLIPBOARD_NOTE, FEEDBACK_EMAIL, RATING_KEY, RATING_REPORTED, REPORT_HASH, emailUrl, feedbackUrl, reportFits, reported } from './rating.js';
 import { browserFromBrands, browserName, describeLookahead, describeTiming, estimateBackend, formatDebugInfo, hideUserNames, modelInUse, modelName, SERBIAN_MODEL_LANGUAGES, serbianOffer } from './debug.js';
 
 const $ = (id) => document.getElementById(id);
@@ -365,6 +365,7 @@ async function collectDebugInfo() {
   ]));
 }
 
+const LOADING = '…';
 let debugTimer = null;
 let debugRun = 0;
 
@@ -377,7 +378,7 @@ async function showDebugInfo() {
   }
   if (document.hidden) return;
   const pre = $('debugText');
-  if (!pre.textContent) pre.textContent = '…';
+  if (!pre.textContent) pre.textContent = LOADING;
   const text = await collectDebugInfo().catch((err) => `Debug info failed: ${err?.message ?? err}`);
   if (run !== debugRun || !$('debug').open || document.hidden) return;
   if (pre.textContent !== text) {
@@ -397,18 +398,24 @@ $('copyDebug').addEventListener('click', async () => {
   say($('copyResult'), t('copied'), true);
 });
 
+async function snoozeRating() {
+  const stored = (await chrome.storage.local.get(RATING_KEY))[RATING_KEY];
+  if (stored?.status !== RATING_REPORTED) await chrome.storage.local.set({ [RATING_KEY]: reported(stored) });
+}
+
 async function reportIssue() {
   const shown = $('debugText').textContent;
-  const debug = shown && shown !== '…' ? shown : await collectDebugInfo();
+  const debug = shown && shown !== LOADING ? shown : await collectDebugInfo();
   const [{ os, arch }, browser] = await Promise.all([chrome.runtime.getPlatformInfo(), browserVersion()]);
-  const report = (text) => feedbackUrl(chrome.runtime.getManifest().version, browser, `${os} ${arch}`, text);
+  const report = (text, note) => feedbackUrl(chrome.runtime.getManifest().version, browser, `${os} ${arch}`, text, note);
   let url = report(debug);
-  if (url.length > MAX_REPORT_URL) {
-    await navigator.clipboard.writeText(debug);
-    say($('copyResult'), t('debugCopiedForReport'), true);
-    url = report();
+  if (!reportFits(url)) {
+    const copied = await navigator.clipboard.writeText(debug).then(() => true, () => false);
+    if (copied) say($('copyResult'), t('debugCopiedForReport'), true);
+    url = report(null, copied ? CLIPBOARD_NOTE : null);
   }
-  window.open(url, '_blank', 'noopener');
+  await snoozeRating();
+  await chrome.tabs.create({ url });
 }
 
 $('reportIssue').addEventListener('click', reportIssue);

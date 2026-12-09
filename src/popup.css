@@ -194,6 +194,20 @@ body {
   text-decoration: none;
 }
 
+.link-button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--accent);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.link-button:hover {
+  text-decoration: underline;
+}
+
 .text-button {
   margin-inline-start: auto;
   padding: 0;

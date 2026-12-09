@@ -131,10 +131,43 @@ test('the model in use comes from the running server when it was started for the
 });
 
 test('debug info hides the user name in home folder paths', () => {
-  assert.equal(hideUserNames('model: /Users/jane/Library/Application Support/titl/ggml.bin'), 'model: ~/Library/Application Support/titl/ggml.bin');
-  assert.equal(hideUserNames('log: /home/jane/.local/share/titl/titl.log'), 'log: ~/.local/share/titl/titl.log');
-  assert.equal(hideUserNames('server: C:\\Users\\Jane Smith\\AppData\\Local\\titl\\whisper-server.exe'), 'server: %USERPROFILE%\\AppData\\Local\\titl\\whisper-server.exe');
-  assert.equal(hideUserNames('error: c:/Users/jane/AppData/x'), 'error: %USERPROFILE%/AppData/x');
-  assert.equal(hideUserNames('home: /Users/jane\nnext: C:\\Users\\jane'), 'home: ~\nnext: %USERPROFILE%');
-  assert.equal(hideUserNames('/usr/local/bin/titl and /opt/homebrew'), '/usr/local/bin/titl and /opt/homebrew');
+  const cases = [
+    ['model: /Users/jane/Library/Application Support/titl/ggml.bin', 'model: ~/Library/Application Support/titl/ggml.bin'],
+    ['log: /home/jane/.local/share/titl/titl.log', 'log: ~/.local/share/titl/titl.log'],
+    ['server: C:\\Users\\Jane Smith\\AppData\\Local\\titl\\w.exe', 'server: %USERPROFILE%\\AppData\\Local\\titl\\w.exe'],
+    ['error: c:/Users/jane/AppData/x', 'error: %USERPROFILE%/AppData/x'],
+    ['json: "C:\\\\Users\\\\jane\\\\AppData"', 'json: "%USERPROFILE%\\\\AppData"'],
+    ['mixed C:\\Users/jane/x', 'mixed %USERPROFILE%/x'],
+    ['unc \\\\server\\Users\\jane\\x', 'unc %USERPROFILE%\\x'],
+    ['D:\\Profiles\\jane\\x', '%USERPROFILE%\\x'],
+    ['open C:\\Users\\jane: access denied', 'open %USERPROFILE%: access denied'],
+    ['/media/jane/disk/x', '/media/<user>/disk/x'],
+    ['/run/media/jane/disk', '/media/<user>/disk'],
+    ['~jane/x', '~/x'],
+    ['/users/jane/x', '~/x'],
+    ['url %2FUsers%2Fjane%2Fx', 'url ~%2Fx'],
+    ['/Users/Jane Smith/x', '~/x'],
+    ['file:///Users/jane/x', 'file://~/x'],
+    ['/home/jane and /home/bob/x', '~ and ~/x'],
+    ['home: /Users/jane\nnext: C:\\Users\\jane', 'home: ~\nnext: %USERPROFILE%'],
+  ];
+  for (const [input, expected] of cases) assert.equal(hideUserNames(input), expected, input);
+});
+
+test('paths and URLs that are not home folders stay as they are', () => {
+  for (const text of ['/usr/local/bin and /opt/homebrew', 'https://example.com/home/page/Users/list', 'C:\\Program Files\\titl', 'size ~3 MB']) {
+    assert.equal(hideUserNames(text), text);
+  }
+});
+
+test('debug info never includes the video id', () => {
+  const now = 1_000_000;
+  const rows = describeLookahead(
+    { mode: 'lookahead', status: 'running' },
+    { startedAt: now, videoId: 'secret1', main: { time: 1, paused: false }, scout: { videoId: 'secret2', time: 2, paused: false }, scoutStates: 1, scoutAt: now, audioBlocks: 0, audioSec: 0, audioAt: null, cues: 0, seeks: 0 },
+    now,
+  );
+  const text = formatDebugInfo([['Lookahead', rows]]);
+  assert.doesNotMatch(text, /secret/);
+  assert.match(text, /other video/);
 });

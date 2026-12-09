@@ -288,7 +288,7 @@
     "message": "Info debug"
   },
   "debugHint": {
-    "message": "Nama pengguna di jalur file disembunyikan."
+    "message": "Nama pengguna di jalur file biasanya disembunyikan."
   },
   "copy": {
     "message": "Salin"
@@ -354,7 +354,7 @@
     "message": "Bagaimana Titl bekerja untuk Anda?"
   },
   "rateNow": {
-    "message": "★ Beri rating Titl"
+    "message": "Beri rating Titl"
   },
   "rateDismiss": {
     "message": "Tidak, terima kasih"

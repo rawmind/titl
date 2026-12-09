@@ -288,7 +288,7 @@
     "message": "调试信息"
   },
   "debugHint": {
-    "message": "文件路径中的用户名已隐藏。"
+    "message": "文件路径中的用户名通常会被隐藏。"
   },
   "copy": {
     "message": "复制"
@@ -354,7 +354,7 @@
     "message": "Titl 用起来怎么样？"
   },
   "rateNow": {
-    "message": "★ 为 Titl 评分"
+    "message": "为 Titl 评分"
   },
   "rateDismiss": {
     "message": "不用了"

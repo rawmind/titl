@@ -288,7 +288,7 @@
     "message": "Información de depuración"
   },
   "debugHint": {
-    "message": "Los nombres de usuario en las rutas de archivo están ocultos."
+    "message": "Los nombres de usuario en las rutas de archivo suelen ocultarse."
   },
   "copy": {
     "message": "Copiar"
@@ -354,7 +354,7 @@
     "message": "¿Qué tal te funciona Titl?"
   },
   "rateNow": {
-    "message": "★ Valorar Titl"
+    "message": "Valorar Titl"
   },
   "rateDismiss": {
     "message": "No, gracias"

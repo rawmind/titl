@@ -288,7 +288,7 @@
     "message": "Debug info"
   },
   "debugHint": {
-    "message": "User names in file paths are hidden."
+    "message": "User names in file paths are usually hidden."
   },
   "copy": {
     "message": "Copy"
@@ -354,7 +354,7 @@
     "message": "How is Titl working for you?"
   },
   "rateNow": {
-    "message": "★ Rate Titl"
+    "message": "Rate Titl"
   },
   "rateDismiss": {
     "message": "No thanks"

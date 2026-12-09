@@ -1,9 +1,12 @@
 import { CROATIAN, MODE, SERBIAN } from './settings.js';
 
 const HOME_PATHS = [
-  [/[A-Za-z]:\\(?:Users|Documents and Settings)\\[^\\\r\n]+?(?=\\|$)/gim, '%USERPROFILE%'],
-  [/[A-Za-z]:\/(?:Users|Documents and Settings)\/[^/\r\n]+?(?=\/|$)/gim, '%USERPROFILE%'],
-  [/\/(?:Users|home)\/[^/\s]+/g, '~'],
+  [/(?:(?<![A-Za-z])[A-Za-z]:|\\\\[^\\/\s]+)[\\/]+(?:Users|Documents and Settings|Profiles)[\\/]+[^\\/\r\n:"'<>|,;)\]]+?(?=[\\/\r\n:"'<>|,;)\]]|$)/gim, '%USERPROFILE%'],
+  [/(?<=^|[\s"'=([,;]|:\s?|file:\/\/)(?:\/run)?\/media\/[^/\s:"'<>|,;)\]]+/gm, '/media/<user>'],
+  [/(?<=^|[\s"'=([,;]|:\s?|file:\/\/)\/(?:Users|home)\/[^/\r\n:"'<>|]*?[^/\s:"'<>|](?=\/)/gim, '~'],
+  [/(?<=^|[\s"'=([,;]|:\s?|file:\/\/)\/(?:Users|home)\/[^/\s:"'<>|,;)\]]+/gim, '~'],
+  [/%2F(?:Users|home)%2F[^%\s&"']+/gi, '~'],
+  [/(?<=^|[\s"'=([,;]|:\s?)~[A-Za-z][\w.-]*/gm, '~'],
 ];
 
 export function hideUserNames(text) {
@@ -74,9 +77,8 @@ export function describeLookahead(state, info, now = Date.now()) {
   const lead = info.main && info.coveredTo != null ? info.coveredTo - info.main.time : null;
   return [
     ['running for', ago(info.startedAt, now).replace(' ago', '')],
-    ['video', info.videoId],
     ['main tab', info.main ? playback(info.main) : 'no report yet'],
-    ['scout tab', info.scout ? `${playback(info.scout)}${info.scout.videoId !== info.videoId ? `, other video ${info.scout.videoId}` : ''}` : 'no report yet'],
+    ['scout tab', info.scout ? `${playback(info.scout)}${info.scout.videoId !== info.videoId ? ', other video' : ''}` : 'no report yet'],
     ['scout reports', `${info.scoutStates}, last ${ago(info.scoutAt, now)}`],
     ['scout capture', capture ? `track ${capture.track ?? 'none'}, ${capture.reads} frames read, ${capture.blocks} blocks, ${capture.sent} sent, ${capture.recaptures ?? 0} re-captures` : 'not reported (old scout script?)'],
     ['scout capture error', capture?.error],

@@ -288,7 +288,7 @@
     "message": "Thông tin gỡ lỗi"
   },
   "debugHint": {
-    "message": "Tên người dùng trong đường dẫn tệp được ẩn."
+    "message": "Tên người dùng trong đường dẫn tệp thường được ẩn."
   },
   "copy": {
     "message": "Sao chép"
@@ -354,7 +354,7 @@
     "message": "Titl hoạt động thế nào với bạn?"
   },
   "rateNow": {
-    "message": "★ Đánh giá Titl"
+    "message": "Đánh giá Titl"
   },
   "rateDismiss": {
     "message": "Không, cảm ơn"

@@ -288,7 +288,7 @@
     "message": "Informations de débogage"
   },
   "debugHint": {
-    "message": "Les noms d'utilisateur dans les chemins de fichiers sont masqués."
+    "message": "Les noms d'utilisateur dans les chemins de fichiers sont généralement masqués."
   },
   "copy": {
     "message": "Copier"
@@ -354,7 +354,7 @@
     "message": "Comment Titl fonctionne-t-il pour vous ?"
   },
   "rateNow": {
-    "message": "★ Noter Titl"
+    "message": "Noter Titl"
   },
   "rateDismiss": {
     "message": "Non merci"

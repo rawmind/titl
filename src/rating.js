@@ -17,8 +17,8 @@ export function localDay(now) {
 }
 
 export function countSession(rating, durationMs, now = Date.now()) {
+  if (rating?.status === RATING_DONE || !(durationMs >= RATING_MIN_SESSION_MS)) return rating;
   const current = rating ?? { sessions: 0 };
-  if (current.status === RATING_DONE || !(durationMs >= RATING_MIN_SESSION_MS)) return current;
   const days = [...new Set([...(current.days ?? []), localDay(now)])].slice(-RATING_MIN_DAYS);
   return { ...current, sessions: (current.sessions ?? 0) + 1, days };
 }
@@ -34,6 +34,7 @@ export function finish(rating) {
 }
 
 export function reported(rating) {
+  if (rating?.status === RATING_DONE) return rating;
   if (rating?.status === RATING_REPORTED) return finish(rating);
   const sessions = rating?.sessions ?? 0;
   return { ...rating, sessions, status: RATING_REPORTED, askAt: sessions + RATING_RETRY_SESSIONS };
@@ -46,15 +47,26 @@ export function reviewsUrl() {
 }
 
 export const MAX_REPORT_URL = 8000;
+export const CLIPBOARD_NOTE = 'Debug info is on your clipboard: paste it into the Debug info field above.';
 
-export function debugBlock(debug) {
-  return `<details>\n<summary>Debug info</summary>\n\n\`\`\`text\n${debug}\n\`\`\`\n\n</details>\n`;
+export function codeFence(text) {
+  const longest = Math.max(2, ...[...text.matchAll(/`+/g)].map((m) => m[0].length));
+  return '`'.repeat(longest + 1);
 }
 
-export function feedbackUrl(version, browser, system, debug) {
+export function debugBlock(debug) {
+  const fence = codeFence(debug);
+  return `<details>\n<summary>Debug info</summary>\n\n${fence}text\n${debug}\n${fence}\n\n</details>\n`;
+}
+
+export function reportFits(url) {
+  return encodeURIComponent(url).length <= MAX_REPORT_URL;
+}
+
+export function feedbackUrl(version, browser, system, debug, note) {
   const params = new URLSearchParams({ template: ISSUE_TEMPLATE });
   if (debug) params.set('debug', debugBlock(debug));
-  else params.set('extra', [`Titl extension ${version}`, browser, system].filter(Boolean).join(' · '));
+  else params.set('extra', [[`Titl extension ${version}`, browser, system].filter(Boolean).join(' · '), note].filter(Boolean).join('\n\n'));
   return `${ISSUES_URL}?${params}`;
 }
 

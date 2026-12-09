@@ -138,27 +138,26 @@ async function closeRating(next = finish) {
   $('rate').hidden = true;
 }
 
-async function showRating() {
+async function showRating(state) {
+  if (state?.error) return;
   const stored = (await chrome.storage.local.get(RATING_KEY))[RATING_KEY];
-  if (!shouldAsk(stored)) return;
-  $('rateNow').href = reviewsUrl();
-  $('rateProblem').href = chrome.runtime.getURL(`${chrome.runtime.getManifest().options_ui.page}#${REPORT_HASH}`);
-  $('rate').hidden = false;
+  if (shouldAsk(stored)) $('rate').hidden = false;
 }
 
-for (const [link, next] of [[$('rateNow'), finish], [$('rateProblem'), reported]]) {
-  link.addEventListener('click', async (e) => {
-    e.preventDefault();
+const reportPage = () => chrome.runtime.getURL(`${chrome.runtime.getManifest().options_ui.page}#${REPORT_HASH}`);
+
+for (const [button, next, url] of [[$('rateNow'), finish, reviewsUrl], [$('rateProblem'), reported, reportPage]]) {
+  button.addEventListener('click', async () => {
     await closeRating(next);
-    await chrome.tabs.create({ url: link.href });
+    await chrome.tabs.create({ url: url() });
   });
 }
 $('rateDismiss').addEventListener('click', () => closeRating());
-showRating();
 
 const initial = (await chrome.storage.session.get('state')).state;
 render(initial);
 renderLanguages(initial);
+showRating(initial);
 chrome.storage.session.onChanged.addListener((changes) => {
   if (changes.state) {
     render(changes.state.newValue);

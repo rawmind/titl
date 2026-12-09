@@ -28,11 +28,11 @@
     </p>
   </section>
 
-  <section id="rate" class="update rate" hidden>
-    <p class="update-text" data-i18n="rateAsk">How is Titl working for you?</p>
+  <section id="rate" class="update rate" aria-labelledby="rateAsk" hidden>
+    <p id="rateAsk" class="update-text" data-i18n="rateAsk">How is Titl working for you?</p>
     <p class="update-actions">
-      <a id="rateNow" class="secondary" href="#" data-i18n="rateNow">★ Rate Titl</a>
-      <a id="rateProblem" href="#" data-i18n="rateProblem">Report a problem</a>
+      <button id="rateNow" class="secondary"><span aria-hidden="true">★</span> <span data-i18n="rateNow">Rate Titl</span></button>
+      <button id="rateProblem" class="link-button" data-i18n="rateProblem">Report a problem</button>
       <button id="rateDismiss" class="text-button" data-i18n="rateDismiss">No thanks</button>
     </p>
   </section>

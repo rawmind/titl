@@ -288,7 +288,7 @@
     "message": "Informacije za otklanjanje grešaka"
   },
   "debugHint": {
-    "message": "Korisnička imena u putanjama do datoteka su sakrivena."
+    "message": "Korisnička imena u putanjama do datoteka su obično sakrivena."
   },
   "copy": {
     "message": "Kopiraj"
@@ -354,7 +354,7 @@
     "message": "Kako vam radi Titl?"
   },
   "rateNow": {
-    "message": "★ Oceni Titl"
+    "message": "Oceni Titl"
   },
   "rateDismiss": {
     "message": "Ne, hvala"

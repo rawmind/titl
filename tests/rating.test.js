@@ -8,7 +8,10 @@ import {
   countSession,
   MAX_REPORT_URL,
   emailUrl,
+  CLIPBOARD_NOTE,
+  codeFence,
   feedbackUrl,
+  reportFits,
   finish,
   reported,
   reviewsUrl,
@@ -25,9 +28,12 @@ test('asks only after enough real sessions', () => {
   assert.equal(shouldAsk(sessions(RATING_AFTER_SESSIONS)), true);
 });
 
-test('short or failed sessions do not count', () => {
-  assert.equal(countSession(undefined, RATING_MIN_SESSION_MS - 1).sessions, 0);
-  assert.equal(countSession(undefined, Number.NaN).sessions, 0);
+test('short or failed sessions do not count and do not change what is stored', () => {
+  const stored = sessions(2);
+  for (const ms of [RATING_MIN_SESSION_MS - 1, 0, -5, Number.NaN, undefined, null]) {
+    assert.equal(countSession(undefined, ms), undefined);
+    assert.equal(countSession(stored, ms), stored);
+  }
 });
 
 test('never asks again after any answer', () => {
@@ -48,7 +54,6 @@ test('links go to the store reviews and a pre-filled GitHub issue', () => {
     'Titl extension 0.1.27 · Edge 131 · Windows x86-64',
   );
 });
-
 
 test('report carries debug info in the form\'s folded block', () => {
   const url = new URL(feedbackUrl('0.1.27', 'Chrome 131', 'mac arm', '[Titl]\nversion: 0.1.27'));
@@ -82,4 +87,34 @@ test('needs sessions on at least two different days', () => {
 
 test('email fallback goes to the project address with the version in the subject', () => {
   assert.equal(emailUrl('0.1.27'), 'mailto:titl@devs.team?subject=Titl%200.1.27%3A%20problem%20report');
+});
+
+test('a report never revives a finished prompt', () => {
+  const done = finish(sessions(RATING_AFTER_SESSIONS));
+  assert.equal(reported(done), done);
+  assert.equal(shouldAsk(reported(done)), false);
+  assert.equal(reported(undefined).askAt, RATING_RETRY_SESSIONS);
+});
+
+test('old or partial stored values never break the prompt', () => {
+  for (const value of [undefined, null, {}, { sessions: 99 }, { status: 'reported' }, { days: ['2026-12-01', '2026-12-02'] }]) {
+    assert.doesNotThrow(() => shouldAsk(value));
+    assert.doesNotThrow(() => countSession(value, RATING_MIN_SESSION_MS));
+  }
+  assert.equal(shouldAsk({ sessions: 99 }), false);
+  assert.equal(shouldAsk({ status: 'reported', sessions: 50 }), false);
+});
+
+test('debug info keeps its folded block even when it contains code fences', () => {
+  assert.equal(codeFence('plain'), '```');
+  assert.equal(codeFence('error ```json``` and ````x````'), '`````');
+  const block = new URL(feedbackUrl('0.1.27', null, null, 'oops ```')).searchParams.get('debug');
+  assert.match(block, /\n````text\noops ```\n````\n/);
+});
+
+test('long debug info falls back to a note about the clipboard', () => {
+  const note = new URL(feedbackUrl('0.1.27', 'Chrome 131', 'mac arm', null, CLIPBOARD_NOTE)).searchParams.get('extra');
+  assert.equal(note, `Titl extension 0.1.27 · Chrome 131 · mac arm\n\n${CLIPBOARD_NOTE}`);
+  assert.equal(reportFits(feedbackUrl('0.1.27', null, null, 'x'.repeat(100))), true);
+  assert.equal(reportFits(feedbackUrl('0.1.27', null, null, '/ '.repeat(3000))), false);
 });
