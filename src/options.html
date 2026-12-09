@@ -107,11 +107,16 @@
     </div>
   </form>
   <details id="debug" class="debug">
-    <summary data-i18n="debugInfo">Debug info</summary>
-    <p class="hint" data-i18n="debugHint">Include this when you report a problem. It shows file paths on this computer, which may contain your user name.</p>
+    <summary><span data-i18n="rateProblem">Report a problem</span> · <span data-i18n="debugInfo">Debug info</span></summary>
+    <p class="report-steps" data-i18n="reportSteps">Click Report on GitHub: a bug report opens with the info below already filled in. Describe what happened and submit it.</p>
+    <div class="debug-actions">
+      <button type="button" id="reportIssue" class="cta" data-i18n="reportOnGithub">Report on GitHub</button>
+      <button type="button" id="copyDebug" class="secondary" data-i18n="copy">Copy</button>
+      <span id="copyResult" role="status" aria-live="polite"></span>
+    </div>
+    <p class="report-email"><span data-i18n="reportByEmail">No GitHub account? Click Copy, then email the debug info to:</span> <a id="reportEmail"></a></p>
+    <p class="hint" data-i18n="debugHint">Check it before sending: error messages can contain file paths.</p>
     <pre id="debugText"></pre>
-    <button type="button" id="copyDebug" class="secondary" data-i18n="copy">Copy</button>
-    <span id="copyResult"></span>
   </details>
   <footer class="page-footer">
     <span data-i18n="footerFree">Titl is free and open source.</span>

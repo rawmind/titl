@@ -156,12 +156,27 @@ fieldset .secondary + span {
   word-break: break-all;
 }
 
-.debug .secondary {
-  margin-top: 12px;
+.report-steps {
+  margin: 8px 0 0;
+  color: var(--text);
 }
 
-.debug .secondary + span {
-  margin-left: 10px;
+.report-email {
+  margin: 10px 0 0;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.report-email a {
+  user-select: all;
+}
+
+.debug-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-top: 12px;
 }
 
 .page-footer {

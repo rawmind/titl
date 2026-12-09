@@ -288,7 +288,7 @@
     "message": "调试信息"
   },
   "debugHint": {
-    "message": "报告问题时请附上此信息。其中包含此电脑上的文件路径，可能含有你的用户名。"
+    "message": "发送前请检查：错误信息中可能包含文件路径。"
   },
   "copy": {
     "message": "复制"
@@ -349,5 +349,29 @@
   },
   "lagThresholdHint": {
     "message": "仅限实时模式。字幕比你听到的声音落后这么多秒时，Titl 会提醒你。"
+  },
+  "rateAsk": {
+    "message": "Titl 用起来怎么样？"
+  },
+  "rateNow": {
+    "message": "为 Titl 评分"
+  },
+  "rateDismiss": {
+    "message": "不用了"
+  },
+  "rateProblem": {
+    "message": "报告问题"
+  },
+  "reportOnGithub": {
+    "message": "在 GitHub 上报告"
+  },
+  "debugCopiedForReport": {
+    "message": "调试信息已复制：请粘贴到 Debug info 字段。"
+  },
+  "reportSteps": {
+    "message": "点击“在 GitHub 上报告”：将打开一个已填好下方信息的错误报告。描述发生了什么，然后提交。"
+  },
+  "reportByEmail": {
+    "message": "没有 GitHub 账号？点击“复制”，然后把调试信息发送到："
   }
 }

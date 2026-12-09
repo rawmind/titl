@@ -3,6 +3,7 @@ import { languageName, translationOptions } from './languages.js';
 import { localizePage, t, uiLocale } from './i18n.js';
 import { HELPER_MISSING, HOST_NAME } from './server.js';
 import { installUrl } from './site.js';
+import { REPORT_HASH, RATING_KEY, finish, recentError, reported, reviewsUrl, shouldAsk } from './rating.js';
 
 localizePage();
 
@@ -131,9 +132,34 @@ $('target').addEventListener('change', changeTranslateTo);
 $('updateButton').addEventListener('click', updateHelper);
 checkHelperUpdate();
 
+async function closeRating(next = finish) {
+  const stored = (await chrome.storage.local.get(RATING_KEY))[RATING_KEY];
+  await chrome.storage.local.set({ [RATING_KEY]: next(stored) });
+  $('rate').hidden = true;
+}
+
+async function showRating(state) {
+  if (state?.error) return;
+  const { errors } = await chrome.storage.session.get('errors');
+  if (recentError(errors)) return;
+  const stored = (await chrome.storage.local.get(RATING_KEY))[RATING_KEY];
+  if (shouldAsk(stored)) $('rate').hidden = false;
+}
+
+const reportPage = () => chrome.runtime.getURL(`${chrome.runtime.getManifest().options_ui.page}#${REPORT_HASH}`);
+
+for (const [button, next, url] of [[$('rateNow'), finish, reviewsUrl], [$('rateProblem'), reported, reportPage]]) {
+  button.addEventListener('click', async () => {
+    await closeRating(next);
+    await chrome.tabs.create({ url: url() });
+  });
+}
+$('rateDismiss').addEventListener('click', () => closeRating());
+
 const initial = (await chrome.storage.session.get('state')).state;
 render(initial);
 renderLanguages(initial);
+showRating(initial);
 chrome.storage.session.onChanged.addListener((changes) => {
   if (changes.state) {
     render(changes.state.newValue);

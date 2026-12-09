@@ -288,7 +288,7 @@
     "message": "Debug info"
   },
   "debugHint": {
-    "message": "Include this when you report a problem. It shows file paths on this computer, which may contain your user name."
+    "message": "Check it before sending: error messages can contain file paths."
   },
   "copy": {
     "message": "Copy"
@@ -349,5 +349,29 @@
   },
   "lagThresholdHint": {
     "message": "Live mode only. Titl tells you when the subtitles are this many seconds behind what you hear."
+  },
+  "rateAsk": {
+    "message": "How is Titl working for you?"
+  },
+  "rateNow": {
+    "message": "Rate Titl"
+  },
+  "rateDismiss": {
+    "message": "No thanks"
+  },
+  "rateProblem": {
+    "message": "Report a problem"
+  },
+  "reportOnGithub": {
+    "message": "Report on GitHub"
+  },
+  "debugCopiedForReport": {
+    "message": "Debug info copied: paste it into the Debug info field."
+  },
+  "reportSteps": {
+    "message": "Click Report on GitHub: a bug report opens with the info below already filled in. Describe what happened and submit it."
+  },
+  "reportByEmail": {
+    "message": "No GitHub account? Click Copy, then email the debug info to:"
   }
 }

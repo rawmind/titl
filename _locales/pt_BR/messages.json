@@ -288,7 +288,7 @@
     "message": "Informações de depuração"
   },
   "debugHint": {
-    "message": "Inclua isto ao relatar um problema. Mostra caminhos de arquivos deste computador, que podem conter seu nome de usuário."
+    "message": "Confira antes de enviar: mensagens de erro podem conter caminhos de arquivo."
   },
   "copy": {
     "message": "Copiar"
@@ -349,5 +349,29 @@
   },
   "lagThresholdHint": {
     "message": "Só no modo ao vivo. O Titl avisa quando as legendas estão esse número de segundos atrás do que você ouve."
+  },
+  "rateAsk": {
+    "message": "Como o Titl está funcionando para você?"
+  },
+  "rateNow": {
+    "message": "Avaliar o Titl"
+  },
+  "rateDismiss": {
+    "message": "Não, obrigado"
+  },
+  "rateProblem": {
+    "message": "Relatar um problema"
+  },
+  "reportOnGithub": {
+    "message": "Relatar no GitHub"
+  },
+  "debugCopiedForReport": {
+    "message": "Informações de depuração copiadas: cole no campo Debug info."
+  },
+  "reportSteps": {
+    "message": "Clique em «Relatar no GitHub»: um relatório de bug abre com as informações abaixo já preenchidas. Descreva o que aconteceu e envie."
+  },
+  "reportByEmail": {
+    "message": "Não tem conta no GitHub? Clique em «Copiar» e envie as informações de depuração por e-mail para:"
   }
 }

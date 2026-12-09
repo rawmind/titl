@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { browserFromBrands, browserName, describeLookahead, describeTiming, estimateBackend, formatDebugInfo, modelFor, modelInUse, modelName, serbianOffer } from '../src/debug.js';
-import { CROATIAN, SERBIAN } from '../src/settings.js';
+import { browserFromBrands, browserName, describeLookahead, describeTiming, estimateBackend, fileName, formatDebugInfo, modelFor, shortArgs, modelInUse, modelName, serbianOffer } from '../src/debug.js';
+import { CROATIAN, MODE, SERBIAN } from '../src/settings.js';
 
 test('debug info is plain text, one section per block, empty values left out', () => {
   const text = formatDebugInfo([
@@ -128,4 +128,28 @@ test('the model in use comes from the running server when it was started for the
   assert.equal(modelInUse(helper, { ...running, status: 'idle' }, SERBIAN), 'small-sr-distill-v3-q8_0');
   assert.equal(modelInUse(helper, { ...running, serverModel: null }, SERBIAN), 'small-sr-distill-v3-q8_0');
   assert.equal(modelInUse(helper, null, SERBIAN), 'small-sr-distill-v3-q8_0');
+});
+
+test('helper files are shown by file name only', () => {
+  assert.equal(fileName('/Users/jane/Library/Application Support/titl/ggml-base.bin'), 'ggml-base.bin');
+  assert.equal(fileName('C:\\Users\\Jane Smith\\AppData\\Local\\titl\\whisper-server.exe'), 'whisper-server.exe');
+  assert.equal(fileName(undefined), undefined);
+});
+
+test('extra flags show file names instead of full paths', () => {
+  assert.equal(shortArgs(['-t', '8', '--vad-model', '/Users/jane/Library/Application Support/titl/models/vad.bin']), '-t 8 --vad-model vad.bin');
+  assert.equal(shortArgs(['--vad-model', 'C:\\Users\\Jane\\AppData\\Local\\titl\\models\\vad.bin']), '--vad-model vad.bin');
+  assert.equal(shortArgs(undefined), undefined);
+});
+
+test('debug info never includes the video id', () => {
+  const now = 1_000_000;
+  const rows = describeLookahead(
+    { mode: MODE.LOOKAHEAD, status: 'running' },
+    { startedAt: now, videoId: 'secret1', main: { time: 1, paused: false }, scout: { videoId: 'secret2', time: 2, paused: false }, scoutStates: 1, scoutAt: now, audioBlocks: 0, audioSec: 0, audioAt: null, cues: 0, seeks: 0 },
+    now,
+  );
+  const text = formatDebugInfo([['Lookahead', rows]]);
+  assert.doesNotMatch(text, /secret/);
+  assert.match(text, /other video/);
 });

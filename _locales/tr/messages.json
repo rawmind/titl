@@ -288,7 +288,7 @@
     "message": "Hata ayıklama bilgisi"
   },
   "debugHint": {
-    "message": "Bir sorun bildirirken bunu ekleyin. Bu bilgisayardaki dosya yollarını gösterir; bunlar kullanıcı adınızı içerebilir."
+    "message": "Göndermeden önce kontrol edin: hata mesajları dosya yolları içerebilir."
   },
   "copy": {
     "message": "Kopyala"
@@ -349,5 +349,29 @@
   },
   "lagThresholdHint": {
     "message": "Yalnızca canlı modda. Altyazılar duyduğunuzdan bu kadar saniye geride kaldığında Titl sizi uyarır."
+  },
+  "rateAsk": {
+    "message": "Titl sizin için nasıl çalışıyor?"
+  },
+  "rateNow": {
+    "message": "Titl'ı puanla"
+  },
+  "rateDismiss": {
+    "message": "Hayır, teşekkürler"
+  },
+  "rateProblem": {
+    "message": "Sorun bildir"
+  },
+  "reportOnGithub": {
+    "message": "GitHub'da bildir"
+  },
+  "debugCopiedForReport": {
+    "message": "Hata ayıklama bilgisi kopyalandı: Debug info alanına yapıştırın."
+  },
+  "reportSteps": {
+    "message": "«GitHub'da bildir»e tıklayın: aşağıdaki bilgiler doldurulmuş bir hata raporu açılır. Ne olduğunu yazıp gönderin."
+  },
+  "reportByEmail": {
+    "message": "GitHub hesabınız yok mu? «Kopyala»ya tıklayın, ardından hata ayıklama bilgisini şu adrese e-postayla gönderin:"
   }
 }

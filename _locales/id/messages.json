@@ -288,7 +288,7 @@
     "message": "Info debug"
   },
   "debugHint": {
-    "message": "Sertakan ini saat melaporkan masalah. Isinya menampilkan jalur file di komputer ini, yang bisa memuat nama pengguna Anda."
+    "message": "Periksa sebelum mengirim: pesan galat bisa berisi jalur file."
   },
   "copy": {
     "message": "Salin"
@@ -349,5 +349,29 @@
   },
   "lagThresholdHint": {
     "message": "Hanya mode langsung. Titl memberi tahu saat subtitel tertinggal sekian detik dari yang Anda dengar."
+  },
+  "rateAsk": {
+    "message": "Bagaimana Titl bekerja untuk Anda?"
+  },
+  "rateNow": {
+    "message": "Beri rating Titl"
+  },
+  "rateDismiss": {
+    "message": "Tidak, terima kasih"
+  },
+  "rateProblem": {
+    "message": "Laporkan masalah"
+  },
+  "reportOnGithub": {
+    "message": "Laporkan di GitHub"
+  },
+  "debugCopiedForReport": {
+    "message": "Info debug disalin: tempelkan ke kolom Debug info."
+  },
+  "reportSteps": {
+    "message": "Klik «Laporkan di GitHub»: laporan bug terbuka dengan info di bawah sudah terisi. Jelaskan apa yang terjadi lalu kirim."
+  },
+  "reportByEmail": {
+    "message": "Tidak punya akun GitHub? Klik «Salin», lalu kirim info debug lewat email ke:"
   }
 }

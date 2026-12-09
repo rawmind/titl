@@ -64,9 +64,8 @@ export function describeLookahead(state, info, now = Date.now()) {
   const lead = info.main && info.coveredTo != null ? info.coveredTo - info.main.time : null;
   return [
     ['running for', ago(info.startedAt, now).replace(' ago', '')],
-    ['video', info.videoId],
     ['main tab', info.main ? playback(info.main) : 'no report yet'],
-    ['scout tab', info.scout ? `${playback(info.scout)}${info.scout.videoId !== info.videoId ? `, other video ${info.scout.videoId}` : ''}` : 'no report yet'],
+    ['scout tab', info.scout ? `${playback(info.scout)}${info.scout.videoId !== info.videoId ? ', other video' : ''}` : 'no report yet'],
     ['scout reports', `${info.scoutStates}, last ${ago(info.scoutAt, now)}`],
     ['scout capture', capture ? `track ${capture.track ?? 'none'}, ${capture.reads} frames read, ${capture.blocks} blocks, ${capture.sent} sent, ${capture.recaptures ?? 0} re-captures` : 'not reported (old scout script?)'],
     ['scout capture error', capture?.error],
@@ -83,7 +82,11 @@ export function describeLookahead(state, info, now = Date.now()) {
 
 export const SERBIAN_MODEL_LANGUAGES = [SERBIAN, CROATIAN];
 
-function fileName(path) {
+export function shortArgs(args) {
+  return args?.map((arg) => (arg.includes('/') || arg.includes('\\') ? fileName(arg) : arg)).join(' ');
+}
+
+export function fileName(path) {
   return path?.split(/[\\/]/).at(-1);
 }
 

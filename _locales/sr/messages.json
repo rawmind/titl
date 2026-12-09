@@ -288,7 +288,7 @@
     "message": "Informacije za otklanjanje grešaka"
   },
   "debugHint": {
-    "message": "Priložite ovo kada prijavljujete problem. Prikazuje putanje do datoteka na ovom računaru, koje mogu sadržati vaše korisničko ime."
+    "message": "Proverite pre slanja: poruke o greškama mogu sadržati putanje do datoteka."
   },
   "copy": {
     "message": "Kopiraj"
@@ -349,5 +349,29 @@
   },
   "lagThresholdHint": {
     "message": "Samo u režimu uživo. Titl vas upozorava kada titlovi kasne toliko sekundi za zvukom."
+  },
+  "rateAsk": {
+    "message": "Kako vam radi Titl?"
+  },
+  "rateNow": {
+    "message": "Oceni Titl"
+  },
+  "rateDismiss": {
+    "message": "Ne, hvala"
+  },
+  "rateProblem": {
+    "message": "Prijavi problem"
+  },
+  "reportOnGithub": {
+    "message": "Prijavi na GitHub-u"
+  },
+  "debugCopiedForReport": {
+    "message": "Podaci za otklanjanje grešaka su kopirani: nalepite ih u polje Debug info."
+  },
+  "reportSteps": {
+    "message": "Kliknite „Prijavi na GitHub-u“: otvoriće se prijava greške sa već popunjenim podacima ispod. Opišite šta se desilo i pošaljite je."
+  },
+  "reportByEmail": {
+    "message": "Nemate GitHub nalog? Kliknite „Kopiraj“, pa pošaljite podatke za otklanjanje grešaka na:"
   }
 }

@@ -288,7 +288,7 @@
     "message": "Informations de débogage"
   },
   "debugHint": {
-    "message": "Joignez-les quand vous signalez un problème. Elles montrent des chemins de fichiers de cet ordinateur, qui peuvent contenir votre nom d'utilisateur."
+    "message": "Vérifiez avant d'envoyer : les messages d'erreur peuvent contenir des chemins de fichiers."
   },
   "copy": {
     "message": "Copier"
@@ -349,5 +349,29 @@
   },
   "lagThresholdHint": {
     "message": "Mode en direct uniquement. Titl vous prévient quand les sous-titres ont ce nombre de secondes de retard sur le son."
+  },
+  "rateAsk": {
+    "message": "Comment Titl fonctionne-t-il pour vous ?"
+  },
+  "rateNow": {
+    "message": "Noter Titl"
+  },
+  "rateDismiss": {
+    "message": "Non merci"
+  },
+  "rateProblem": {
+    "message": "Signaler un problème"
+  },
+  "reportOnGithub": {
+    "message": "Signaler sur GitHub"
+  },
+  "debugCopiedForReport": {
+    "message": "Infos de débogage copiées : collez-les dans le champ Debug info."
+  },
+  "reportSteps": {
+    "message": "Cliquez sur « Signaler sur GitHub » : un rapport de bug s'ouvre avec les infos ci-dessous déjà remplies. Décrivez ce qui s'est passé et envoyez-le."
+  },
+  "reportByEmail": {
+    "message": "Pas de compte GitHub ? Cliquez sur « Copier », puis envoyez les infos de débogage par e-mail à :"
   }
 }
