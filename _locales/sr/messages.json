@@ -38,9 +38,6 @@
   "modeHint": {
     "message": "Unapred sluša video malo ispred vas u skrivenoj, utišanoj kartici, pa se svaki red pojavi tačno na vreme. Uživo sluša isto što i vi, pa redovi kasne nekoliko sekundi. Prenosi uživo uvek koriste režim uživo."
   },
-  "skipAds": {
-    "message": "Klikni „Preskoči oglas“ u skrivenoj kartici kada YouTube to ponudi"
-  },
   "showEarly": {
     "message": "Prikaži ranije za (s)"
   },
@@ -323,9 +320,6 @@
   "autoStartHint": {
     "message": "Preporučeno. Titl sam pokreće prepoznavanje govora na ovom računaru kada uključite titlove. Isključite samo ako whisper-server pokrećete sami."
   },
-  "skipAdsHint": {
-    "message": "Samo u režimu unapred. Preskače reklame u skrivenoj kartici da bi titlovi bili spremni ranije. Reklame koje vi gledate se ne diraju. Podrazumevano je isključeno: preskakanje je automatski klik na YouTube reklame, pa Titl taj izbor ostavlja vama. Dok je isključeno, reklame u skrivenoj kartici se puštaju do kraja, bez zvuka, a titlovi mogu da počnu kasnije."
-  },
   "showEarlyHint": {
     "message": "Samo u režimu unapred. Prikazuje red malo pre nego što bude izgovoren, da stignete da ga pročitate. Povećajte ako redovi kasne."
   },
@@ -380,10 +374,7 @@
   "scoutAdLate": {
     "message": "Reklama u Titl kartici: titlovi mogu kasniti"
   },
-  "scoutAdLateSkipOff": {
-    "message": "Reklama u Titl kartici: titlovi mogu kasniti. U podešavanjima možete dozvoliti da Titl preskače takve reklame."
-  },
-  "skipScoutAd": {
-    "message": "Preskoči oglas"
+  "openScoutToSkip": {
+    "message": "Otvori Titl karticu da preskočiš"
   }
 }

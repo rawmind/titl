@@ -190,7 +190,7 @@ test('while the next video waits, an ad in the Titl tab is named as the reason',
   const page = await watchingA();
   page.navigate(B);
   page.video.loadNext();
-  page.send({ type: 'scout-ad', ad: true, skipAds: true });
+  page.send({ type: 'scout-ad', ad: true });
   assert.equal(page.badge(), 'preparingDuringAd');
   page.send({ type: 'scout-ad', ad: false });
   assert.equal(page.badge(), 'preparingSubtitles');
@@ -200,7 +200,7 @@ test('during playback, an ad in the Titl tab is noted only when subtitles are ab
   const page = await watchingA();
   cues(page, A, [[0, 20]]);
   page.video.currentTime = 10;
-  page.send({ type: 'scout-ad', ad: true, skipAds: true });
+  page.send({ type: 'scout-ad', ad: true });
   page.tick();
   assert.equal(page.badge(), 'scoutAdLate');
   cues(page, A, [[0, 600]]);
@@ -219,7 +219,7 @@ test('no note while the main tab is showing its own ad', async () => {
   cues(page, A, [[0, 20]]);
   page.video.currentTime = 10;
   page.player.classList.add('ad-showing');
-  page.send({ type: 'scout-ad', ad: true, skipAds: true });
+  page.send({ type: 'scout-ad', ad: true });
   page.tick();
   assert.equal(page.badge(), '');
 });
@@ -228,7 +228,7 @@ test('stopping and starting again forgets the ad', async () => {
   const page = await watchingA();
   cues(page, A, [[0, 20]]);
   page.video.currentTime = 10;
-  page.send({ type: 'scout-ad', ad: true, skipAds: true });
+  page.send({ type: 'scout-ad', ad: true });
   page.send({ type: 'overlay-stop' });
   page.send({ type: 'overlay-start', mode: MODE.LOOKAHEAD, options: OPTIONS });
   await settle();
@@ -237,19 +237,10 @@ test('stopping and starting again forgets the ad', async () => {
   assert.notEqual(page.badge(), 'scoutAdLate');
 });
 
-test('with Skip ads off, the note says Titl can skip such ads', async () => {
-  const page = await watchingA();
-  cues(page, A, [[0, 20]]);
-  page.video.currentTime = 10;
-  page.send({ type: 'scout-ad', ad: true, skipAds: false });
-  page.tick();
-  assert.equal(page.badge(), 'scoutAdLateSkipOff');
-});
-
 test('no note when the subtitles already reach the end of the video', async () => {
   const page = await watchingA();
   page.video.currentTime = 590;
-  page.send({ type: 'scout-ad', ad: true, skipAds: true });
+  page.send({ type: 'scout-ad', ad: true });
   page.tick();
   assert.equal(page.badge(), '');
 });
@@ -258,7 +249,7 @@ test('slow translation is not blamed on the ad', async () => {
   const page = await watchingA({ translateTo: 'en', translationEngine: 'llm', minLeadSec: 0 });
   page.send({ type: 'cues', videoId: A, cues: [{ start: 12, end: 14, text: 'later' }], coverage: [[0, 600]] });
   page.video.currentTime = 10;
-  page.send({ type: 'scout-ad', ad: true, skipAds: true });
+  page.send({ type: 'scout-ad', ad: true });
   page.tick();
   assert.equal(page.badge(), '');
 });
@@ -267,7 +258,7 @@ test('an error message takes priority over the ad note', async () => {
   const page = await watchingA();
   cues(page, A, [[0, 20]]);
   page.video.currentTime = 10;
-  page.send({ type: 'scout-ad', ad: true, skipAds: true });
+  page.send({ type: 'scout-ad', ad: true });
   page.send({ type: 'status', error: 'whisper-server stopped' });
   page.tick();
   assert.equal(page.badge(), '⚠ whisper-server stopped');
@@ -277,11 +268,11 @@ test('the note disappears if the Titl tab stops reporting the ad', async () => {
   const page = await watchingA();
   cues(page, A, [[0, 20]]);
   page.video.currentTime = 10;
-  page.send({ type: 'scout-ad', ad: true, skipAds: true });
+  page.send({ type: 'scout-ad', ad: true });
   page.tick();
   assert.equal(page.badge(), 'scoutAdLate');
   page.advance(6000);
-  page.send({ type: 'scout-ad', ad: true, skipAds: true });
+  page.send({ type: 'scout-ad', ad: true });
   page.advance(8000);
   page.tick();
   assert.equal(page.badge(), 'scoutAdLate');
@@ -290,69 +281,50 @@ test('the note disappears if the Titl tab stops reporting the ad', async () => {
   assert.equal(page.badge(), '');
 });
 
-test('a skippable ad in the Titl tab gets a Skip ad link that skips it', async () => {
+test('a skippable ad in the Titl tab gets a link that opens that tab', async () => {
   const page = await watchingA();
   cues(page, A, [[0, 20]]);
   page.video.currentTime = 10;
-  page.send({ type: 'scout-ad', ad: true, skippable: true, skipAds: false });
+  page.send({ type: 'scout-ad', ad: true, skippable: true });
   page.tick();
   assert.equal(page.badge(), 'scoutAdLate');
   assert.equal(page.skipLink().hidden, false);
   page.skipLink().dispatchEvent(new Event('click'));
-  assert.ok(page.sent.some((m) => m.type === 'skip-scout-ad'));
-  assert.equal(page.skipLink().hidden, true);
+  assert.ok(page.sent.some((m) => m.type === 'show-scout'));
 });
 
-test('the next video waiting on an ad also offers Skip ad', async () => {
+test('the next video waiting on an ad also offers the link', async () => {
   const page = await watchingA();
   page.navigate(B);
   page.video.loadNext();
-  page.send({ type: 'scout-ad', ad: true, skippable: true, skipAds: false });
+  page.send({ type: 'scout-ad', ad: true, skippable: true });
   assert.equal(page.badge(), 'preparingDuringAd');
   assert.equal(page.skipLink().hidden, false);
 });
 
-test('no Skip ad link before YouTube offers skipping, or when Titl skips by itself', async () => {
+test('no link before YouTube offers skipping', async () => {
   const page = await watchingA();
   cues(page, A, [[0, 20]]);
   page.video.currentTime = 10;
-  page.send({ type: 'scout-ad', ad: true, skippable: false, skipAds: false });
+  page.send({ type: 'scout-ad', ad: true, skippable: false });
   page.tick();
-  assert.equal(page.badge(), 'scoutAdLateSkipOff');
-  assert.equal(page.skipLink().hidden, true);
-  page.send({ type: 'scout-ad', ad: true, skippable: true, skipAds: true });
-  page.tick();
+  assert.equal(page.badge(), 'scoutAdLate');
   assert.equal(page.skipLink().hidden, true);
 });
 
-test('no Skip ad link next to an error message', async () => {
+test('no link next to an error message', async () => {
   const page = await watchingA();
   cues(page, A, [[0, 20]]);
   page.video.currentTime = 10;
-  page.send({ type: 'scout-ad', ad: true, skippable: true, skipAds: false });
+  page.send({ type: 'scout-ad', ad: true, skippable: true });
   page.send({ type: 'status', error: 'whisper-server stopped' });
   page.tick();
   assert.equal(page.skipLink().hidden, true);
 });
 
-test('after pressing Skip ad the note stays the same and the link returns for the next skippable ad', async () => {
+test('keys pressed on the link do not reach YouTube', async () => {
   const page = await watchingA();
-  cues(page, A, [[0, 20]]);
-  page.video.currentTime = 10;
-  page.send({ type: 'scout-ad', ad: true, skippable: true, skipAds: false });
-  page.tick();
-  page.skipLink().dispatchEvent(new Event('click'));
-  page.tick();
-  assert.equal(page.badge(), 'scoutAdLate');
-  assert.equal(page.skipLink().hidden, true);
-  page.send({ type: 'scout-ad', ad: true, skippable: true, skipAds: false });
-  page.tick();
-  assert.equal(page.skipLink().hidden, false);
-});
-
-test('keys pressed on the Skip ad link do not reach YouTube', async () => {
-  const page = await watchingA();
-  page.send({ type: 'scout-ad', ad: true, skippable: true, skipAds: false });
+  page.send({ type: 'scout-ad', ad: true, skippable: true });
   for (const type of ['keydown', 'keyup']) {
     const event = new Event(type, { bubbles: true });
     page.skipLink().dispatchEvent(event);

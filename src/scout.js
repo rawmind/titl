@@ -240,13 +240,8 @@
   const visible = (el) => el.checkVisibility?.() ?? el.offsetParent !== null;
   const skipButton = () => [...document.querySelectorAll(SKIP_BUTTONS)].find(visible);
 
-  function skipAd() {
-    skipButton()?.click();
-  }
-
   chrome.runtime.onMessage.addListener((msg) => {
     if (msg.type !== 'scout-cmd' || !video || orphaned) return;
-    if (msg.skipAd) skipAd();
     if (msg.rate) video.playbackRate = msg.rate;
     if (msg.seek != null) {
       dropRun();

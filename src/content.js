@@ -53,9 +53,7 @@
   let checkOnPlay = false;
   let scoutAd = false;
   let scoutAdAt = 0;
-  let scoutSkipsAds = false;
   let scoutSkippable = false;
-  let skipRequested = false;
 
   let revealed = false;
   let hintEl = null;
@@ -121,13 +119,12 @@
       skipLinkEl = document.createElement('button');
       skipLinkEl.type = 'button';
       skipLinkEl.className = 'ct-badge-link';
-      skipLinkEl.textContent = t('skipScoutAd');
+      skipLinkEl.textContent = t('openScoutToSkip');
       skipLinkEl.hidden = true;
       skipLinkEl.addEventListener('click', (e) => {
         e.preventDefault();
         e.stopPropagation();
-        skipRequested = true;
-        sendToBackground({ type: 'skip-scout-ad' });
+        sendToBackground({ type: 'show-scout' });
         updateBadge();
       });
       for (const type of ['pointerdown', 'mousedown', 'dblclick', 'keydown', 'keyup', 'keypress']) skipLinkEl.addEventListener(type, (e) => e.stopPropagation());
@@ -253,7 +250,7 @@
     const note = waiting ? '' : translationNotice || statusText || scoutAdNote();
     const text = waiting ? t(adInTitlTab() ? 'preparingDuringAd' : 'preparingSubtitles') : note;
     const aboutAd = waiting ? adInTitlTab() : Boolean(note) && note === scoutAdNote();
-    const canSkip = aboutAd && scoutSkippable && !scoutSkipsAds && !skipRequested;
+    const canSkip = aboutAd && scoutSkippable;
     if (badgeTextEl.textContent !== text) badgeTextEl.textContent = text;
     if (skipLinkEl.hidden === canSkip) skipLinkEl.hidden = !canSkip;
     badgeEl.classList.toggle('ct-visible', Boolean(text));
@@ -269,7 +266,7 @@
     const ahead = transcribedAhead(video.currentTime);
     const toEnd = ahead >= 0 && Number.isFinite(video.duration) && video.currentTime + ahead >= video.duration - 1;
     if (toEnd || ahead >= SCOUT_AD_NOTE_LEAD_SEC) return '';
-    return t(scoutSkipsAds || scoutSkippable ? 'scoutAdLate' : 'scoutAdLateSkipOff');
+    return t('scoutAdLate');
   }
 
   function showStatus({ lag, delayed, error }) {
@@ -685,7 +682,6 @@
     scoutAd = false;
     scoutAdAt = 0;
     scoutSkippable = false;
-    skipRequested = false;
     liveOriginal = liveTranslation = statusText = translationNotice = '';
     liveHistory = [];
     resizeObserver?.disconnect();
@@ -723,9 +719,7 @@
       case 'scout-ad':
         scoutAd = Boolean(msg.ad);
         scoutAdAt = Date.now();
-        scoutSkipsAds = Boolean(msg.skipAds);
         scoutSkippable = Boolean(msg.skippable);
-        skipRequested = false;
         updateBadge();
         break;
       case 'language':

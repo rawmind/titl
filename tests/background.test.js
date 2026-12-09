@@ -23,6 +23,7 @@ globalThis.chrome = {
   },
   tabs: {
     onRemoved: event(listeners.removed),
+    onActivated: event([]),
     onUpdated: event([]),
     remove: async (tabId) => {
       if (!openTabs.delete(tabId)) throw new Error(`No tab with id: ${tabId}`);

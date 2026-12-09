@@ -256,7 +256,6 @@ Open them from the popup's **Settings** link, or right-click the icon and choose
 | Show the original above the translation | on | Two-line display: original small on top, translation below. |
 | Blur the translation until you reveal it | off | The translation starts blurred; **V** or a click toggles it, and the choice carries over to the next lines. V isn't a YouTube shortcut and is ignored while typing. |
 | Subtitle size | 100 % | Scales the subtitle text, 50–300 %. The size still follows the player's height. |
-| Skip ads in the hidden tab | off | Lookahead: click YouTube's "Skip ad" in the muted tab when offered. Otherwise it waits the ad out. |
 | Live window / step | 6 s / 4 s | Live mode chunking (2 s overlap). |
 | Max window | 12 s | Largest chunk when transcription falls behind. |
 | Lag warning threshold | 10 s | Live mode: show "delayed" past this. |
@@ -372,7 +371,7 @@ your tab ── main-state (time, paused, rate) ──▶ background ◀── s
 - The hidden tab's audio comes from `video.captureStream()` and is stamped with video time.
 - Audio is cut into 8 s windows that don't overlap. Each window starts where the last *complete* Whisper segment ended. A segment within 1 s of the window edge may be cut mid-word, so it is redone in the next window.
 - Segment timestamps place each cue at an exact video time. Your tab shows the cue at `currentTime + showEarlySec`.
-- The hidden tab follows seeks, video changes and playback rate. It pauses once it is 45 s ahead and, if enabled in Options, clicks "Skip ad".
+- The hidden tab follows seeks, video changes and playback rate. It pauses once it is 45 s ahead. When an ad there delays subtitles, the badge on your video says so and, once YouTube offers skipping, links to the Titl tab so you can press "Skip" yourself.
 - Cost: the video streams twice.
 
 ### Live mode

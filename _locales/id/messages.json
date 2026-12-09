@@ -38,9 +38,6 @@
   "modeHint": {
     "message": "Lookahead mendengarkan video sedikit lebih dulu di tab tersembunyi yang dibisukan, jadi setiap baris muncul tepat waktu. Langsung mendengarkan yang Anda dengar, jadi baris datang beberapa detik terlambat. Siaran langsung selalu memakai mode langsung."
   },
-  "skipAds": {
-    "message": "Klik \"Lewati iklan\" di tab tersembunyi saat YouTube menawarkannya"
-  },
   "showEarly": {
     "message": "Tampilkan lebih awal (dtk)"
   },
@@ -323,9 +320,6 @@
   "autoStartHint": {
     "message": "Disarankan. Titl menjalankan pengenal suara di komputer ini saat Anda menyalakan subtitel. Matikan hanya jika Anda menjalankan whisper-server sendiri."
   },
-  "skipAdsHint": {
-    "message": "Hanya mode lookahead. Melewati iklan di tab tersembunyi agar subtitel siap lebih cepat. Iklan yang Anda tonton tidak terpengaruh. Nonaktif secara default: melewati iklan adalah klik otomatis pada iklan YouTube, jadi Titl menyerahkan pilihan itu kepada Anda. Selama nonaktif, iklan di tab tersembunyi diputar sampai habis tanpa suara, dan subtitel bisa mulai lebih lambat."
-  },
   "showEarlyHint": {
     "message": "Hanya mode lookahead. Menampilkan setiap baris sesaat sebelum diucapkan, agar sempat dibaca. Naikkan jika baris terasa terlambat."
   },
@@ -380,10 +374,7 @@
   "scoutAdLate": {
     "message": "Iklan di tab Titl: subtitel mungkin terlambat"
   },
-  "scoutAdLateSkipOff": {
-    "message": "Iklan di tab Titl: subtitel mungkin terlambat. Titl bisa melewati iklan seperti ini di Pengaturan."
-  },
-  "skipScoutAd": {
-    "message": "Lewati iklan"
+  "openScoutToSkip": {
+    "message": "Buka tab Titl untuk melewati"
   }
 }

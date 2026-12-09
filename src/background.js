@@ -197,7 +197,7 @@ function routeLookahead(msg, fromTab) {
   const fromMain = fromTab === lookahead.mainTabId;
   const fromScout = fromTab === lookahead.scoutTabId;
   if (msg.type === 'main-state' && fromMain) lookahead.onMainState(msg);
-  else if (msg.type === 'skip-scout-ad' && fromMain) lookahead.skipAd();
+  else if (msg.type === 'show-scout' && fromMain) return lookahead.showScout();
   else if (msg.type === 'scout-state' && fromScout) lookahead.onScoutState(msg);
   else if (msg.type === 'scout-audio' && fromScout) lookahead.onScoutAudio(msg);
 }
@@ -240,7 +240,7 @@ async function handle(msg, sender) {
     case 'main-state':
     case 'scout-state':
     case 'scout-audio':
-    case 'skip-scout-ad':
+    case 'show-scout':
       return routeLookahead(msg, fromTab);
     case 'report-error':
       recordError(msg.source, msg.message);
@@ -267,6 +267,8 @@ chrome.tabs.onUpdated.addListener((tabId, change) => {
     lookahead.injectScout().catch(() => {});
   }
 });
+
+chrome.tabs.onActivated.addListener(({ tabId }) => lookahead?.onTabActivated(tabId));
 
 chrome.tabs.onRemoved.addListener(async (tabId) => {
   const { tabId: mainTabId, scoutTabId } = await getState();

@@ -5,13 +5,15 @@ import { DEFAULTS } from '../src/settings.js';
 
 const MAIN_TAB = 1;
 const sent = [];
+const calls = [];
 globalThis.chrome = {
   tabs: {
     sendMessage: async (tabId, msg) => sent.push([tabId, msg]),
-    update: async () => {},
-    group: async () => 1,
+    update: async (tabId, props) => calls.push(['tab', tabId, props]),
+    get: async (tabId) => ({ id: tabId, groupId: 7 }),
+    group: async () => 8,
   },
-  tabGroups: { update: async () => {} },
+  tabGroups: { TAB_GROUP_ID_NONE: -1, update: async (groupId, props) => calls.push(['group', groupId, props]) },
 };
 
 const scoutState = (ad, videoId = 'v') => ({ videoId, time: 1, paused: true, ad, capture: null });
@@ -39,9 +41,9 @@ test('an ad on another video in the hidden tab is ignored', () => {
   assert.deepEqual(adMessages(), []);
 });
 
-test('a long ad is reported again every few seconds, with the Skip ads setting', () => {
+test('a long ad is reported again every few seconds', () => {
   sent.length = 0;
-  const session = new LookaheadSession(MAIN_TAB, { ...DEFAULTS, skipAds: false });
+  const session = new LookaheadSession(MAIN_TAB, DEFAULTS);
   session.videoId = 'v';
   session.onScoutState(scoutState(true));
   now += SCOUT_AD_REFRESH_MS - 1;
@@ -52,7 +54,6 @@ test('a long ad is reported again every few seconds, with the Skip ads setting',
     [MAIN_TAB, true],
     [MAIN_TAB, true],
   ]);
-  assert.ok(sent.every(([, msg]) => msg.type !== 'scout-ad' || msg.skipAds === false));
 });
 
 test('the main tab hears when the ad becomes skippable', () => {
@@ -65,26 +66,28 @@ test('the main tab hears when the ad becomes skippable', () => {
   assert.deepEqual(skippable, [false, true]);
 });
 
-test('Skip ad from the main tab presses skip only in the hidden tab, and only during an ad', () => {
-  sent.length = 0;
+test('the link opens the Titl tab, and returning to the video tucks it away again', async () => {
+  calls.length = 0;
   const SCOUT_TAB = 2;
   const session = new LookaheadSession(MAIN_TAB, DEFAULTS);
-  session.videoId = 'v';
   session.scoutTabId = SCOUT_TAB;
-  session.skipAd();
-  session.onScoutState({ ...scoutState(true), skippable: true });
-  session.skipAd();
-  const commands = sent.filter(([, msg]) => msg.type === 'scout-cmd');
-  assert.deepEqual(commands, [[SCOUT_TAB, { type: 'scout-cmd', skipAd: true }]]);
-});
-
-test('after Skip ad the hidden tab state is reported again at once', () => {
-  sent.length = 0;
-  const session = new LookaheadSession(MAIN_TAB, DEFAULTS);
-  session.videoId = 'v';
-  session.scoutTabId = 2;
-  session.onScoutState({ ...scoutState(true), skippable: true });
-  session.skipAd();
-  session.onScoutState({ ...scoutState(true), skippable: true });
-  assert.equal(adMessages().length, 2);
+  session.onTabActivated(MAIN_TAB);
+  assert.deepEqual(calls, []);
+  await session.showScout();
+  assert.deepEqual(calls, [
+    ['group', 7, { collapsed: false }],
+    ['tab', SCOUT_TAB, { active: true }],
+  ]);
+  session.onTabActivated(SCOUT_TAB);
+  assert.equal(calls.length, 2);
+  session.onTabActivated(MAIN_TAB);
+  await new Promise((resolve) => {
+    setImmediate(resolve);
+  });
+  assert.deepEqual(calls.at(-1), ['group', 8, { title: 'Titl', color: 'grey', collapsed: true }]);
+  session.onTabActivated(MAIN_TAB);
+  await new Promise((resolve) => {
+    setImmediate(resolve);
+  });
+  assert.equal(calls.length, 3);
 });

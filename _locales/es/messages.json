@@ -38,9 +38,6 @@
   "modeHint": {
     "message": "Anticipado escucha el vídeo un poco por delante de ti en una pestaña oculta y silenciada, así cada línea aparece a tiempo. En directo escucha lo mismo que tú, así que las líneas llegan unos segundos tarde. Las emisiones en directo siempre usan el modo en directo."
   },
-  "skipAds": {
-    "message": "Pulsar «Omitir anuncio» en la pestaña oculta cuando YouTube lo ofrezca"
-  },
   "showEarly": {
     "message": "Mostrar antes (s)"
   },
@@ -323,9 +320,6 @@
   "autoStartHint": {
     "message": "Recomendado. Titl inicia el reconocimiento de voz en este equipo cuando activas los subtítulos. Desactívalo solo si ejecutas whisper-server por tu cuenta."
   },
-  "skipAdsHint": {
-    "message": "Solo en modo anticipado. Salta los anuncios en la pestaña oculta para que los subtítulos estén listos antes. No afecta a los anuncios que ves tú. Desactivado por defecto: saltar es un clic automático en los anuncios de YouTube, así que Titl deja esa decisión en tus manos. Mientras esté desactivado, los anuncios de la pestaña oculta se reproducen hasta el final, sin sonido, y los subtítulos pueden empezar más tarde."
-  },
   "showEarlyHint": {
     "message": "Solo en modo anticipado. Muestra cada línea un momento antes de que se diga, para que te dé tiempo a leerla. Súbelo si las líneas llegan tarde."
   },
@@ -380,10 +374,7 @@
   "scoutAdLate": {
     "message": "Anuncio en la pestaña de Titl: los subtítulos pueden retrasarse"
   },
-  "scoutAdLateSkipOff": {
-    "message": "Anuncio en la pestaña de Titl: los subtítulos pueden retrasarse. Titl puede saltar estos anuncios en Opciones."
-  },
-  "skipScoutAd": {
-    "message": "Omitir anuncio"
+  "openScoutToSkip": {
+    "message": "Abrir la pestaña de Titl para omitirlo"
   }
 }

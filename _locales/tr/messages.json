@@ -38,9 +38,6 @@
   "modeHint": {
     "message": "İleri dinleme, gizli ve sessiz bir sekmede sizden biraz önde dinler, böylece her satır tam zamanında görünür. Canlı mod duyduğunuzu dinler, bu yüzden satırlar birkaç saniye geç gelir. Canlı yayınlarda her zaman canlı mod kullanılır."
   },
-  "skipAds": {
-    "message": "YouTube sunduğunda gizli ileri dinleme sekmesinde \"Reklamı atla\"ya tıkla"
-  },
   "showEarly": {
     "message": "Erken göster (sn)"
   },
@@ -323,9 +320,6 @@
   "autoStartHint": {
     "message": "Önerilir. Altyazıları açtığınızda Titl bu bilgisayarda konuşma tanıyıcıyı başlatır. Yalnızca whisper-server'ı kendiniz çalıştırıyorsanız kapatın."
   },
-  "skipAdsHint": {
-    "message": "Yalnızca ileri dinleme modunda. Altyazılar daha erken hazır olsun diye gizli sekmedeki reklamları atlar. İzlediğiniz reklamlara dokunulmaz. Varsayılan olarak kapalıdır: atlamak, YouTube reklamlarına otomatik bir tıklamadır, bu yüzden Titl bu kararı size bırakır. Kapalıyken gizli sekmedeki reklamlar sessizce sonuna kadar oynar ve altyazılar daha geç başlayabilir."
-  },
   "showEarlyHint": {
     "message": "Yalnızca ileri dinleme modunda. Her satırı söylenmeden bir an önce gösterir, böylece okumaya vaktiniz olur. Satırlar geç geliyor gibiyse artırın."
   },
@@ -380,10 +374,7 @@
   "scoutAdLate": {
     "message": "Titl sekmesinde reklam: altyazılar gecikebilir"
   },
-  "scoutAdLateSkipOff": {
-    "message": "Titl sekmesinde reklam: altyazılar gecikebilir. Titl bu reklamları Ayarlar'dan atlayabilir."
-  },
-  "skipScoutAd": {
-    "message": "Reklamı atla"
+  "openScoutToSkip": {
+    "message": "Atlamak için Titl sekmesini aç"
   }
 }
