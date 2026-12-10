@@ -337,7 +337,7 @@ jobs:
         if: steps.ready.outputs.run == 'true'
         run: |
           merged=$(gh api "repos/microsoft/winget-pkgs/contents/$PACKAGE_PATH" --jq '.[].name')
-          pending=$(gh pr list --repo microsoft/winget-pkgs --state open --search "\"$PACKAGE version\" in:title" --json title --jq '.[].title' | sed -n "s/.*$PACKAGE version \([0-9.]*\)$/\1/p")
+          pending=$(gh pr list --repo microsoft/winget-pkgs --state open --author "$GITHUB_REPOSITORY_OWNER" --search "\"$PACKAGE version\" in:title" --json title --jq '.[].title' | sed -n "s/.*$PACKAGE version \([0-9.]*\)$/\1/p")
           last=$(printf '%s\n' "$merged" "$pending" | grep -E '^[0-9]+(\.[0-9]+)+$' | sort -V | tail -1)
           result=$(scripts/helper-changed.sh "v$last" "$TAG" || echo unknown)
           echo "last submitted: $last, helper: $result, forced: ${FORCE:-no}"

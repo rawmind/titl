@@ -9,7 +9,7 @@ without_own_version() {
 }
 
 helper() {
-  git ls-tree -r "$1" -- helper | awk -F '\t' '$2 !~ /^helper\/Cargo\.(toml|lock)$/'
+  git ls-tree -r "$1" -- helper .cargo | awk -F '\t' '$2 !~ /^helper\/Cargo\.(toml|lock)$/'
   without_own_version "$1:helper/Cargo.toml"
   without_own_version "$1:helper/Cargo.lock"
 }

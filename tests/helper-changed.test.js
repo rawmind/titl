@@ -46,11 +46,12 @@ test('a release that only bumps the version or touches the extension leaves the 
   assert.equal(compare({ ...bumped, 'src/popup.js': 'two\n' }), 'unchanged');
 });
 
-test('helper source, new files and dependencies count as a change', () => {
+test('helper source, new files, dependencies and build settings count as a change', () => {
   assert.equal(compare({ ...bumped, 'helper/src/main.rs': 'fn main() { run() }\n' }), 'changed');
   assert.equal(compare({ ...bumped, 'helper/windows/titl.ico': 'icon' }), 'changed');
   assert.equal(compare({ ...bumped, 'helper/Cargo.toml': cargoToml('0.1.1', '2') }), 'changed');
   assert.equal(compare({ ...bumped, 'helper/Cargo.lock': cargoLock('0.1.1', '1.0.1') }), 'changed');
+  assert.equal(compare({ ...bumped, '.cargo/config.toml': '[build]\n' }), 'changed');
 });
 
 test('an unknown release is an error, so the workflow submits', () => {
