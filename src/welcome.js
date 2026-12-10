@@ -1,7 +1,7 @@
 import { pauseButton, playDemo } from './demo.js';
 import { localizePage, t, uiLocale } from './i18n.js';
 import { puzzleIcon } from './puzzle.js';
-import { HELPER, helperStatus } from './server.js';
+import { HELPER, helperStatus } from './helper.js';
 import { WINDOWS, WINDOWS_HELPER_URL, installUrl } from './site.js';
 
 const CHECK_EVERY_MS = 3000;
@@ -38,13 +38,19 @@ function showConnected() {
   $('youtube').className = 'cta';
 }
 
+function helperText(state, error) {
+  if (state === HELPER.BROKEN) return t('helperBroken', error);
+  if (state === HELPER.FORBIDDEN) return t('helperForbidden', `titl install --extension-id ${chrome.runtime.id}`);
+  return t('helperWaiting');
+}
+
 async function check() {
   if (connected || checking || document.hidden) return;
   checking = true;
   try {
     const { state, error } = await helperStatus();
     if (state === HELPER.CONNECTED) return showConnected();
-    const text = state === HELPER.BROKEN ? t('helperBroken', error) : t('helperWaiting');
+    const text = helperText(state, error);
     if ($('helperStatusText').textContent !== text) $('helperStatusText').textContent = text;
   } finally {
     checking = false;
@@ -88,5 +94,5 @@ for (const path of document.querySelectorAll('.puzzle-path')) path.setAttribute(
 await showSetup();
 document.addEventListener('visibilitychange', refresh);
 setInterval(refresh, CHECK_EVERY_MS);
-await refresh();
 startDemos();
+await refresh();

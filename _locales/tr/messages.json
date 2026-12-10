@@ -418,5 +418,8 @@
   },
   "playAnimation": {
     "message": "Animasyonu oynat"
+  },
+  "helperForbidden": {
+    "message": "Yardımcı uygulama, Titl'in başka bir kopyası için ayarlanmış. Şu komutu çalıştırın: $1"
   }
 }

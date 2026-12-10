@@ -418,5 +418,8 @@
   },
   "playAnimation": {
     "message": "Putar animasi"
+  },
+  "helperForbidden": {
+    "message": "Helper diatur untuk salinan Titl yang lain. Jalankan perintah ini: $1"
   }
 }

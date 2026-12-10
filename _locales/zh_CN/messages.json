@@ -418,5 +418,8 @@
   },
   "playAnimation": {
     "message": "播放动画"
+  },
+  "helperForbidden": {
+    "message": "助手程序是为另一个 Titl 副本设置的。请运行此命令：$1"
   }
 }

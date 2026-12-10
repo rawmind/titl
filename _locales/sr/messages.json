@@ -418,5 +418,8 @@
   },
   "playAnimation": {
     "message": "Pusti animaciju"
+  },
+  "helperForbidden": {
+    "message": "Pomoćni program je podešen za drugu kopiju Titl-a. Pokrenite ovu komandu: $1"
   }
 }

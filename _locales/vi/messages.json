@@ -418,5 +418,8 @@
   },
   "playAnimation": {
     "message": "Phát hoạt ảnh"
+  },
+  "helperForbidden": {
+    "message": "Ứng dụng trợ giúp được thiết lập cho một bản Titl khác. Hãy chạy lệnh này: $1"
   }
 }

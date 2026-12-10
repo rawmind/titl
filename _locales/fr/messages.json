@@ -418,5 +418,8 @@
   },
   "playAnimation": {
     "message": "Lire l'animation"
+  },
+  "helperForbidden": {
+    "message": "L'assistant est configuré pour une autre copie de Titl. Exécutez cette commande : $1"
   }
 }

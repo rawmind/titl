@@ -32,3 +32,9 @@ test('every message the UI uses exists', () => {
   for (const key of [...fromHtml, ...fromCode, ...manifest]) assert.ok(english[key], `missing message: ${key}`);
   assert.ok(fromHtml.length > 30 && fromCode.length > 20);
 });
+
+test('the Windows steps name both buttons the animation shows', () => {
+  for (const [locale, table] of Object.entries(messages)) {
+    assert.equal(table.windowsSteps.message.match(/<strong>[^<]+<\/strong>/g)?.length, 2, locale);
+  }
+});

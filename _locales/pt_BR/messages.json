@@ -418,5 +418,8 @@
   },
   "playAnimation": {
     "message": "Reproduzir animação"
+  },
+  "helperForbidden": {
+    "message": "O assistente está configurado para outra cópia do Titl. Execute este comando: $1"
   }
 }

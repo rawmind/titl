@@ -418,5 +418,8 @@
   },
   "playAnimation": {
     "message": "تشغيل الرسوم المتحركة"
+  },
+  "helperForbidden": {
+    "message": "المساعد مُعدّ لنسخة أخرى من Titl. شغّل هذا الأمر: $1"
   }
 }

@@ -418,5 +418,8 @@
   },
   "playAnimation": {
     "message": "ऐनिमेशन चलाएँ"
+  },
+  "helperForbidden": {
+    "message": "हेल्पर Titl की किसी दूसरी कॉपी के लिए सेट है। यह कमांड चलाएँ: $1"
   }
 }

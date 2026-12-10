@@ -418,5 +418,8 @@
   },
   "playAnimation": {
     "message": "Play animation"
+  },
+  "helperForbidden": {
+    "message": "The helper is set up for a different copy of Titl. Run this command: $1"
   }
 }

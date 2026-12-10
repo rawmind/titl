@@ -1,6 +1,5 @@
 export const HOST_NAME = 'com.chrome_transcriber.host';
 export const HELPER_MISSING = 'helper-missing';
-export const HELPER = { CONNECTED: 'connected', MISSING: 'missing', BROKEN: 'broken' };
 const START_TIMEOUT_MS = 120_000;
 
 let port = null;
@@ -55,16 +54,6 @@ export function serverUrlFor(serverPort) {
 
 export function isHelperMissing(message) {
   return /not found/i.test(message);
-}
-
-export async function helperStatus() {
-  try {
-    await chrome.runtime.sendNativeMessage(HOST_NAME, { cmd: 'info' });
-    return { state: HELPER.CONNECTED };
-  } catch (err) {
-    if (isHelperMissing(err.message)) return { state: HELPER.MISSING };
-    return { state: HELPER.BROKEN, error: err.message };
-  }
 }
 
 function connect() {
