@@ -186,10 +186,10 @@
     "message": "افتح فيديو على YouTube أولًا."
   },
   "helperMissing": {
-    "message": "مساعد Titl غير مثبّت على هذا الكمبيوتر."
+    "message": "بقيت خطوة واحدة: ثبّت مساعد Titl المجاني."
   },
-  "downloadHelper": {
-    "message": "نزّله"
+  "installHelper": {
+    "message": "ثبّت المساعد"
   },
   "startSubtitles": {
     "message": "تشغيل الترجمة النصية"
@@ -379,5 +379,47 @@
   },
   "openScoutToSkip": {
     "message": "افتح علامة تبويب Titl للتخطي"
+  },
+  "welcomeTitle": {
+    "message": "خطوتان للحصول على الترجمة النصية"
+  },
+  "helperText": {
+    "message": "تطبيق مساعد صغير يحوّل الكلام إلى نص على جهازك. ينزّل ما يحتاجه مرة واحدة فقط."
+  },
+  "downloadWindowsHelper": {
+    "message": "تنزيل titl-windows-x64.exe"
+  },
+  "windowsSteps": {
+    "message": "انقر عليه نقرًا مزدوجًا. سيُعدّ كل شيء ويبقى مفتوحًا حتى تضغط Enter. إذا حذّرك Windows من أن التطبيق من ناشر غير معروف، فانقر على <strong>مزيد من المعلومات</strong>، ثم <strong>التشغيل على أي حال</strong>."
+  },
+  "showInstallSteps": {
+    "message": "عرض خطوات التثبيت"
+  },
+  "helperWaiting": {
+    "message": "في انتظار المساعد…"
+  },
+  "helperConnected": {
+    "message": "تم توصيل المساعد"
+  },
+  "helperBroken": {
+    "message": "المساعد مثبّت لكنه لم يبدأ: $1"
+  },
+  "startText": {
+    "message": "افتح فيديو على YouTube وانقر على <strong>Titl ← تشغيل الترجمة النصية</strong>. يستغرق التحضير في المرة الأولى نحو 12 ثانية، ثم يبدأ التشغيل مع الترجمة."
+  },
+  "pinHint": {
+    "message": "لا ترى Titl في شريط الأدوات؟ انقر على أيقونة قطعة الأحجية وثبّته."
+  },
+  "openYouTube": {
+    "message": "فتح YouTube"
+  },
+  "pauseAnimation": {
+    "message": "إيقاف الرسوم المتحركة مؤقتًا"
+  },
+  "playAnimation": {
+    "message": "تشغيل الرسوم المتحركة"
+  },
+  "helperForbidden": {
+    "message": "المساعد مُعدّ لنسخة أخرى من Titl. شغّل هذا الأمر: $1"
   }
 }

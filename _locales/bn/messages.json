@@ -186,10 +186,10 @@
     "message": "আগে একটি YouTube ভিডিও খুলুন।"
   },
   "helperMissing": {
-    "message": "এই কম্পিউটারে Titl হেল্পার ইনস্টল করা নেই।"
+    "message": "আর একটি ধাপ: বিনামূল্যের Titl হেল্পার ইনস্টল করুন।"
   },
-  "downloadHelper": {
-    "message": "ডাউনলোড করুন"
+  "installHelper": {
+    "message": "হেল্পার ইনস্টল করুন"
   },
   "startSubtitles": {
     "message": "সাবটাইটেল চালু করুন"
@@ -379,5 +379,47 @@
   },
   "openScoutToSkip": {
     "message": "এড়িয়ে যেতে Titl ট্যাব খুলুন"
+  },
+  "welcomeTitle": {
+    "message": "সাবটাইটেল পেতে দুটি ধাপ"
+  },
+  "helperText": {
+    "message": "একটি ছোট সহায়ক অ্যাপ, যা আপনার কম্পিউটারে কথাকে লেখায় রূপান্তর করে। প্রয়োজনীয় জিনিস এটি একবারই ডাউনলোড করে।"
+  },
+  "downloadWindowsHelper": {
+    "message": "titl-windows-x64.exe ডাউনলোড করুন"
+  },
+  "windowsSteps": {
+    "message": "এতে ডাবল-ক্লিক করুন। এটি সবকিছু সেট আপ করে এবং Enter না চাপা পর্যন্ত খোলা থাকে। Windows যদি সতর্ক করে যে অ্যাপটি অজানা প্রকাশকের, তাহলে <strong>আরও তথ্য</strong>-এ ক্লিক করুন, তারপর <strong>যাই হোক চালান</strong>-এ।"
+  },
+  "showInstallSteps": {
+    "message": "ইনস্টলের ধাপগুলো দেখুন"
+  },
+  "helperWaiting": {
+    "message": "হেল্পারের জন্য অপেক্ষা করা হচ্ছে…"
+  },
+  "helperConnected": {
+    "message": "হেল্পার সংযুক্ত হয়েছে"
+  },
+  "helperBroken": {
+    "message": "হেল্পার ইনস্টল করা আছে, কিন্তু চালু হয়নি: $1"
+  },
+  "startText": {
+    "message": "একটি YouTube ভিডিও খুলে <strong>Titl → সাবটাইটেল চালু করুন</strong>-এ ক্লিক করুন। প্রথমবার প্রায় 12 সেকেন্ড প্রস্তুতি নেয়, তারপর সাবটাইটেলসহ চলে।"
+  },
+  "pinHint": {
+    "message": "টুলবারে Titl দেখছেন না? পাজল-পিস আইকনে ক্লিক করে এটি পিন করুন।"
+  },
+  "openYouTube": {
+    "message": "YouTube খুলুন"
+  },
+  "pauseAnimation": {
+    "message": "অ্যানিমেশন থামান"
+  },
+  "playAnimation": {
+    "message": "অ্যানিমেশন চালান"
+  },
+  "helperForbidden": {
+    "message": "হেল্পারটি Titl-এর অন্য একটি কপির জন্য সেট করা আছে। এই কমান্ডটি চালান: $1"
   }
 }

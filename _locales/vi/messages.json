@@ -186,10 +186,10 @@
     "message": "Hãy mở một video YouTube trước."
   },
   "helperMissing": {
-    "message": "Ứng dụng trợ giúp Titl chưa được cài trên máy tính này."
+    "message": "Còn một bước: cài ứng dụng trợ giúp Titl miễn phí."
   },
-  "downloadHelper": {
-    "message": "Tải về"
+  "installHelper": {
+    "message": "Cài ứng dụng trợ giúp"
   },
   "startSubtitles": {
     "message": "Bật phụ đề"
@@ -379,5 +379,47 @@
   },
   "openScoutToSkip": {
     "message": "Mở tab Titl để bỏ qua"
+  },
+  "welcomeTitle": {
+    "message": "Hai bước để có phụ đề"
+  },
+  "helperText": {
+    "message": "Một ứng dụng trợ giúp nhỏ chuyển giọng nói thành văn bản trên máy tính của bạn. Nó tải những gì cần thiết một lần."
+  },
+  "downloadWindowsHelper": {
+    "message": "Tải titl-windows-x64.exe"
+  },
+  "windowsSteps": {
+    "message": "Nhấp đúp vào tệp. Nó thiết lập mọi thứ và mở cho đến khi bạn nhấn Enter. Nếu Windows cảnh báo ứng dụng đến từ nhà phát hành không xác định, nhấp <strong>Thông tin thêm</strong>, rồi <strong>Vẫn chạy</strong>."
+  },
+  "showInstallSteps": {
+    "message": "Xem các bước cài đặt"
+  },
+  "helperWaiting": {
+    "message": "Đang chờ ứng dụng trợ giúp…"
+  },
+  "helperConnected": {
+    "message": "Đã kết nối ứng dụng trợ giúp"
+  },
+  "helperBroken": {
+    "message": "Ứng dụng trợ giúp đã được cài nhưng không khởi động được: $1"
+  },
+  "startText": {
+    "message": "Mở một video YouTube và nhấp <strong>Titl → Bật phụ đề</strong>. Lần bật đầu tiên chuẩn bị khoảng 12 giây, sau đó phát kèm phụ đề."
+  },
+  "pinHint": {
+    "message": "Không thấy Titl trên thanh công cụ? Nhấp vào biểu tượng mảnh ghép và ghim nó."
+  },
+  "openYouTube": {
+    "message": "Mở YouTube"
+  },
+  "pauseAnimation": {
+    "message": "Tạm dừng hoạt ảnh"
+  },
+  "playAnimation": {
+    "message": "Phát hoạt ảnh"
+  },
+  "helperForbidden": {
+    "message": "Ứng dụng trợ giúp được thiết lập cho một bản Titl khác. Hãy chạy lệnh này: $1"
   }
 }

@@ -52,6 +52,10 @@ export function serverUrlFor(serverPort) {
   return `http://127.0.0.1:${serverPort}/inference`;
 }
 
+export function isHelperMissing(message) {
+  return /not found/i.test(message);
+}
+
 function connect() {
   const p = chrome.runtime.connectNative(HOST_NAME);
   p.onDisconnect.addListener(() => {
@@ -62,6 +66,6 @@ function connect() {
 
 function disconnectReason() {
   const err = chrome.runtime.lastError?.message ?? '';
-  if (/not found/i.test(err)) return HELPER_MISSING;
+  if (isHelperMissing(err)) return HELPER_MISSING;
   return `Auto-start helper stopped: ${err || 'unknown error'}`;
 }

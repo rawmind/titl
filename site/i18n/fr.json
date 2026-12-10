@@ -119,6 +119,7 @@
   "unDone": "Je n'en ai plus besoin",
   "unOther": "Autre raison",
   "unDetails": "Autre chose à nous dire ? (facultatif)",
+  "unDetailsOther": "Que s'est-il passé ? Quelques mots nous aident à corriger le problème. (facultatif)",
   "unPrivacy": "Nous ne demandons ni votre nom ni votre e-mail. Votre réponse est enregistrée dans Google Forms : n'y mettez pas d'informations personnelles.",
   "unShared": "La version de Titl, votre système d'exploitation et la langue du navigateur sont envoyés avec votre réponse.",
   "unSend": "Envoyer",

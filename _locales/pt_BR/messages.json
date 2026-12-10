@@ -186,10 +186,10 @@
     "message": "Abra primeiro um vídeo do YouTube."
   },
   "helperMissing": {
-    "message": "O assistente do Titl não está instalado neste computador."
+    "message": "Falta um passo: instale o assistente gratuito do Titl."
   },
-  "downloadHelper": {
-    "message": "Baixar"
+  "installHelper": {
+    "message": "Instale o assistente"
   },
   "startSubtitles": {
     "message": "Ativar legendas"
@@ -379,5 +379,47 @@
   },
   "openScoutToSkip": {
     "message": "Abrir a aba do Titl para pular"
+  },
+  "welcomeTitle": {
+    "message": "Dois passos para ter legendas"
+  },
+  "helperText": {
+    "message": "Um pequeno aplicativo auxiliar que transforma fala em texto no seu computador. Ele baixa o que precisa uma única vez."
+  },
+  "downloadWindowsHelper": {
+    "message": "Baixar titl-windows-x64.exe"
+  },
+  "windowsSteps": {
+    "message": "Dê um clique duplo nele. Ele prepara tudo e fica aberto até você pressionar Enter. Se o Windows avisar que o aplicativo é de um editor desconhecido, clique em <strong>Mais informações</strong> e depois em <strong>Executar assim mesmo</strong>."
+  },
+  "showInstallSteps": {
+    "message": "Ver os passos da instalação"
+  },
+  "helperWaiting": {
+    "message": "Aguardando o assistente…"
+  },
+  "helperConnected": {
+    "message": "Assistente conectado"
+  },
+  "helperBroken": {
+    "message": "O assistente está instalado, mas não iniciou: $1"
+  },
+  "startText": {
+    "message": "Abra um vídeo do YouTube e clique em <strong>Titl → Ativar legendas</strong>. Na primeira vez, a preparação leva cerca de 12 segundos e depois o vídeo toca com legendas."
+  },
+  "pinHint": {
+    "message": "Não vê o Titl na barra de ferramentas? Clique no ícone de peça de quebra-cabeça e fixe-o."
+  },
+  "openYouTube": {
+    "message": "Abrir o YouTube"
+  },
+  "pauseAnimation": {
+    "message": "Pausar animação"
+  },
+  "playAnimation": {
+    "message": "Reproduzir animação"
+  },
+  "helperForbidden": {
+    "message": "O assistente está configurado para outra cópia do Titl. Execute este comando: $1"
   }
 }

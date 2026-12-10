@@ -1,8 +1,9 @@
 import { AUTO, MODE, loadSettings } from './settings.js';
 import { languageName, translationOptions } from './languages.js';
 import { localizePage, t, uiLocale } from './i18n.js';
-import { HELPER_MISSING, HOST_NAME } from './server.js';
-import { installUrl } from './site.js';
+import { HELPER_MISSING, HOST_NAME, isHelperMissing, isServerUp } from './server.js';
+import { needsHelper } from './helper.js';
+import { WELCOME_PAGE } from './site.js';
 import { REPORT_HASH, RATING_KEY, finish, recentError, reported, reviewsUrl, shouldAsk } from './rating.js';
 
 localizePage();
@@ -10,14 +11,19 @@ localizePage();
 const $ = (id) => document.getElementById(id);
 
 let running = false;
+let status;
+let helperMissing = false;
 
 function render(state) {
-  running = state?.status === 'running';
+  status = state?.status;
+  running = status === 'running';
+  if (running) helperMissing = false;
+  renderHelper();
   $('toggleLabel').textContent = t(running ? 'stopSubtitles' : 'startSubtitles');
   $('toggle').classList.toggle('is-running', running);
-  const status = $('status');
-  status.classList.toggle('running', running && !state.error);
-  status.classList.toggle('error', Boolean(running && state.error));
+  const line = $('status');
+  line.classList.toggle('running', running && !state.error);
+  line.classList.toggle('error', Boolean(running && state.error));
   let text;
   if (state?.status === 'starting') text = t('starting');
   else if (!running) text = t('idle');
@@ -32,18 +38,21 @@ function showError(text) {
   $('statusText').textContent = text;
 }
 
-async function showHelperMissing() {
-  $('status').classList.add('error');
-  const { os } = await chrome.runtime.getPlatformInfo();
-  const link = Object.assign(document.createElement('a'), {
-    href: installUrl(chrome.runtime.getManifest().homepage_url, uiLocale(), os),
-    textContent: t('downloadHelper'),
-  });
-  link.addEventListener('click', (e) => {
-    e.preventDefault();
-    chrome.tabs.create({ url: link.href });
-  });
-  $('statusText').replaceChildren(`${t('helperMissing')} `, link);
+function renderHelper() {
+  const needed = needsHelper({ missing: helperMissing, status });
+  $('helper').hidden = !needed;
+  $('toggle').classList.toggle('quiet', needed);
+}
+
+function showHelperMissing() {
+  helperMissing = !running;
+  renderHelper();
+}
+
+function pointAtHelper() {
+  showHelperMissing();
+  $('installHelper').focus();
+  $('helper').animate({ boxShadow: ['0 0 0 4px var(--accent)', '0 0 0 0 transparent'] }, { duration: 500, iterations: 2 });
 }
 
 async function toggle() {
@@ -59,7 +68,7 @@ async function toggle() {
       return;
     }
     const res = await chrome.runtime.sendMessage({ target: 'background', type: 'start', tabId: tab.id });
-    if (res?.error === HELPER_MISSING) await showHelperMissing();
+    if (res?.error === HELPER_MISSING) pointAtHelper();
     else if (!res?.ok) showError(t('errorPrefix', res?.error ?? 'unknown'));
   } finally {
     $('toggle').disabled = false;
@@ -90,7 +99,8 @@ async function checkHelperUpdate() {
   let res;
   try {
     res = await chrome.runtime.sendNativeMessage(HOST_NAME, { cmd: 'checkUpdate' });
-  } catch {
+  } catch (err) {
+    if (isHelperMissing(err.message) && !(await isServerUp(settings.serverUrl))) showHelperMissing();
     return;
   }
   if (res?.status !== 'update') return;
@@ -130,8 +140,8 @@ for (const { code, name } of translationOptions(uiLocale())) $('target').add(new
 $('target').value = settings.translateTo;
 $('target').addEventListener('change', changeTranslateTo);
 
+$('installHelper').addEventListener('click', () => chrome.tabs.create({ url: chrome.runtime.getURL(WELCOME_PAGE) }));
 $('updateButton').addEventListener('click', updateHelper);
-checkHelperUpdate();
 
 async function closeRating(next = finish) {
   const stored = (await chrome.storage.local.get(RATING_KEY))[RATING_KEY];
@@ -160,6 +170,7 @@ $('rateDismiss').addEventListener('click', () => closeRating());
 const initial = (await chrome.storage.session.get('state')).state;
 render(initial);
 renderLanguages(initial);
+checkHelperUpdate();
 showRating(initial);
 chrome.storage.session.onChanged.addListener((changes) => {
   if (changes.state) {

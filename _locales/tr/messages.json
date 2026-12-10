@@ -186,10 +186,10 @@
     "message": "Önce bir YouTube videosu açın."
   },
   "helperMissing": {
-    "message": "Titl yardımcı uygulaması bu bilgisayarda yüklü değil."
+    "message": "Son bir adım: ücretsiz Titl yardımcı uygulamasını kurun."
   },
-  "downloadHelper": {
-    "message": "İndirin"
+  "installHelper": {
+    "message": "Yardımcı uygulamayı kurun"
   },
   "startSubtitles": {
     "message": "Altyazıları başlat"
@@ -379,5 +379,47 @@
   },
   "openScoutToSkip": {
     "message": "Atlamak için Titl sekmesini aç"
+  },
+  "welcomeTitle": {
+    "message": "Altyazılara iki adım"
+  },
+  "helperText": {
+    "message": "Konuşmayı bilgisayarınızda yazıya dönüştüren küçük bir yardımcı uygulama. İhtiyacı olanı bir kez indirir."
+  },
+  "downloadWindowsHelper": {
+    "message": "titl-windows-x64.exe dosyasını indir"
+  },
+  "windowsSteps": {
+    "message": "Çift tıklayın. Her şeyi kurar ve siz Enter'a basana kadar açık kalır. Windows uygulamanın bilinmeyen bir yayıncıdan olduğu uyarısını verirse <strong>Ek bilgi</strong>'ye, ardından <strong>Yine de çalıştır</strong>'a tıklayın."
+  },
+  "showInstallSteps": {
+    "message": "Kurulum adımlarını göster"
+  },
+  "helperWaiting": {
+    "message": "Yardımcı uygulama bekleniyor…"
+  },
+  "helperConnected": {
+    "message": "Yardımcı uygulama bağlandı"
+  },
+  "helperBroken": {
+    "message": "Yardımcı uygulama kurulu ama başlamadı: $1"
+  },
+  "startText": {
+    "message": "Bir YouTube videosu açın ve <strong>Titl → Altyazıları başlat</strong>'a tıklayın. İlk başlatmada yaklaşık 12 saniye hazırlanır, ardından altyazılarla oynatılır."
+  },
+  "pinHint": {
+    "message": "Titl'i araç çubuğunda göremiyor musunuz? Yapboz parçası simgesine tıklayın ve sabitleyin."
+  },
+  "openYouTube": {
+    "message": "YouTube'u aç"
+  },
+  "pauseAnimation": {
+    "message": "Animasyonu duraklat"
+  },
+  "playAnimation": {
+    "message": "Animasyonu oynat"
+  },
+  "helperForbidden": {
+    "message": "Yardımcı uygulama, Titl'in başka bir kopyası için ayarlanmış. Şu komutu çalıştırın: $1"
   }
 }

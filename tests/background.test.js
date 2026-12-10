@@ -5,6 +5,7 @@ import { MODE } from '../src/settings.js';
 
 const listeners = { message: [], removed: [], installed: [], startup: [] };
 const uninstallUrls = [];
+const openedTabs = [];
 const openTabs = new Set();
 const areas = { session: {}, local: {} };
 const storage = (name) => ({
@@ -23,6 +24,8 @@ globalThis.chrome = {
     getPlatformInfo: async () => ({ os: 'win' }),
     setUninstallURL: async (url) => uninstallUrls.push(url),
     getContexts: async () => [],
+    getURL: (path) => `chrome-extension://id/${path}`,
+    OnInstalledReason: { INSTALL: 'install', UPDATE: 'update' },
     sendMessage: async () => {},
   },
   tabs: {
@@ -35,6 +38,7 @@ globalThis.chrome = {
     },
     sendMessage: async () => {},
     query: async () => [],
+    create: async ({ url }) => openedTabs.push(url),
   },
   i18n: { getUILanguage: () => 'ru' },
   tabGroups: { query: async () => [] },
@@ -83,7 +87,15 @@ test('several stops at once still count the session once', async () => {
 test('the uninstall page is set on install, update and browser start', async () => {
   for (const list of [listeners.installed, listeners.startup]) {
     uninstallUrls.length = 0;
-    for (const fn of list) await fn();
+    for (const fn of list) await fn({ reason: 'update' });
     assert.deepEqual(uninstallUrls, ['https://example.test/titl/ru/uninstalled/#version=1.2.3&os=win&lang=ru']);
+  }
+});
+
+test('the welcome page opens after a new install, not after an update', async () => {
+  for (const [reason, pages] of [['update', []], ['install', ['chrome-extension://id/src/welcome.html']]]) {
+    openedTabs.length = 0;
+    for (const fn of listeners.installed) await fn({ reason });
+    assert.deepEqual(openedTabs, pages, reason);
   }
 });

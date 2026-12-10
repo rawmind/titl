@@ -186,10 +186,10 @@
     "message": "Ouvrez d’abord une vidéo YouTube."
   },
   "helperMissing": {
-    "message": "L'assistant Titl n'est pas installé sur cet ordinateur."
+    "message": "Plus qu'une étape : installez l'assistant gratuit de Titl."
   },
-  "downloadHelper": {
-    "message": "Le télécharger"
+  "installHelper": {
+    "message": "Installez l’assistant"
   },
   "startSubtitles": {
     "message": "Activer les sous-titres"
@@ -379,5 +379,47 @@
   },
   "openScoutToSkip": {
     "message": "Ouvrir l'onglet Titl pour l'ignorer"
+  },
+  "welcomeTitle": {
+    "message": "Deux étapes pour avoir des sous-titres"
+  },
+  "helperText": {
+    "message": "Une petite application d’aide qui transforme la parole en texte sur votre ordinateur. Elle télécharge ce dont elle a besoin une seule fois."
+  },
+  "downloadWindowsHelper": {
+    "message": "Télécharger titl-windows-x64.exe"
+  },
+  "windowsSteps": {
+    "message": "Double-cliquez dessus. Elle prépare tout et reste ouverte jusqu'à ce que vous appuyiez sur Entrée. Si Windows signale que l’application vient d’un éditeur inconnu, cliquez sur <strong>Informations complémentaires</strong>, puis sur <strong>Exécuter quand même</strong>."
+  },
+  "showInstallSteps": {
+    "message": "Voir les étapes d'installation"
+  },
+  "helperWaiting": {
+    "message": "En attente de l'assistant…"
+  },
+  "helperConnected": {
+    "message": "Assistant connecté"
+  },
+  "helperBroken": {
+    "message": "L'assistant est installé mais n'a pas démarré : $1"
+  },
+  "startText": {
+    "message": "Ouvrez une vidéo YouTube et cliquez sur <strong>Titl → Activer les sous-titres</strong>. Le premier démarrage prend environ 12 secondes de préparation, puis la vidéo se lance avec les sous-titres."
+  },
+  "pinHint": {
+    "message": "Titl n'apparaît pas dans la barre d'outils ? Cliquez sur l'icône en forme de pièce de puzzle et épinglez-le."
+  },
+  "openYouTube": {
+    "message": "Ouvrir YouTube"
+  },
+  "pauseAnimation": {
+    "message": "Mettre l'animation en pause"
+  },
+  "playAnimation": {
+    "message": "Lire l'animation"
+  },
+  "helperForbidden": {
+    "message": "L'assistant est configuré pour une autre copie de Titl. Exécutez cette commande : $1"
   }
 }

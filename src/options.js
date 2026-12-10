@@ -3,7 +3,7 @@ import { AUTO, DEFAULTS, ENGINE, SERBIAN, TRANSLATOR_SOURCE_FALLBACK, isLocalUrl
 import { languageOptions, translationOptions } from './languages.js';
 import { localizePage, t, uiLocale } from './i18n.js';
 import { translateWithLlm } from './llm.js';
-import { HOST_NAME, isServerUp } from './server.js';
+import { HOST_NAME, isHelperMissing, isServerUp } from './server.js';
 import { CLIPBOARD_NOTE, FEEDBACK_EMAIL, RATING_KEY, RATING_REPORTED, REPORT_HASH, emailUrl, feedbackUrl, reportFits, reported } from './rating.js';
 import { browserFromBrands, browserName, describeLookahead, describeTiming, estimateBackend, fileName, shortArgs, formatDebugInfo, modelInUse, modelName, SERBIAN_MODEL_LANGUAGES, serbianOffer } from './debug.js';
 
@@ -244,7 +244,7 @@ async function helperInfo() {
     if (res?.status === 'info') return res;
     return { problem: res?.error === 'unknown command' ? 'helper is older than this feature: update it' : res?.error ?? 'no answer' };
   } catch (err) {
-    return { problem: /not found/i.test(err.message) ? 'not installed' : err.message };
+    return { problem: isHelperMissing(err.message) ? 'not installed' : err.message };
   }
 }
 
