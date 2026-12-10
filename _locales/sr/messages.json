@@ -78,7 +78,7 @@
     "message": "$1 (prepoznat)"
   },
   "detectedLanguageHint": {
-    "message": "Prepoznavanje može da pomeša bliske jezike, kao što su hrvatski i srpski. Ako je pogrešno, izaberite jezik govora u Podešavanjima."
+    "message": "Prepoznavanje može da pomeša bliske jezike, kao što su hrvatski i srpski. Ako je pogrešno, izaberite jezik govora sa ove liste."
   },
   "serbianScript": {
     "message": "Srpsko pismo"

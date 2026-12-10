@@ -44,8 +44,8 @@
 
   <footer class="footer">
     <dl class="langs">
-      <dt data-i18n="spokenLanguage">Spoken language</dt>
-      <dd class="spoken"><span id="spoken" class="value"></span><span id="spokenHint" class="info" tabindex="0" hidden><span aria-hidden="true">!</span><small class="tip" role="tooltip" data-i18n="detectedLanguageHint">Detection can mix up close languages, such as Croatian and Serbian. If it is wrong, choose the spoken language in Settings.</small></span></dd>
+      <dt><label for="spoken" data-i18n="spokenLanguage">Spoken language</label></dt>
+      <dd class="spoken"><select id="spoken"></select><span id="spokenHint" class="info" tabindex="0" role="note" aria-labelledby="spokenTip" hidden><span aria-hidden="true">!</span><small id="spokenTip" class="tip" role="tooltip" data-i18n="detectedLanguageHint">Detection can mix up close languages, such as Croatian and Serbian. If it is wrong, choose the spoken language from this list.</small></span><small id="detected" class="detected" role="status" hidden></small></dd>
       <dt><label for="target" data-i18n="translateTo">Translate to</label></dt>
       <dd>
         <select id="target">
