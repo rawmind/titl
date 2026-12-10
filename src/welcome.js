@@ -1,7 +1,7 @@
 import { pauseButton, playDemo } from './demo.js';
 import { localizePage, t, uiLocale } from './i18n.js';
 import { puzzleIcon } from './puzzle.js';
-import { HELPER, helperStatus } from './helper.js';
+import { HELPER, allowCommand, helperStatus } from './helper.js';
 import { WINDOWS, WINDOWS_HELPER_URL, installUrl } from './site.js';
 
 const CHECK_EVERY_MS = 3000;
@@ -34,13 +34,14 @@ function showConnected() {
   connected = true;
   $('helperStep').classList.add('done');
   $('helperSetup').hidden = true;
+  $('helperCommand').hidden = true;
   $('helperStatusText').textContent = t('helperConnected');
   $('youtube').className = 'cta';
 }
 
 function helperText(state, error) {
   if (state === HELPER.BROKEN) return t('helperBroken', error);
-  if (state === HELPER.FORBIDDEN) return t('helperForbidden', `titl install --extension-id ${chrome.runtime.id}`);
+  if (state === HELPER.FORBIDDEN) return t('helperForbidden', '');
   return t('helperWaiting');
 }
 
@@ -51,6 +52,7 @@ async function check() {
     const { state, error } = await helperStatus();
     if (state === HELPER.CONNECTED) return showConnected();
     const text = helperText(state, error);
+    $('helperCommand').hidden = state !== HELPER.FORBIDDEN;
     if ($('helperStatusText').textContent !== text) $('helperStatusText').textContent = text;
   } finally {
     checking = false;
@@ -71,6 +73,7 @@ function refresh() {
 async function showSetup() {
   const { os } = await chrome.runtime.getPlatformInfo();
   windows = os === WINDOWS;
+  $('helperCommand').textContent = allowCommand(os, chrome.runtime.id);
   $('download').href = WINDOWS_HELPER_URL;
   $('windows').hidden = !windows;
   $('steps').href = installUrl(chrome.runtime.getManifest().homepage_url, uiLocale(), os);

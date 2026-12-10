@@ -49,6 +49,12 @@ function showHelperMissing() {
   renderHelper();
 }
 
+function pointAtHelper() {
+  showHelperMissing();
+  $('installHelper').focus();
+  $('helper').animate({ boxShadow: ['0 0 0 4px var(--accent)', '0 0 0 0 transparent'] }, { duration: 500, iterations: 2 });
+}
+
 async function toggle() {
   $('toggle').disabled = true;
   try {
@@ -62,7 +68,7 @@ async function toggle() {
       return;
     }
     const res = await chrome.runtime.sendMessage({ target: 'background', type: 'start', tabId: tab.id });
-    if (res?.error === HELPER_MISSING) showHelperMissing();
+    if (res?.error === HELPER_MISSING) pointAtHelper();
     else if (!res?.ok) showError(t('errorPrefix', res?.error ?? 'unknown'));
   } finally {
     $('toggle').disabled = false;

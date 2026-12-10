@@ -1,4 +1,5 @@
 import { HOST_NAME, isHelperMissing } from './server.js';
+import { WINDOWS } from './site.js';
 
 export const HELPER = { CONNECTED: 'connected', MISSING: 'missing', BROKEN: 'broken', FORBIDDEN: 'forbidden', SILENT: 'silent' };
 const IDLE = 'idle';
@@ -6,6 +7,11 @@ const STATUS_TIMEOUT_MS = 15_000;
 
 export function needsHelper({ missing, status = IDLE }) {
   return missing && status === IDLE;
+}
+
+export function allowCommand(os, extensionId) {
+  const install = `install --extension-id ${extensionId}`;
+  return os === WINDOWS ? `cmd /c "cd /d %LOCALAPPDATA%\\titl && titl.exe ${install}"` : `titl ${install}`;
 }
 
 function helperFailure(message) {

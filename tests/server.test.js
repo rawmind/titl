@@ -81,3 +81,9 @@ test('the popup offers the helper only while subtitles are off', async () => {
   assert.equal(needsHelper({ missing: true, status: 'running' }), false);
   assert.equal(needsHelper({ missing: false }), false);
 });
+
+test('the command for another copy of the extension runs without titl on the Windows PATH', async () => {
+  const { allowCommand } = await import('../src/helper.js');
+  assert.equal(allowCommand('mac', 'abc'), 'titl install --extension-id abc');
+  assert.equal(allowCommand('win', 'abc'), 'cmd /c "cd /d %LOCALAPPDATA%\\titl && titl.exe install --extension-id abc"');
+});

@@ -433,3 +433,12 @@ a.secondary:hover {
     inset-inline: 14px;
   }
 }
+
+.command {
+  display: block;
+  overflow-x: auto;
+  margin-top: 12px;
+  padding: 10px 14px;
+  white-space: nowrap;
+  user-select: all;
+}
