@@ -328,8 +328,25 @@ jobs:
           version=$(status "$PACKAGE_PATH/${TAG#v}")
           case "$version" in "HTTP 404") ;; found) echo "${TAG#v} is already in winget-pkgs, skipping"; exit 0 ;; *) echo "cannot check winget-pkgs: $version"; exit 1 ;; esac
           echo "run=true" >> "$GITHUB_OUTPUT"
-      - name: Submit the update to winget-pkgs
+      - uses: actions/checkout@v7
         if: steps.ready.outputs.run == 'true'
+        with:
+          fetch-depth: 0
+      - name: Check that titl.exe changed since the last submission
+        id: changed
+        if: steps.ready.outputs.run == 'true'
+        run: |
+          merged=$(gh api "repos/microsoft/winget-pkgs/contents/$PACKAGE_PATH" --jq '.[].name')
+          pending=$(gh pr list --repo microsoft/winget-pkgs --state open --author "$GITHUB_REPOSITORY_OWNER" --search "\"$PACKAGE version\" in:title" --json title --jq '.[].title' | sed -n "s/.*$PACKAGE version \([0-9.]*\)$/\1/p")
+          last=$(printf '%s\n' "$merged" "$pending" | grep -E '^[0-9]+(\.[0-9]+)+$' | sort -V | tail -1)
+          result=$(scripts/helper-changed.sh "v$last" "$TAG" || echo unknown)
+          echo "last submitted: $last, helper: $result, forced: ${FORCE:-no}"
+          if [ "$result" = unchanged ] && [ "$FORCE" != true ]; then echo "titl.exe is unchanged since $last, skipping"; exit 0; fi
+          echo "run=true" >> "$GITHUB_OUTPUT"
+        env:
+          FORCE: ${{ vars.WINGET_FORCE }}
+      - name: Submit the update to winget-pkgs
+        if: steps.changed.outputs.run == 'true'
         env:
           GITHUB_TOKEN: ${{ secrets.WINGET_TOKEN }}
         run: |
