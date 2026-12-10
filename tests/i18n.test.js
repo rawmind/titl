@@ -24,9 +24,9 @@ test('every locale has every message with the same placeholders', () => {
 });
 
 test('every message the UI uses exists', () => {
-  const html = read('src/options.html') + read('src/popup.html');
+  const html = read('src/options.html') + read('src/popup.html') + read('src/welcome.html');
   const fromHtml = [...html.matchAll(/data-i18n(?:-html)?="([^"]+)"/g)].map((m) => m[1]);
-  const code = ['src/options.js', 'src/popup.js', 'src/content.js'].map(read).join('\n');
+  const code = ['src/options.js', 'src/popup.js', 'src/content.js', 'src/welcome.js'].map(read).join('\n');
   const fromCode = [...code.matchAll(/\bt\(\s*'([A-Za-z]+)'/g)].map((m) => m[1]);
   const manifest = [...read('manifest.json').matchAll(/__MSG_(\w+)__/g)].map((m) => m[1]);
   for (const key of [...fromHtml, ...fromCode, ...manifest]) assert.ok(english[key], `missing message: ${key}`);

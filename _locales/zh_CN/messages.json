@@ -186,10 +186,10 @@
     "message": "请先打开一个 YouTube 视频。"
   },
   "helperMissing": {
-    "message": "此电脑尚未安装 Titl 助手。"
+    "message": "还差一步：安装免费的 Titl 助手程序。"
   },
-  "downloadHelper": {
-    "message": "下载"
+  "installHelper": {
+    "message": "安装助手程序"
   },
   "startSubtitles": {
     "message": "开启字幕"
@@ -379,5 +379,44 @@
   },
   "openScoutToSkip": {
     "message": "打开 Titl 标签页以跳过"
+  },
+  "welcomeTitle": {
+    "message": "两步即可开启字幕"
+  },
+  "helperText": {
+    "message": "一个小小的辅助程序，在你的电脑上把语音变成文字。它只需下载一次所需的内容。"
+  },
+  "downloadWindowsHelper": {
+    "message": "下载 titl-windows-x64.exe"
+  },
+  "windowsSteps": {
+    "message": "双击运行。它会完成全部设置，窗口会一直保持打开，直到你按下 Enter。如果 Windows 提示该应用来自未知发布者，请点击<strong>更多信息</strong>，然后点击<strong>仍要运行</strong>。"
+  },
+  "showInstallSteps": {
+    "message": "查看安装步骤"
+  },
+  "helperWaiting": {
+    "message": "正在等待助手程序…"
+  },
+  "helperConnected": {
+    "message": "助手程序已连接"
+  },
+  "helperBroken": {
+    "message": "助手程序已安装，但未能启动：$1"
+  },
+  "startText": {
+    "message": "打开一个 YouTube 视频，点击 <strong>Titl → 开启字幕</strong>。首次开启需要准备约 12 秒，之后视频会带着字幕播放。"
+  },
+  "pinHint": {
+    "message": "工具栏里没有 Titl？点击拼图图标并将其固定。"
+  },
+  "openYouTube": {
+    "message": "打开 YouTube"
+  },
+  "pauseAnimation": {
+    "message": "暂停动画"
+  },
+  "playAnimation": {
+    "message": "播放动画"
   }
 }

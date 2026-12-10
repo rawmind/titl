@@ -186,10 +186,10 @@
     "message": "Open a YouTube video first."
   },
   "helperMissing": {
-    "message": "The Titl helper isn't installed on this computer."
+    "message": "One more step: install the free Titl helper."
   },
-  "downloadHelper": {
-    "message": "Download it"
+  "installHelper": {
+    "message": "Install the helper"
   },
   "startSubtitles": {
     "message": "Start subtitles"
@@ -379,5 +379,44 @@
   },
   "openScoutToSkip": {
     "message": "Open the Titl tab to skip"
+  },
+  "welcomeTitle": {
+    "message": "Two steps to subtitles"
+  },
+  "helperText": {
+    "message": "A small helper app that turns speech into text on your computer. It downloads what it needs once."
+  },
+  "downloadWindowsHelper": {
+    "message": "Download titl-windows-x64.exe"
+  },
+  "windowsSteps": {
+    "message": "Double-click it. It sets everything up and stays open until you press Enter. If Windows warns that the app is from an unknown publisher, click <strong>More info</strong>, then <strong>Run anyway</strong>."
+  },
+  "showInstallSteps": {
+    "message": "Show install steps"
+  },
+  "helperWaiting": {
+    "message": "Waiting for the helper…"
+  },
+  "helperConnected": {
+    "message": "Helper connected"
+  },
+  "helperBroken": {
+    "message": "The helper is installed but didn't start: $1"
+  },
+  "startText": {
+    "message": "Open a YouTube video and click <strong>Titl → Start subtitles</strong>. The first start prepares for about 12 seconds, then plays with subtitles."
+  },
+  "pinHint": {
+    "message": "Don't see Titl in the toolbar? Click the puzzle-piece icon and pin it."
+  },
+  "openYouTube": {
+    "message": "Open YouTube"
+  },
+  "pauseAnimation": {
+    "message": "Pause animation"
+  },
+  "playAnimation": {
+    "message": "Play animation"
   }
 }

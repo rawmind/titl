@@ -186,10 +186,10 @@
     "message": "Abre primero un vídeo de YouTube."
   },
   "helperMissing": {
-    "message": "El asistente de Titl no está instalado en este ordenador."
+    "message": "Falta un paso: instala el asistente gratuito de Titl."
   },
-  "downloadHelper": {
-    "message": "Descárgalo"
+  "installHelper": {
+    "message": "Instala el asistente"
   },
   "startSubtitles": {
     "message": "Activar subtítulos"
@@ -379,5 +379,44 @@
   },
   "openScoutToSkip": {
     "message": "Abrir la pestaña de Titl para omitirlo"
+  },
+  "welcomeTitle": {
+    "message": "Dos pasos para tener subtítulos"
+  },
+  "helperText": {
+    "message": "Una pequeña aplicación auxiliar que convierte la voz en texto en tu ordenador. Descarga lo que necesita una sola vez."
+  },
+  "downloadWindowsHelper": {
+    "message": "Descargar titl-windows-x64.exe"
+  },
+  "windowsSteps": {
+    "message": "Haz doble clic en ella. Lo prepara todo y se queda abierta hasta que pulses Intro. Si Windows avisa de que la aplicación es de un editor desconocido, haz clic en <strong>Más información</strong> y luego en <strong>Ejecutar de todas formas</strong>."
+  },
+  "showInstallSteps": {
+    "message": "Ver los pasos de instalación"
+  },
+  "helperWaiting": {
+    "message": "Esperando al asistente…"
+  },
+  "helperConnected": {
+    "message": "Asistente conectado"
+  },
+  "helperBroken": {
+    "message": "El asistente está instalado, pero no se inició: $1"
+  },
+  "startText": {
+    "message": "Abre un vídeo de YouTube y haz clic en <strong>Titl → Activar subtítulos</strong>. El primer inicio se prepara durante unos 12 segundos y después reproduce con subtítulos."
+  },
+  "pinHint": {
+    "message": "¿No ves Titl en la barra de herramientas? Haz clic en el icono de la pieza de puzle y fíjalo."
+  },
+  "openYouTube": {
+    "message": "Abrir YouTube"
+  },
+  "pauseAnimation": {
+    "message": "Pausar animación"
+  },
+  "playAnimation": {
+    "message": "Reproducir animación"
   }
 }

@@ -24,7 +24,7 @@
         <legend>{{unQuestion}}</legend>
 {{reasons}}
       </fieldset>
-      <label class="details">{{unDetails}}
+      <label class="details"><span id="details-label" data-other="{{unDetailsOther}}">{{unDetails}}</span>
         <textarea name="{{formDetails}}" rows="4" maxlength="1000"></textarea>
       </label>
       <input type="hidden" name="{{formVersion}}" data-param="version">
@@ -47,6 +47,14 @@
     for (const input of form.querySelectorAll('[data-param]')) {
       input.value = params.get(input.dataset.param)?.slice(0, 40) ?? input.value;
     }
+    const detailsLabel = document.getElementById('details-label');
+    const detailsText = detailsLabel.textContent;
+    const updateDetails = () => {
+      const other = form.querySelector('input[value="{{otherReason}}"]').checked;
+      detailsLabel.textContent = other ? detailsLabel.dataset.other : detailsText;
+    };
+    form.addEventListener('change', updateDetails);
+    updateDetails();
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
       button.disabled = true;

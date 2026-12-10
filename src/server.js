@@ -1,5 +1,6 @@
 export const HOST_NAME = 'com.chrome_transcriber.host';
 export const HELPER_MISSING = 'helper-missing';
+export const HELPER = { CONNECTED: 'connected', MISSING: 'missing', BROKEN: 'broken' };
 const START_TIMEOUT_MS = 120_000;
 
 let port = null;
@@ -52,6 +53,20 @@ export function serverUrlFor(serverPort) {
   return `http://127.0.0.1:${serverPort}/inference`;
 }
 
+export function isHelperMissing(message) {
+  return /not found/i.test(message);
+}
+
+export async function helperStatus() {
+  try {
+    await chrome.runtime.sendNativeMessage(HOST_NAME, { cmd: 'info' });
+    return { state: HELPER.CONNECTED };
+  } catch (err) {
+    if (isHelperMissing(err.message)) return { state: HELPER.MISSING };
+    return { state: HELPER.BROKEN, error: err.message };
+  }
+}
+
 function connect() {
   const p = chrome.runtime.connectNative(HOST_NAME);
   p.onDisconnect.addListener(() => {
@@ -62,6 +77,6 @@ function connect() {
 
 function disconnectReason() {
   const err = chrome.runtime.lastError?.message ?? '';
-  if (/not found/i.test(err)) return HELPER_MISSING;
+  if (isHelperMissing(err)) return HELPER_MISSING;
   return `Auto-start helper stopped: ${err || 'unknown error'}`;
 }

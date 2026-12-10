@@ -27,3 +27,19 @@ test('starting the helper sends the spoken language', async () => {
   assert.deepEqual(server, { url: 'http://127.0.0.1:12345/inference', model: '/m/ggml-small.bin' });
   assert.deepEqual(sent, [{ cmd: 'start', host: '127.0.0.1', language: SERBIAN }]);
 });
+
+test('the helper is missing, broken or connected', async () => {
+  const { HELPER, helperStatus } = await import('../src/server.js');
+  const fails = (message) => async () => {
+    throw new Error(message);
+  };
+  const cases = [
+    [async () => ({ status: 'info' }), { state: HELPER.CONNECTED }],
+    [fails('Specified native messaging host not found.'), { state: HELPER.MISSING }],
+    [fails('Native host has exited.'), { state: HELPER.BROKEN, error: 'Native host has exited.' }],
+  ];
+  for (const [sendNativeMessage, expected] of cases) {
+    globalThis.chrome = { runtime: { sendNativeMessage } };
+    assert.deepEqual(await helperStatus(), expected);
+  }
+});

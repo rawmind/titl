@@ -186,10 +186,10 @@
     "message": "Buka video YouTube terlebih dahulu."
   },
   "helperMissing": {
-    "message": "Helper Titl belum terpasang di komputer ini."
+    "message": "Satu langkah lagi: instal helper Titl gratis."
   },
-  "downloadHelper": {
-    "message": "Unduh"
+  "installHelper": {
+    "message": "Instal helper"
   },
   "startSubtitles": {
     "message": "Mulai subtitel"
@@ -379,5 +379,44 @@
   },
   "openScoutToSkip": {
     "message": "Buka tab Titl untuk melewati"
+  },
+  "welcomeTitle": {
+    "message": "Dua langkah menuju subtitel"
+  },
+  "helperText": {
+    "message": "Aplikasi pembantu kecil yang mengubah ucapan menjadi teks di komputer Anda. Ia mengunduh yang dibutuhkan sekali saja."
+  },
+  "downloadWindowsHelper": {
+    "message": "Unduh titl-windows-x64.exe"
+  },
+  "windowsSteps": {
+    "message": "Klik dua kali file tersebut. Ia menyiapkan semuanya dan tetap terbuka sampai Anda menekan Enter. Jika Windows memperingatkan bahwa aplikasi ini dari penerbit tidak dikenal, klik <strong>Info selengkapnya</strong>, lalu <strong>Tetap jalankan</strong>."
+  },
+  "showInstallSteps": {
+    "message": "Lihat langkah pemasangan"
+  },
+  "helperWaiting": {
+    "message": "Menunggu helper…"
+  },
+  "helperConnected": {
+    "message": "Helper terhubung"
+  },
+  "helperBroken": {
+    "message": "Helper sudah terpasang tetapi tidak berjalan: $1"
+  },
+  "startText": {
+    "message": "Buka video YouTube dan klik <strong>Titl → Mulai subtitel</strong>. Saat pertama kali, persiapan butuh sekitar 12 detik, lalu video diputar dengan subtitel."
+  },
+  "pinHint": {
+    "message": "Tidak melihat Titl di toolbar? Klik ikon kepingan puzzle lalu sematkan."
+  },
+  "openYouTube": {
+    "message": "Buka YouTube"
+  },
+  "pauseAnimation": {
+    "message": "Jeda animasi"
+  },
+  "playAnimation": {
+    "message": "Putar animasi"
   }
 }

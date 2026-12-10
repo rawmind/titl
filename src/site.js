@@ -5,6 +5,10 @@ const SITE_LANGUAGES = {
 
 export const OS_ANCHORS = { mac: 'installation_macos', win: 'installation_windows', linux: 'installation_linux' };
 
+export const WELCOME_PAGE = 'src/welcome.html';
+export const WINDOWS = 'win';
+export const WINDOWS_HELPER_URL = 'https://github.com/rawmind/titl/releases/latest/download/titl-windows-x64.exe';
+
 function pageUrl(homepage, locale) {
   const slug = SITE_LANGUAGES[String(locale ?? '').toLowerCase().split(/[-_]/)[0]];
   return `${homepage}${slug ? `${slug}/` : ''}`;

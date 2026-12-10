@@ -186,10 +186,10 @@
     "message": "Prvo otvorite YouTube video."
   },
   "helperMissing": {
-    "message": "Titl pomoćnik nije instaliran na ovom računaru."
+    "message": "Još jedan korak: instalirajte besplatni Titl pomoćni program."
   },
-  "downloadHelper": {
-    "message": "Preuzmite ga"
+  "installHelper": {
+    "message": "Instalirajte pomoćni program"
   },
   "startSubtitles": {
     "message": "Pokreni titlove"
@@ -379,5 +379,44 @@
   },
   "openScoutToSkip": {
     "message": "Otvori Titl karticu da preskočiš"
+  },
+  "welcomeTitle": {
+    "message": "Dva koraka do titlova"
+  },
+  "helperText": {
+    "message": "Mali pomoćni program koji na vašem računaru pretvara govor u tekst. Ono što mu treba preuzima samo jednom."
+  },
+  "downloadWindowsHelper": {
+    "message": "Preuzmi titl-windows-x64.exe"
+  },
+  "windowsSteps": {
+    "message": "Pokrenite ga dvostrukim klikom. Sve će podesiti, a prozor ostaje otvoren dok ne pritisnete Enter. Ako Windows upozori da je aplikacija od nepoznatog izdavača, kliknite na <strong>Više informacija</strong>, a zatim na <strong>Ipak pokreni</strong>."
+  },
+  "showInstallSteps": {
+    "message": "Prikaži korake instalacije"
+  },
+  "helperWaiting": {
+    "message": "Čekamo pomoćni program…"
+  },
+  "helperConnected": {
+    "message": "Pomoćni program je povezan"
+  },
+  "helperBroken": {
+    "message": "Pomoćni program je instaliran, ali se nije pokrenuo: $1"
+  },
+  "startText": {
+    "message": "Otvorite YouTube video i kliknite na <strong>Titl → Pokreni titlove</strong>. Prvo pokretanje se priprema oko 12 sekundi, a zatim se video pušta sa titlovima."
+  },
+  "pinHint": {
+    "message": "Ne vidite Titl na traci sa alatkama? Kliknite na ikonu slagalice i zakačite ga."
+  },
+  "openYouTube": {
+    "message": "Otvori YouTube"
+  },
+  "pauseAnimation": {
+    "message": "Pauziraj animaciju"
+  },
+  "playAnimation": {
+    "message": "Pusti animaciju"
   }
 }

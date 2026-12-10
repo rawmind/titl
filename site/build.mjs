@@ -53,13 +53,15 @@ export const FEEDBACK_FORM = {
   lang: 'entry.516663257',
 };
 
+export const OTHER_REASON = 'other';
+
 export const UNINSTALL_REASONS = [
   { value: 'separate-program', key: 'unHelper' },
   { value: 'not-working', key: 'unSetup' },
   { value: 'quality', key: 'unQuality' },
   { value: 'slow', key: 'unSlow' },
   { value: 'not-needed', key: 'unDone' },
-  { value: 'other', key: 'unOther' },
+  { value: OTHER_REASON, key: 'unOther' },
 ];
 
 export const UNINSTALL_DIR = 'uninstalled';
@@ -166,6 +168,8 @@ export function renderUninstalled(template, lang, strings, form = FEEDBACK_FORM)
     dir: lang.rtl ? 'rtl' : 'ltr',
     base: lang.slug === 'en' ? '../' : '../../',
     home: '../',
+    unDetailsOther: escapeAttr(strings.unDetailsOther),
+    otherReason: OTHER_REASON,
     formAction: escapeAttr(form.action),
     formDetails: escapeAttr(form.details),
     formVersion: escapeAttr(form.version),

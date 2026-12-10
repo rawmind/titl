@@ -186,10 +186,10 @@
     "message": "Сначала откройте видео на YouTube."
   },
   "helperMissing": {
-    "message": "Помощник Titl не установлен на этом компьютере."
+    "message": "Остался один шаг: установите бесплатный помощник Titl."
   },
-  "downloadHelper": {
-    "message": "Скачать"
+  "installHelper": {
+    "message": "Установите помощник"
   },
   "startSubtitles": {
     "message": "Включить субтитры"
@@ -379,5 +379,44 @@
   },
   "openScoutToSkip": {
     "message": "Открыть вкладку Titl, чтобы пропустить"
+  },
+  "welcomeTitle": {
+    "message": "Два шага до субтитров"
+  },
+  "helperText": {
+    "message": "Небольшая программа, которая превращает речь в текст на вашем компьютере. Всё нужное она скачивает один раз."
+  },
+  "downloadWindowsHelper": {
+    "message": "Скачать titl-windows-x64.exe"
+  },
+  "windowsSteps": {
+    "message": "Запустите его двойным щелчком. Он всё настроит, а окно останется открытым, пока вы не нажмёте Enter. Если Windows предупредит, что приложение от неизвестного издателя, нажмите <strong>Подробнее</strong>, затем <strong>Выполнить в любом случае</strong>."
+  },
+  "showInstallSteps": {
+    "message": "Показать шаги установки"
+  },
+  "helperWaiting": {
+    "message": "Ждём помощник…"
+  },
+  "helperConnected": {
+    "message": "Помощник подключён"
+  },
+  "helperBroken": {
+    "message": "Помощник установлен, но не запустился: $1"
+  },
+  "startText": {
+    "message": "Откройте видео на YouTube и нажмите <strong>Titl → Включить субтитры</strong>. Первый запуск готовится около 12 секунд, затем видео идёт с субтитрами."
+  },
+  "pinHint": {
+    "message": "Не видите Titl на панели инструментов? Нажмите на значок пазла и закрепите его."
+  },
+  "openYouTube": {
+    "message": "Открыть YouTube"
+  },
+  "pauseAnimation": {
+    "message": "Остановить анимацию"
+  },
+  "playAnimation": {
+    "message": "Запустить анимацию"
   }
 }

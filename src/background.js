@@ -2,9 +2,9 @@ import { AUTO, MODE, loadSettings, validateSettings } from './settings.js';
 import { LookaheadSession } from './lookahead.js';
 import { resolveServer } from './server.js';
 import { translateWithLlm } from './llm.js';
+import { WELCOME_PAGE, uninstallUrl } from './site.js';
 import { pushError } from './errors.js';
 import { uiLocale } from './i18n.js';
-import { uninstallUrl } from './site.js';
 import { RATING_KEY, countSession, sessionCounts } from './rating.js';
 
 const OFFSCREEN_URL = 'src/offscreen.html';
@@ -305,5 +305,11 @@ function onBrowserReady() {
   return Promise.allSettled([closeStrayLookaheadTabs(), setUninstallPage()]);
 }
 
+async function welcome({ reason }) {
+  if (reason !== chrome.runtime.OnInstalledReason.INSTALL) return;
+  await chrome.tabs.create({ url: chrome.runtime.getURL(WELCOME_PAGE) });
+}
+
 chrome.runtime.onInstalled.addListener(onBrowserReady);
+chrome.runtime.onInstalled.addListener(welcome);
 chrome.runtime.onStartup.addListener(onBrowserReady);

@@ -186,10 +186,10 @@
     "message": "पहले कोई YouTube वीडियो खोलें।"
   },
   "helperMissing": {
-    "message": "इस कंप्यूटर पर Titl हेल्पर इंस्टॉल नहीं है।"
+    "message": "बस एक कदम और: मुफ़्त Titl हेल्पर इंस्टॉल करें।"
   },
-  "downloadHelper": {
-    "message": "डाउनलोड करें"
+  "installHelper": {
+    "message": "हेल्पर इंस्टॉल करें"
   },
   "startSubtitles": {
     "message": "उपशीर्षक शुरू करें"
@@ -379,5 +379,44 @@
   },
   "openScoutToSkip": {
     "message": "छोड़ने के लिए Titl टैब खोलें"
+  },
+  "welcomeTitle": {
+    "message": "उपशीर्षकों तक बस दो कदम"
+  },
+  "helperText": {
+    "message": "एक छोटा सहायक ऐप जो आपके कंप्यूटर पर बोली को लिखे हुए शब्दों में बदलता है। ज़रूरी चीज़ें यह एक ही बार डाउनलोड करता है।"
+  },
+  "downloadWindowsHelper": {
+    "message": "titl-windows-x64.exe डाउनलोड करें"
+  },
+  "windowsSteps": {
+    "message": "इस पर डबल-क्लिक करें। यह सब कुछ सेट कर देता है और Enter दबाने तक खुला रहता है। अगर Windows चेतावनी दे कि ऐप किसी अज्ञात प्रकाशक का है, तो <strong>अधिक जानकारी</strong> पर क्लिक करें, फिर <strong>फिर भी चलाएँ</strong> पर।"
+  },
+  "showInstallSteps": {
+    "message": "इंस्टॉल करने के चरण देखें"
+  },
+  "helperWaiting": {
+    "message": "हेल्पर का इंतज़ार है…"
+  },
+  "helperConnected": {
+    "message": "हेल्पर कनेक्ट हो गया"
+  },
+  "helperBroken": {
+    "message": "हेल्पर इंस्टॉल है, लेकिन शुरू नहीं हुआ: $1"
+  },
+  "startText": {
+    "message": "कोई YouTube वीडियो खोलें और <strong>Titl → उपशीर्षक शुरू करें</strong> पर क्लिक करें। पहली बार लगभग 12 सेकंड तैयारी होती है, फिर वीडियो उपशीर्षकों के साथ चलता है।"
+  },
+  "pinHint": {
+    "message": "टूलबार में Titl नहीं दिख रहा? पज़ल-पीस आइकन पर क्लिक करें और इसे पिन करें।"
+  },
+  "openYouTube": {
+    "message": "YouTube खोलें"
+  },
+  "pauseAnimation": {
+    "message": "ऐनिमेशन रोकें"
+  },
+  "playAnimation": {
+    "message": "ऐनिमेशन चलाएँ"
   }
 }
