@@ -2,6 +2,24 @@
 
 All notable changes to this project. Versions follow [Semantic Versioning](https://semver.org).
 
+## [0.1.30](https://github.com/rawmind/titl/releases/tag/v0.1.30) - 2026-12-11
+
+### Added
+- **Welcome page:** installing Titl opens a page with the two steps to your first subtitles, in 14 languages. Animations show what to click on Windows and in the browser's toolbar, and the page shows **Helper connected** by itself once the helper is ready.
+- **Spoken language in the popup:** choose it from a list, or leave it on **Detect automatically**, the default. Running subtitles restart in the language you choose, and the detected language shows below the list.
+- **Uninstall question:** choosing "Something else" now asks what happened. It's still optional.
+
+### Changed
+- **No helper yet:** the popup offers to install it as soon as it opens, instead of showing an error after **Start subtitles**.
+- **Detected language hint:** the **!** always shows while **Detect automatically** is chosen.
+
+### Fixed
+- **Failed start:** if subtitles can't start, Titl cleans up and goes back to idle, so you can try again. Before, it could stay on "Starting…".
+- **Two starts at once:** clicking **Start subtitles** again while they are starting no longer opens a second Titl tab.
+
+### Upgrade
+- Chrome updates the extension by itself. The helper is unchanged; only its version number changes.
+
 ## [0.1.29](https://github.com/rawmind/titl/releases/tag/v0.1.29) - 2026-12-09
 
 ### Added
