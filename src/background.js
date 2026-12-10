@@ -75,7 +75,21 @@ async function startLive(tabId, config) {
   if (!res?.ok) throw new Error(res?.error ?? 'Failed to start audio capture');
 }
 
-async function start(tabId) {
+let starting = null;
+
+function start(tabId, startedAt) {
+  starting ??= startSession(tabId, startedAt).finally(() => {
+    starting = null;
+  });
+  return starting;
+}
+
+async function abandonStart(tabId) {
+  await setState({ tabId, scoutTabId: lookahead?.scoutTabId ?? null });
+  await stop(false);
+}
+
+async function startSession(tabId, startedAt) {
   if ((await getState()).tabId != null) await stop();
 
   const config = await loadSettings();
@@ -83,13 +97,17 @@ async function start(tabId) {
   if (invalid) throw new Error(invalid);
 
   await setState({ status: 'starting', language: null, timing: null });
-  let serverModel;
   try {
-    ({ url: config.serverUrl, model: serverModel } = await resolveServer(config));
+    await startOn(tabId, config, startedAt);
   } catch (err) {
-    await setState({ status: 'idle' });
+    await abandonStart(tabId);
     throw err;
   }
+}
+
+async function startOn(tabId, config, startedAt = Date.now()) {
+  const { url: serverUrl, model: serverModel } = await resolveServer(config);
+  config.serverUrl = serverUrl;
 
   await ensureContentScript(tabId);
   const info = await chrome.tabs.sendMessage(tabId, { type: 'info' });
@@ -128,7 +146,7 @@ async function start(tabId) {
     serverLanguage: config.language,
     ...(config.language === AUTO ? {} : { language: config.language }),
     status: 'running',
-    startedAt: Date.now(),
+    startedAt,
     lag: 0,
     delayed: false,
     error: null,
@@ -175,11 +193,21 @@ async function stopSession(record) {
   if (counts) await recordSession(durationMs);
 }
 
+let stopRequests = 0;
+
+function requestStop() {
+  stopRequests += 1;
+  return stop();
+}
+
 async function restart() {
-  const { tabId, status } = await getState();
+  await Promise.allSettled([starting, stopping]);
+  const { tabId, status, startedAt } = await getState();
   if (status !== 'running' || tabId == null) return { restarted: false };
-  await stop();
-  await start(tabId);
+  const stopsBefore = stopRequests;
+  await stop(false);
+  if (stopRequests !== stopsBefore) return { restarted: false };
+  await start(tabId, startedAt);
   return { restarted: true };
 }
 
@@ -210,7 +238,7 @@ async function handle(msg, sender) {
     case 'start':
       return start(msg.tabId);
     case 'stop':
-      return stop();
+      return requestStop();
     case 'debug':
       return { lookahead: lookahead?.debugInfo() ?? null };
     case 'restart':
@@ -274,12 +302,14 @@ chrome.tabs.onActivated.addListener(({ tabId, windowId }) => lookahead?.onTabAct
 
 chrome.tabs.onRemoved.addListener(async (tabId) => {
   const { tabId: mainTabId, scoutTabId } = await getState();
-  if (tabId === mainTabId || tabId === scoutTabId) await stop();
+  if (tabId === mainTabId) await requestStop();
+  else if (tabId === scoutTabId) await stop();
 });
 
 getState()
   .then((state) => {
     if (state.status === 'running' && state.mode === MODE.LOOKAHEAD && !lookahead) return stop(false);
+    if (state.status === 'starting' && !starting) return setState({ status: 'idle' });
     return null;
   })
   .catch((err) => recordError('background', err));

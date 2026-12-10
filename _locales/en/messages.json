@@ -78,7 +78,7 @@
     "message": "$1 (detected)"
   },
   "detectedLanguageHint": {
-    "message": "Detection can mix up close languages, such as Croatian and Serbian. If it is wrong, choose the spoken language in Settings."
+    "message": "Detection can mix up close languages, such as Croatian and Serbian. If it is wrong, choose the spoken language from this list."
   },
   "serbianScript": {
     "message": "Serbian script"

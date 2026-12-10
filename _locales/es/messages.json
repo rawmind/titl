@@ -78,7 +78,7 @@
     "message": "$1 (detectado)"
   },
   "detectedLanguageHint": {
-    "message": "La detección puede confundir idiomas cercanos, como el croata y el serbio. Si no es correcto, elige el idioma hablado en Opciones."
+    "message": "La detección puede confundir idiomas cercanos, como el croata y el serbio. Si no es correcto, elige el idioma hablado en esta lista."
   },
   "serbianScript": {
     "message": "Alfabeto serbio"

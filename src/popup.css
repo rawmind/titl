@@ -1,5 +1,5 @@
 body {
-  width: 288px;
+  width: 330px;
   padding: 18px;
 }
 
@@ -134,13 +134,32 @@ body {
 
 .langs .spoken {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
 }
 
-.langs .value {
-  overflow: hidden;
+.langs .spoken select {
+  flex: 1;
+  min-width: 0;
+  padding-inline-end: 24px;
+  background-position-x: right 10px;
   text-overflow: ellipsis;
-  white-space: nowrap;
+}
+
+[dir="rtl"] .langs .spoken select {
+  background-position-x: left 10px;
+}
+
+.langs dt:has(+ .spoken) {
+  align-self: start;
+  line-height: 30px;
+}
+
+.detected {
+  flex-basis: 100%;
+  padding: 4px 12px 0;
+  color: var(--ok);
+  font-size: 12px;
 }
 
 .langs select {
@@ -242,7 +261,7 @@ body {
   place-items: center;
   width: 16px;
   height: 16px;
-  margin-left: 6px;
+  margin-inline-start: 6px;
   border-radius: 50%;
   background: rgba(245, 197, 24, 0.18);
   color: var(--accent);

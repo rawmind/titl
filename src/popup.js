@@ -1,7 +1,9 @@
 import { AUTO, MODE, loadSettings } from './settings.js';
-import { languageName, translationOptions } from './languages.js';
+import { languageName, languageOptions, translationOptions } from './languages.js';
 import { localizePage, t, uiLocale } from './i18n.js';
 import { HELPER_MISSING, HOST_NAME, isHelperMissing, isServerUp } from './server.js';
+import { debouncedRunner } from './debounce.js';
+import { spokenView } from './spoken.js';
 import { needsHelper } from './helper.js';
 import { WELCOME_PAGE } from './site.js';
 import { REPORT_HASH, RATING_KEY, finish, recentError, reported, reviewsUrl, shouldAsk } from './rating.js';
@@ -13,12 +15,17 @@ const $ = (id) => document.getElementById(id);
 let running = false;
 let status;
 let helperMissing = false;
+let session;
+let toggling = false;
+
+const RESTART_AFTER_MS = 500;
 
 function render(state) {
   status = state?.status;
   running = status === 'running';
   if (running) helperMissing = false;
   renderHelper();
+  renderToggle();
   $('toggleLabel').textContent = t(running ? 'stopSubtitles' : 'startSubtitles');
   $('toggle').classList.toggle('is-running', running);
   const line = $('status');
@@ -55,8 +62,18 @@ function pointAtHelper() {
   $('helper').animate({ boxShadow: ['0 0 0 4px var(--accent)', '0 0 0 0 transparent'] }, { duration: 500, iterations: 2 });
 }
 
+function showStartError(error) {
+  if (error === HELPER_MISSING) pointAtHelper();
+  else showError(t('errorPrefix', error));
+}
+
+function renderToggle() {
+  $('toggle').disabled = toggling || status === 'starting';
+}
+
 async function toggle() {
-  $('toggle').disabled = true;
+  toggling = true;
+  renderToggle();
   try {
     if (running) {
       await chrome.runtime.sendMessage({ target: 'background', type: 'stop' });
@@ -68,10 +85,10 @@ async function toggle() {
       return;
     }
     const res = await chrome.runtime.sendMessage({ target: 'background', type: 'start', tabId: tab.id });
-    if (res?.error === HELPER_MISSING) pointAtHelper();
-    else if (!res?.ok) showError(t('errorPrefix', res?.error ?? 'unknown'));
+    if (!res?.ok) showStartError(res?.error ?? 'unknown');
   } finally {
-    $('toggle').disabled = false;
+    toggling = false;
+    renderToggle();
   }
 }
 
@@ -83,15 +100,33 @@ $('options').addEventListener('click', (e) => {
 
 const settings = await loadSettings();
 
-function spokenLanguage(state) {
-  if (settings.language !== AUTO) return languageName(settings.language, uiLocale());
-  const detected = state?.status === 'running' ? state.language : null;
-  return detected ? t('detectedLanguage', languageName(detected, uiLocale())) : t('detectLanguage');
+function renderLanguages(state) {
+  session = state;
+  const { auto, detected } = spokenView(settings.language, state);
+  $('detected').textContent = detected ? t('detectedLanguage', languageName(detected, uiLocale())) : '';
+  $('detected').hidden = !detected;
+  $('spoken').value = settings.language;
+  $('spokenHint').hidden = !auto;
+  if (auto) $('spoken').setAttribute('aria-describedby', 'spokenTip');
+  else $('spoken').removeAttribute('aria-describedby');
 }
 
-function renderLanguages(state) {
-  $('spoken').textContent = spokenLanguage(state);
-  $('spokenHint').hidden = settings.language !== AUTO || state?.status !== 'running' || !state.language;
+const restarter = debouncedRunner(async () => {
+  try {
+    const res = await chrome.runtime.sendMessage({ target: 'background', type: 'restart' });
+    if (res?.error) showStartError(res.error);
+  } catch (err) {
+    showStartError(err.message);
+  }
+}, RESTART_AFTER_MS);
+
+async function changeSpoken() {
+  const language = $('spoken').value;
+  settings.language = language;
+  renderLanguages(session);
+  const stored = await loadSettings();
+  await chrome.storage.local.set({ settings: { ...stored, language } });
+  restarter.schedule();
 }
 
 async function checkHelperUpdate() {
@@ -136,6 +171,12 @@ async function changeTranslateTo() {
   await chrome.runtime.sendMessage({ target: 'background', type: 'translate-to', translateTo }).catch(() => {});
 }
 
+$('spoken').add(new Option(t('detectLanguage'), AUTO));
+for (const { code, name } of languageOptions(uiLocale())) $('spoken').add(new Option(name, code));
+const spokenOptions = [...$('spoken').options].map((o) => o.value);
+if (!spokenOptions.includes(settings.language)) $('spoken').add(new Option(languageName(settings.language, uiLocale()), settings.language));
+$('spoken').addEventListener('change', changeSpoken);
+window.addEventListener('pagehide', restarter.flush);
 for (const { code, name } of translationOptions(uiLocale())) $('target').add(new Option(name, code));
 $('target').value = settings.translateTo;
 $('target').addEventListener('change', changeTranslateTo);
@@ -172,6 +213,12 @@ render(initial);
 renderLanguages(initial);
 checkHelperUpdate();
 showRating(initial);
+chrome.storage.local.onChanged.addListener(({ settings: changed }) => {
+  if (!changed?.newValue) return;
+  Object.assign(settings, changed.newValue);
+  $('target').value = settings.translateTo;
+  renderLanguages(session);
+});
 chrome.storage.session.onChanged.addListener((changes) => {
   if (changes.state) {
     render(changes.state.newValue);

@@ -319,7 +319,7 @@ Memory in use is the server's resident memory: the model weights plus the cache.
 
 By default Titl detects the spoken language. Whisper guesses the language of each stretch of speech, and Titl uses the most frequent guess so far. Once one language has been detected 3 times, Titl keeps it for the rest of the video and stops asking. In lookahead mode it starts over on the next video. In live mode it keeps the language until you stop subtitles. The popup shows the detected language.
 
-Detection can mix up close languages such as Serbian, Croatian and Bosnian, especially in the first seconds. If you know the language, pick it in **Options → Spoken language** (`en`, `ru`, `de`, `hr`, …), which is also slightly faster.
+Detection can mix up close languages such as Serbian, Croatian and Bosnian, especially in the first seconds. If you know the language, pick it under **Spoken language** in the popup or in Options (`en`, `ru`, `de`, `hr`, …), which is also slightly faster.
 
 A few parts are tuned for Serbian:
 
