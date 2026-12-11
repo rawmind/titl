@@ -24,7 +24,7 @@
         <legend>{{unQuestion}}</legend>
 {{reasons}}
       </fieldset>
-      <label class="details"><span id="details-label" data-other="{{unDetailsOther}}">{{unDetails}}</span>
+      <label class="details"><span id="details-label" data-what-happened="{{unDetailsWhatHappened}}">{{unDetails}}</span>
         <textarea name="{{formDetails}}" rows="4" maxlength="1000"></textarea>
       </label>
       <input type="hidden" name="{{formVersion}}" data-param="version">
@@ -50,8 +50,8 @@
     const detailsLabel = document.getElementById('details-label');
     const detailsText = detailsLabel.textContent;
     const updateDetails = () => {
-      const other = form.querySelector('input[value="{{otherReason}}"]').checked;
-      detailsLabel.textContent = other ? detailsLabel.dataset.other : detailsText;
+      const asks = form.querySelector('[data-asks-what-happened]:checked');
+      detailsLabel.textContent = asks ? detailsLabel.dataset.whatHappened : detailsText;
     };
     form.addEventListener('change', updateDetails);
     updateDetails();
