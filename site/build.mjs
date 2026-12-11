@@ -53,15 +53,13 @@ export const FEEDBACK_FORM = {
   lang: 'entry.516663257',
 };
 
-export const OTHER_REASON = 'other';
-
 export const UNINSTALL_REASONS = [
   { value: 'separate-program', key: 'unHelper' },
-  { value: 'not-working', key: 'unSetup' },
+  { value: 'not-working', key: 'unSetup', asksWhatHappened: true },
   { value: 'quality', key: 'unQuality' },
   { value: 'slow', key: 'unSlow' },
   { value: 'not-needed', key: 'unDone' },
-  { value: OTHER_REASON, key: 'unOther' },
+  { value: 'other', key: 'unOther', asksWhatHappened: true },
 ];
 
 export const UNINSTALL_DIR = 'uninstalled';
@@ -168,8 +166,7 @@ export function renderUninstalled(template, lang, strings, form = FEEDBACK_FORM)
     dir: lang.rtl ? 'rtl' : 'ltr',
     base: lang.slug === 'en' ? '../' : '../../',
     home: '../',
-    unDetailsOther: escapeAttr(strings.unDetailsOther),
-    otherReason: OTHER_REASON,
+    unDetailsWhatHappened: escapeAttr(strings.unDetailsOther),
     formAction: escapeAttr(form.action),
     formDetails: escapeAttr(form.details),
     formVersion: escapeAttr(form.version),
@@ -177,7 +174,7 @@ export function renderUninstalled(template, lang, strings, form = FEEDBACK_FORM)
     formLang: escapeAttr(form.lang),
     slug: lang.slug,
     reasons: UNINSTALL_REASONS.map(
-      ({ value, key }) => `        <label class="reason"><input type="radio" name="${escapeAttr(form.reason)}" value="${value}" required> <span>${strings[key]}</span></label>`,
+      ({ value, key, asksWhatHappened }) => `        <label class="reason"><input type="radio" name="${escapeAttr(form.reason)}" value="${value}" required${asksWhatHappened ? ' data-asks-what-happened' : ''}> <span>${strings[key]}</span></label>`,
     ).join('\n'),
   };
   return template.replace(/\{\{(\w+)\}\}/g, (m, key) => {

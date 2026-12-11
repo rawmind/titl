@@ -4,7 +4,7 @@ import { createHash } from 'node:crypto';
 import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { FAQ, FEEDBACK_FORM, INDEXNOW_KEY, LANGUAGES, OTHER_REASON, UNINSTALL_REASONS, build, loadStrings, render, renderUninstalled } from '../site/build.mjs';
+import { FAQ, FEEDBACK_FORM, INDEXNOW_KEY, LANGUAGES, UNINSTALL_REASONS, build, loadStrings, render, renderUninstalled } from '../site/build.mjs';
 import { uninstallUrl } from '../src/site.js';
 import { submission } from '../site/indexnow.mjs';
 
@@ -246,12 +246,12 @@ test('uninstall answers use the same values in every language', () => {
   const form = { action: 'https://example.test/formResponse', reason: 'entry.1', details: 'entry.2', version: 'entry.3', os: 'entry.4', lang: 'entry.5' };
   for (const lang of LANGUAGES) {
     const html = renderUninstalled(page, lang, strings[lang.slug], form);
-    const radios = [...html.matchAll(/<input type="radio" name="([^"]+)" value="([^"]+)" required> <span>([^<]+)</g)];
-    assert.deepEqual(radios.map((m) => [m[1], m[2], m[3]]), UNINSTALL_REASONS.map(({ value, key }) => [form.reason, value, strings[lang.slug][key]]));
+    const radios = [...html.matchAll(/<input type="radio" name="([^"]+)" value="([^"]+)" required( data-asks-what-happened)?> <span>([^<]+)</g)];
+    assert.deepEqual(radios.map((m) => [m[1], m[2], m[4]]), UNINSTALL_REASONS.map(({ value, key }) => [form.reason, value, strings[lang.slug][key]]));
     assert.match(html, /<form id="feedback" method="post" action="https:\/\/example\.test\/formResponse">/);
     assert.match(html, /<textarea name="entry\.2"/);
-    assert.ok(html.includes(`input[value="${OTHER_REASON}"]`));
-    assert.ok(html.includes(`data-other="${strings[lang.slug].unDetailsOther}"`), lang.slug);
+    assert.deepEqual(radios.filter((m) => m[3]).map((m) => m[2]), ['not-working', 'other']);
+    assert.ok(html.includes(`data-what-happened="${strings[lang.slug].unDetailsOther}"`), lang.slug);
     const hidden = [...html.matchAll(/<input type="hidden" name="([^"]+)" data-param="(\w+)"/g)].map((m) => [m[2], m[1]]);
     assert.deepEqual(Object.fromEntries(hidden), { version: form.version, os: form.os, lang: form.lang });
     assert.match(html, new RegExp(`data-param="lang" value="${lang.slug}"`));
