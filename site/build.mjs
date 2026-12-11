@@ -11,6 +11,7 @@ export const INDEXNOW_KEY = '2268e53049fc43d984f4e8365ac3ba5b';
 export const LANGUAGES = [
   { slug: 'en', htmlLang: 'en', ogLocale: 'en_US', name: 'English', match: ['en'] },
   { slug: 'zh', htmlLang: 'zh-CN', ogLocale: 'zh_CN', name: '中文', match: ['zh'] },
+  { slug: 'ja', htmlLang: 'ja', ogLocale: 'ja_JP', name: '日本語', match: ['ja'] },
   { slug: 'hi', htmlLang: 'hi', ogLocale: 'hi_IN', name: 'हिन्दी', match: ['hi'] },
   { slug: 'es', htmlLang: 'es', ogLocale: 'es_ES', name: 'Español', match: ['es'] },
   { slug: 'ar', htmlLang: 'ar', ogLocale: 'ar_AR', name: 'العربية', match: ['ar'], rtl: true },

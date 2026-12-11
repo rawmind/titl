@@ -8,8 +8,8 @@ const messages = Object.fromEntries(locales.map((l) => [l, JSON.parse(read(`_loc
 const english = messages.en;
 const placeholders = (text) => [...text.matchAll(/\$\d/g)].map((m) => m[0]).sort().join(',');
 
-test('fourteen locales, English is the default', () => {
-  assert.equal(locales.length, 14);
+test('fifteen locales, English is the default', () => {
+  assert.equal(locales.length, 15);
   assert.equal(JSON.parse(read('manifest.json')).default_locale, 'en');
 });
 

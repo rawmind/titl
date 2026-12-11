@@ -481,6 +481,11 @@ footer p {
   word-break: keep-all;
 }
 
+:lang(ja) h1,
+:lang(ja) h2 {
+  word-break: auto-phrase;
+}
+
 .link {
   font: inherit;
   color: var(--accent);

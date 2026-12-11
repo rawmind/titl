@@ -36,7 +36,7 @@ test('every extension locale has its own website page', () => {
 });
 
 test('languages the website lacks fall back to the English page', () => {
-  for (const locale of ['de', 'ja', 'ko', 'it-IT', 'pl', 'xx', '', undefined, null]) {
+  for (const locale of ['de', 'ko', 'it-IT', 'pl', 'xx', '', undefined, null]) {
     assert.equal(installUrl(home, locale, 'linux'), `${home}#installation_linux`, String(locale));
   }
 });

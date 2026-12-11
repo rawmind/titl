@@ -82,7 +82,7 @@ Most live-caption tools show each line **after** it's spoken, upload your audio 
 - **Hide subtitles** for a while without stopping them: the Titl button in YouTube's controls, or **H**
 - Dark popup and Options in Titl's colours
 - **Save applies immediately** to running subtitles
-- Interface in **14 languages**, chosen from your browser's language
+- Interface in **15 languages**, chosen from your browser's language
 
 </td>
 </tr>
@@ -264,7 +264,7 @@ To pass extra flags to `whisper-server` (e.g. threads), add them to `"args"` in 
 
 ## Interface languages
 
-Titl's popup, Options page and on-screen messages are available in English, Chinese, Hindi, Spanish, Arabic, French, Bengali, Portuguese, Russian, Indonesian, Turkish, Vietnamese, Ukrainian and Serbian. Chrome picks the language from your browser settings and falls back to English. Language names in the dropdowns also appear in your language. Translations live in [`_locales/`](_locales); corrections from native speakers are very welcome.
+Titl's popup, Options page and on-screen messages are available in English, Chinese, Japanese, Hindi, Spanish, Arabic, French, Bengali, Portuguese, Russian, Indonesian, Turkish, Vietnamese, Ukrainian and Serbian. Chrome picks the language from your browser settings and falls back to English. Language names in the dropdowns also appear in your language. Translations live in [`_locales/`](_locales); corrections from native speakers are very welcome.
 
 ## Translation
 

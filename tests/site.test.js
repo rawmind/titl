@@ -14,8 +14,8 @@ const SITE = 'https://rawmind.github.io/titl/';
 
 const tags = (text) => [...text.matchAll(/<\/?(\w+)|\{\w+\}/g)].map((m) => m[0]).sort().join(' ');
 
-test('website has the extension\'s 14 languages with the same strings', () => {
-  assert.equal(LANGUAGES.length, 14);
+test('website has the extension\'s 15 languages with the same strings', () => {
+  assert.equal(LANGUAGES.length, 15);
   assert.deepEqual(Object.keys(strings).sort(), LANGUAGES.map((l) => l.slug).sort());
   for (const lang of LANGUAGES) {
     const table = strings[lang.slug];
