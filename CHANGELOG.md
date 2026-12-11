@@ -2,10 +2,13 @@
 
 All notable changes to this project. Versions follow [Semantic Versioning](https://semver.org).
 
-## Unreleased
+## [0.1.31](https://github.com/rawmind/titl/releases/tag/v0.1.31) - 2026-12-11
 
 ### Changed
 - **Name and description:** the Chrome Web Store and Chrome show "Titl: Subtitles & Translation for YouTube", in 14 languages. The toolbar button is still called "Titl".
+
+### Upgrade
+- Chrome updates the extension by itself. The helper is unchanged; only its version number changes.
 
 ## [0.1.30](https://github.com/rawmind/titl/releases/tag/v0.1.30) - 2026-12-11
 
