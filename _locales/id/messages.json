@@ -1,9 +1,9 @@
 {
   "extName": {
-    "message": "Titl"
+    "message": "Titl: Subtitle & Terjemahan untuk YouTube"
   },
   "extDescription": {
-    "message": "Subtitel dan terjemahan YouTube yang tepat waktu dan privat, ditranskripsi di komputer Anda sendiri dengan whisper.cpp."
+    "message": "Subtitle dan terjemahan untuk video YouTube, meski tanpa teks. Gratis dan privat: Whisper berjalan di komputer Anda sendiri."
   },
   "optionsTitle": {
     "message": "Opsi"

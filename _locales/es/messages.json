@@ -1,9 +1,9 @@
 {
   "extName": {
-    "message": "Titl"
+    "message": "Titl: Subtítulos y traducción para YouTube"
   },
   "extDescription": {
-    "message": "Subtítulos y traducción para YouTube a tiempo y privados, transcritos en tu propio ordenador con whisper.cpp."
+    "message": "Subtítulos y traducción para vídeos de YouTube, aunque no los tengan. Gratis y privado: Whisper funciona en tu ordenador."
   },
   "optionsTitle": {
     "message": "Opciones"

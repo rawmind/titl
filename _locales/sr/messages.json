@@ -1,9 +1,9 @@
 {
   "extName": {
-    "message": "Titl"
+    "message": "Titl: Titlovi i prevod za YouTube"
   },
   "extDescription": {
-    "message": "Titlovi i prevod za YouTube u pravom trenutku, privatno, transkribovani na vašem računaru pomoću whisper.cpp."
+    "message": "Titlovi i prevod za YouTube video snimke, čak i bez titlova. Besplatno i privatno: Whisper radi na vašem računaru."
   },
   "optionsTitle": {
     "message": "Podešavanja"
