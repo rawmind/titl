@@ -1,9 +1,9 @@
 {
   "extName": {
-    "message": "Titl"
+    "message": "Titl: Phụ đề và bản dịch cho YouTube"
   },
   "extDescription": {
-    "message": "Phụ đề và bản dịch đúng lúc, riêng tư cho YouTube, được chuyển thành văn bản ngay trên máy tính của bạn bằng whisper.cpp."
+    "message": "Phụ đề và bản dịch cho video YouTube, kể cả video không có phụ đề. Miễn phí và riêng tư: Whisper chạy trên máy tính của bạn."
   },
   "optionsTitle": {
     "message": "Tùy chọn"

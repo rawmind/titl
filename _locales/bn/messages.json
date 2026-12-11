@@ -1,9 +1,9 @@
 {
   "extName": {
-    "message": "Titl"
+    "message": "Titl: YouTube-এর জন্য সাবটাইটেল ও অনুবাদ"
   },
   "extDescription": {
-    "message": "YouTube-এর জন্য সময়মতো, ব্যক্তিগত সাবটাইটেল ও অনুবাদ, whisper.cpp দিয়ে আপনার নিজের কম্পিউটারে ট্রান্সক্রাইব করা।"
+    "message": "YouTube ভিডিওর সাবটাইটেল ও অনুবাদ, ক্যাপশন না থাকলেও। বিনামূল্যে ও ব্যক্তিগত: Whisper আপনার নিজের কম্পিউটারে চলে।"
   },
   "optionsTitle": {
     "message": "বিকল্প"

@@ -1,9 +1,9 @@
 {
   "extName": {
-    "message": "Titl"
+    "message": "Titl：YouTube 字幕与翻译"
   },
   "extDescription": {
-    "message": "适用于 YouTube 的及时、私密的字幕和翻译，使用 whisper.cpp 在您自己的电脑上转写。"
+    "message": "为 YouTube 视频添加字幕和翻译，即使视频本身没有字幕。免费且私密：Whisper 在您自己的电脑上运行。"
   },
   "optionsTitle": {
     "message": "选项"

@@ -1,9 +1,9 @@
 {
   "extName": {
-    "message": "Titl"
+    "message": "Titl: Субтитры и перевод для YouTube"
   },
   "extDescription": {
-    "message": "Субтитры и перевод для YouTube без задержки и без облака, распознанные на вашем компьютере с помощью whisper.cpp."
+    "message": "Субтитры и перевод для видео на YouTube, даже если субтитров нет. Бесплатно и приватно: Whisper работает на вашем компьютере."
   },
   "optionsTitle": {
     "message": "Настройки"

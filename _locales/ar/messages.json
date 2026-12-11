@@ -1,9 +1,9 @@
 {
   "extName": {
-    "message": "Titl"
+    "message": "Titl: ترجمة نصية وترجمة لفيديوهات YouTube"
   },
   "extDescription": {
-    "message": "ترجمة نصية وترجمة فورية وخاصة لفيديوهات YouTube، تُنسخ على جهازك باستخدام whisper.cpp."
+    "message": "ترجمة نصية وترجمة إلى لغتك لفيديوهات YouTube، حتى بدون ترجمة نصية. مجاني وخاص: يعمل Whisper على جهازك."
   },
   "optionsTitle": {
     "message": "الخيارات"
