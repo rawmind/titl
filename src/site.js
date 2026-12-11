@@ -1,5 +1,5 @@
 const SITE_LANGUAGES = {
-  zh: 'zh', hi: 'hi', es: 'es', ar: 'ar', fr: 'fr', bn: 'bn', pt: 'pt', ru: 'ru', be: 'ru', kk: 'ru',
+  zh: 'zh', ja: 'ja', hi: 'hi', es: 'es', ar: 'ar', fr: 'fr', bn: 'bn', pt: 'pt', ru: 'ru', be: 'ru', kk: 'ru',
   id: 'id', in: 'id', ms: 'id', tr: 'tr', vi: 'vi', uk: 'uk', sr: 'sr', hr: 'sr', bs: 'sr', sh: 'sr', cnr: 'sr',
 };
 

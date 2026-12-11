@@ -1,0 +1,425 @@
+{
+  "extName": {
+    "message": "Titl: YouTube 用の字幕と翻訳"
+  },
+  "extDescription": {
+    "message": "YouTube 動画に字幕と翻訳を表示。字幕がない動画にも対応。無料でプライベート：Whisper があなたのパソコンで動作します。"
+  },
+  "optionsTitle": {
+    "message": "オプション"
+  },
+  "sectionServer": {
+    "message": "whisper.cpp サーバー"
+  },
+  "serverUrl": {
+    "message": "推論 URL"
+  },
+  "serverUrlHint": {
+    "message": "下のオプションがオンの間は無視してかまいません。自分で whisper-server を実行している場合のみ、このパソコン上のアドレス（127.0.0.1 または localhost）を入力します。"
+  },
+  "autoStart": {
+    "message": "whisper-server が実行されていない場合は自動的に起動する（<code>titl install</code> が必要）"
+  },
+  "testConnection": {
+    "message": "接続をテスト"
+  },
+  "sectionTiming": {
+    "message": "タイミング"
+  },
+  "mode": {
+    "message": "モード"
+  },
+  "modeLookahead": {
+    "message": "先読み — 字幕を時間どおりに表示（ミュートした非表示タブを開きます）"
+  },
+  "modeLive": {
+    "message": "ライブ — 再生中の音声を文字起こし（字幕が数秒遅れます）"
+  },
+  "modeHint": {
+    "message": "先読みモードでは、ミュートした非表示タブで少し先の音声を聞き取るため、各行がちょうどよいタイミングで表示されます。ライブモードでは聞こえている音声を聞き取るため、字幕が数秒遅れます。ライブ配信では常にライブモードを使用します。"
+  },
+  "showEarly": {
+    "message": "早めに表示（秒）"
+  },
+  "minLead": {
+    "message": "準備できるまで一時停止（先行秒数、0 = オフ）"
+  },
+  "sectionTranslation": {
+    "message": "翻訳"
+  },
+  "translateTo": {
+    "message": "翻訳先の言語"
+  },
+  "off": {
+    "message": "オフ"
+  },
+  "translationHint": {
+    "message": "Chrome の組み込み翻訳機能を使い、このデバイス上で動作します。セルビア語は、Chrome が対応しているクロアチア語として翻訳されます。"
+  },
+  "showOriginal": {
+    "message": "翻訳の上に原文を表示する"
+  },
+  "blurTranslation": {
+    "message": "表示するまで翻訳をぼかす：<kbd>V</kbd> キーを押すか、行をクリックします"
+  },
+  "downloadModel": {
+    "message": "翻訳モデルをダウンロード"
+  },
+  "sectionTranscription": {
+    "message": "文字起こし"
+  },
+  "spokenLanguage": {
+    "message": "話されている言語"
+  },
+  "detectLanguage": {
+    "message": "自動検出"
+  },
+  "detectedLanguage": {
+    "message": "$1（検出）"
+  },
+  "detectedLanguageHint": {
+    "message": "クロアチア語とセルビア語のように近い言語は、検出で取り違えることがあります。間違っている場合は、このリストから話されている言語を選択してください。"
+  },
+  "serbianScript": {
+    "message": "セルビア語の文字"
+  },
+  "scriptLatin": {
+    "message": "ラテン文字（latinica）"
+  },
+  "scriptCyrillic": {
+    "message": "キリル文字（ћирилица）"
+  },
+  "scriptOriginal": {
+    "message": "Whisper の出力のまま（混在する場合があります）"
+  },
+  "liveWindow": {
+    "message": "ライブの区間（秒）"
+  },
+  "liveStep": {
+    "message": "ライブの更新間隔（秒）"
+  },
+  "maxWindow": {
+    "message": "最大区間（秒）"
+  },
+  "lagThreshold": {
+    "message": "遅延警告のしきい値（秒）"
+  },
+  "save": {
+    "message": "保存"
+  },
+  "reset": {
+    "message": "デフォルトに戻す"
+  },
+  "footerFree": {
+    "message": "Titl は無料のオープンソースです。"
+  },
+  "support": {
+    "message": "Ko-fi で支援する"
+  },
+  "saved": {
+    "message": "保存しました。"
+  },
+  "savedApplied": {
+    "message": "保存して、表示中の字幕に適用しました。"
+  },
+  "savedRestartFailed": {
+    "message": "保存しましたが、再起動に失敗しました：$1"
+  },
+  "defaultsRestored": {
+    "message": "デフォルトに戻しました。"
+  },
+  "testing": {
+    "message": "テストしています…"
+  },
+  "reachable": {
+    "message": "接続できました（HTTP $1）"
+  },
+  "notLocalUrl": {
+    "message": "ローカルの http URL ではありません"
+  },
+  "pathNotFound": {
+    "message": "サーバーは動作していますが、このパスは 404 を返します"
+  },
+  "cannotReach": {
+    "message": "サーバーに接続できません"
+  },
+  "chooseTarget": {
+    "message": "先に翻訳先の言語を選択してください"
+  },
+  "translatorUnavailableHere": {
+    "message": "ここでは翻訳機能を利用できません。YouTube タブで最初にクリックしたときにダウンロードされます"
+  },
+  "cannotTranslatePair": {
+    "message": "このデバイスの Chrome では $1 → $2 の翻訳ができません"
+  },
+  "preparing": {
+    "message": "準備しています…"
+  },
+  "downloading": {
+    "message": "ダウンロードしています… $1%"
+  },
+  "ready": {
+    "message": "準備完了（$1 → $2）：「$3」→「$4」"
+  },
+  "failed": {
+    "message": "失敗しました：$1"
+  },
+  "idle": {
+    "message": "待機中"
+  },
+  "starting": {
+    "message": "whisper-server を起動しています…"
+  },
+  "runningLookahead": {
+    "message": "実行中（先読み）"
+  },
+  "runningLive": {
+    "message": "実行中（ライブ）"
+  },
+  "runningDelayed": {
+    "message": "実行中 — 約 $1 秒の遅延"
+  },
+  "errorPrefix": {
+    "message": "エラー：$1"
+  },
+  "openYouTubeFirst": {
+    "message": "先に YouTube 動画を開いてください。"
+  },
+  "helperMissing": {
+    "message": "あと 1 ステップ：無料の Titl ヘルパーをインストールしてください。"
+  },
+  "installHelper": {
+    "message": "ヘルパーをインストール"
+  },
+  "startSubtitles": {
+    "message": "字幕を開始"
+  },
+  "stopSubtitles": {
+    "message": "字幕を停止"
+  },
+  "settings": {
+    "message": "設定"
+  },
+  "preparingSubtitles": {
+    "message": "字幕を準備しています…"
+  },
+  "reveal": {
+    "message": "表示"
+  },
+  "hide": {
+    "message": "非表示"
+  },
+  "hideSubtitles": {
+    "message": "字幕を非表示"
+  },
+  "showSubtitles": {
+    "message": "字幕を表示"
+  },
+  "delayed": {
+    "message": "字幕が約 $1 秒遅れています"
+  },
+  "translationNeedsChrome": {
+    "message": "⚠ 翻訳には Chrome 138 以降が必要です"
+  },
+  "cannotTranslateDevice": {
+    "message": "⚠ このデバイスの Chrome では $1 → $2 の翻訳ができません"
+  },
+  "clickToDownload": {
+    "message": "動画を 1 回クリックすると翻訳モデルがダウンロードされます"
+  },
+  "preparingTranslation": {
+    "message": "翻訳を準備しています…"
+  },
+  "downloadingTranslation": {
+    "message": "翻訳モデルをダウンロードしています… $1%"
+  },
+  "installingTranslation": {
+    "message": "言語パックをインストールしています…"
+  },
+  "translationStalled": {
+    "message": "⚠ Chrome は言語パックをダウンロードしましたが、インストールが完了していません。Chrome を再起動してもう一度お試しください。"
+  },
+  "translatorSettingUp": {
+    "message": "Chrome が翻訳機能をまだ準備しています。初回は数分かかることがあります。1 分ほどしてからもう一度お試しください。"
+  },
+  "translationUnavailable": {
+    "message": "⚠ 翻訳を利用できません：$1"
+  },
+  "helperUpdateAvailable": {
+    "message": "ヘルパー $1 を利用できます"
+  },
+  "updateHelper": {
+    "message": "更新"
+  },
+  "updatingHelper": {
+    "message": "ヘルパーを更新しています…"
+  },
+  "helperUpdated": {
+    "message": "ヘルパーを $1 に更新しました。次回の開始時から使用されます。"
+  },
+  "helperUpdateFailed": {
+    "message": "ヘルパーの更新に失敗しました：$1"
+  },
+  "releaseNotes": {
+    "message": "リリースノート"
+  },
+  "translationEngine": {
+    "message": "翻訳エンジン"
+  },
+  "engineChrome": {
+    "message": "Chrome の組み込み機能（高速、基本的な品質）"
+  },
+  "engineLlm": {
+    "message": "ローカル LLM（高品質、文脈を考慮）"
+  },
+  "llmUrl": {
+    "message": "モデル API の URL"
+  },
+  "llmModel": {
+    "message": "モデル名（llama-server では省略可。Ollama の例：gemma3:4b）"
+  },
+  "llmHint": {
+    "message": "このパソコン上の OpenAI 互換サーバーであれば使用できます：llama-server（<code>llama-server -hf ggml-org/gemma-3-4b-it-GGUF --port 8081</code>、約 2.5 GB）、Ollama（<code>http://127.0.0.1:11434/v1</code>）、LM Studio（<code>http://127.0.0.1:1234/v1</code>）。127.0.0.1 または localhost 上にある必要があります。"
+  },
+  "subtitleSize": {
+    "message": "字幕のサイズ（%）"
+  },
+  "debugInfo": {
+    "message": "デバッグ情報"
+  },
+  "debugHint": {
+    "message": "送信する前に内容を確認してください。エラーメッセージにファイルパスが含まれている場合があります。"
+  },
+  "copy": {
+    "message": "コピー"
+  },
+  "copied": {
+    "message": "コピーしました"
+  },
+  "modelInUse": {
+    "message": "音声モデル：$1"
+  },
+  "serbianModelOffer": {
+    "message": "このパソコンの Titl は Whisper small を使用しています。セルビア語とクロアチア語向けに調整したバージョンなら誤りが約半分になり、速度も同等以上です。"
+  },
+  "downloadSerbianModel": {
+    "message": "ダウンロード（264 MB）"
+  },
+  "downloadingSerbianModel": {
+    "message": "ダウンロードしています… 数分かかることがあります。"
+  },
+  "serbianModelReady": {
+    "message": "インストールしました。次に字幕を開始したときから Titl で使用されます。"
+  },
+  "serbianModelRestarted": {
+    "message": "インストールしました。新しいモデルで字幕を再起動しました。"
+  },
+  "serbianModelRestartFailed": {
+    "message": "インストールしましたが、字幕の再起動に失敗しました：$1"
+  },
+  "serbianModelFailed": {
+    "message": "ダウンロードに失敗しました：$1。Titl は引き続き Whisper small を使用します。"
+  },
+  "autoStartHint": {
+    "message": "推奨。字幕をオンにすると、Titl がこのパソコンで音声認識を起動します。whisper-server を自分で実行している場合のみオフにしてください。"
+  },
+  "showEarlyHint": {
+    "message": "先読みモードのみ。各行を話される少し前に表示するので、読む時間ができます。字幕が遅いと感じる場合は値を大きくしてください。"
+  },
+  "minLeadHint": {
+    "message": "先読みモードのみ。字幕が遅れると、追いつくまで動画を少しの間一時停止します。0 にすると一時停止しません。"
+  },
+  "llmUrlHint": {
+    "message": "このパソコン上の言語モデル プログラムに接続するためのアドレスです。"
+  },
+  "llmModelHint": {
+    "message": "そのプログラムで使用するモデルです。モデルを 1 つしか実行していない場合は空欄のままにしてください。"
+  },
+  "liveWindowHint": {
+    "message": "ライブモードのみ。Titl が一度に聞き取る音声の秒数です。長くすると精度が上がりますが、少し遅れます。"
+  },
+  "liveStepHint": {
+    "message": "ライブモードのみ。字幕を更新する間隔です。小さくすると更新頻度が上がりますが、パソコンの負荷も増えます。"
+  },
+  "maxWindowHint": {
+    "message": "一度に処理する音声の最大の長さです。ライブ字幕がこれ以上遅れると、Titl は先へスキップして追いつきます。"
+  },
+  "lagThresholdHint": {
+    "message": "ライブモードのみ。字幕が聞こえている音声からこの秒数以上遅れると、Titl がお知らせします。"
+  },
+  "rateAsk": {
+    "message": "Titl の使い心地はいかがですか？"
+  },
+  "rateNow": {
+    "message": "Titl を評価"
+  },
+  "rateDismiss": {
+    "message": "今はしない"
+  },
+  "rateProblem": {
+    "message": "問題を報告"
+  },
+  "reportOnGithub": {
+    "message": "GitHub で報告"
+  },
+  "debugCopiedForReport": {
+    "message": "デバッグ情報をコピーしました。「Debug info」欄に貼り付けてください。"
+  },
+  "reportSteps": {
+    "message": "［GitHub で報告］をクリックすると、下の情報が入力済みのバグレポートが開きます。何が起きたかを記入して送信してください。"
+  },
+  "reportByEmail": {
+    "message": "GitHub アカウントをお持ちでない場合は、［コピー］をクリックし、デバッグ情報を次のアドレスにメールで送信してください："
+  },
+  "preparingDuringAd": {
+    "message": "字幕を準備しています… Titl タブで広告が再生されています"
+  },
+  "scoutAdLate": {
+    "message": "Titl タブで広告が再生中：字幕が遅れる可能性があります"
+  },
+  "openScoutToSkip": {
+    "message": "Titl タブを開いてスキップ"
+  },
+  "welcomeTitle": {
+    "message": "2 つのステップで字幕を表示"
+  },
+  "helperText": {
+    "message": "パソコン上で音声をテキストに変換する小さなヘルパーアプリです。必要なものは最初に一度だけダウンロードされます。"
+  },
+  "downloadWindowsHelper": {
+    "message": "titl-windows-x64.exe をダウンロード"
+  },
+  "windowsSteps": {
+    "message": "ダブルクリックしてください。すべてのセットアップが行われ、Enter キーを押すまで開いたままになります。Windows で発行元不明のアプリという警告が表示された場合は、<strong>詳細情報</strong>をクリックしてから<strong>実行</strong>をクリックしてください。"
+  },
+  "showInstallSteps": {
+    "message": "インストール手順を表示"
+  },
+  "helperWaiting": {
+    "message": "ヘルパーを待っています…"
+  },
+  "helperConnected": {
+    "message": "ヘルパーに接続しました"
+  },
+  "helperBroken": {
+    "message": "ヘルパーはインストールされていますが、起動しませんでした：$1"
+  },
+  "startText": {
+    "message": "YouTube 動画を開き、<strong>Titl → 字幕を開始</strong>をクリックします。初回は約 12 秒間準備してから、字幕付きで再生されます。"
+  },
+  "pinHint": {
+    "message": "ツールバーに Titl が表示されない場合は、パズルのピースのアイコンをクリックして固定してください。"
+  },
+  "openYouTube": {
+    "message": "YouTube を開く"
+  },
+  "pauseAnimation": {
+    "message": "アニメーションを一時停止"
+  },
+  "playAnimation": {
+    "message": "アニメーションを再生"
+  },
+  "helperForbidden": {
+    "message": "ヘルパーは別の Titl 用にセットアップされています。次のコマンドを実行してください：$1"
+  }
+}
