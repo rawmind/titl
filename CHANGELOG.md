@@ -2,10 +2,13 @@
 
 All notable changes to this project. Versions follow [Semantic Versioning](https://semver.org).
 
-## Unreleased
+## [0.1.32](https://github.com/rawmind/titl/releases/tag/v0.1.32) - 2026-12-11
 
 ### Added
 - **Japanese:** the extension, its Chrome Web Store listing and the website are now in Japanese, so the interface comes in 15 languages. Chrome picks it from the browser language, and Japanese visitors to the website land on `/ja/`.
+
+### Upgrade
+- Chrome updates the extension by itself. The helper is unchanged; only its version number changes.
 
 ## [0.1.31](https://github.com/rawmind/titl/releases/tag/v0.1.31) - 2026-12-11
 
