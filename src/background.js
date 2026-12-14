@@ -1,11 +1,13 @@
 import { AUTO, MODE, loadSettings, validateSettings } from './settings.js';
 import { LookaheadSession } from './lookahead.js';
-import { resolveServer } from './server.js';
+import { helperInfo, resolveServer } from './server.js';
 import { translateWithLlm } from './llm.js';
 import { WELCOME_PAGE, uninstallUrl } from './site.js';
 import { pushError } from './errors.js';
 import { uiLocale } from './i18n.js';
 import { RATING_KEY, countSession, sessionCounts } from './rating.js';
+import { HELPER } from './helper.js';
+import { SOURCE, backendFrom, browserVersion, changes, diagnosticParams, errorCode, exitCode, helperBackend, helperStatusCode, isStartSource, loadDiagnostics, recordDiagnostics, seedDiagnostics } from './diagnostics.js';
 
 const OFFSCREEN_URL = 'src/offscreen.html';
 
@@ -24,9 +26,26 @@ async function setState(patch) {
 
 let errorWrites = Promise.resolve();
 
+async function seedNow() {
+  const { version } = chrome.runtime.getManifest();
+  const rating = (await chrome.storage.local.get(RATING_KEY))[RATING_KEY];
+  return seedDiagnostics(version, rating, await loadSettings());
+}
+
+function note(change) {
+  return recordDiagnostics(change, { seed: seedNow, onChange: setUninstallPage });
+}
+
+function noteError(source, error, message) {
+  const code = errorCode(source, message);
+  if (error?.helperReplied) note(changes.helperReplied);
+  note(isStartSource(source) ? changes.startFailed(code, exitCode(message)) : changes.sessionError(source, code));
+}
+
 function recordError(source, error) {
   const message = error?.message ?? error;
   if (!message) return errorWrites;
+  noteError(source, error, message);
   errorWrites = errorWrites
     .then(async () => {
       const { errors } = await chrome.storage.session.get('errors');
@@ -91,6 +110,11 @@ async function abandonStart(tabId) {
 
 async function startSession(tabId, startedAt) {
   if ((await getState()).tabId != null) await stop();
+  const fresh = startedAt == null;
+  if (fresh) {
+    await resetSubtitleCount();
+    note(changes.sessionStarted);
+  }
 
   const config = await loadSettings();
   const invalid = validateSettings(config);
@@ -98,15 +122,54 @@ async function startSession(tabId, startedAt) {
 
   await setState({ status: 'starting', language: null, timing: null });
   try {
-    await startOn(tabId, config, startedAt);
+    await startOn(tabId, config, startedAt, fresh);
   } catch (err) {
     await abandonStart(tabId);
     throw err;
   }
 }
 
-async function startOn(tabId, config, startedAt = Date.now()) {
-  const { url: serverUrl, model: serverModel } = await resolveServer(config);
+const ESTIMATE_AT_SAMPLE = 3;
+const SUBTITLES_COUNTED_KEY = 'subtitlesCounted';
+let timingSamples = 0;
+let subtitlesCounted = false;
+let subtitleCount = Promise.resolve();
+
+function noteTiming(timing) {
+  timingSamples += 1;
+  if (timingSamples === ESTIMATE_AT_SAMPLE) note(changes.backend(backendFrom(timing), false));
+}
+
+async function resetSubtitleCount() {
+  subtitlesCounted = false;
+  await chrome.storage.session.set({ [SUBTITLES_COUNTED_KEY]: false });
+}
+
+function noteSubtitles() {
+  if (subtitlesCounted) return subtitleCount;
+  subtitleCount = subtitleCount
+    .then(async () => {
+      if ((await chrome.storage.session.get(SUBTITLES_COUNTED_KEY))[SUBTITLES_COUNTED_KEY]) return;
+      await chrome.storage.session.set({ [SUBTITLES_COUNTED_KEY]: true });
+      await note(changes.firstSubtitles);
+    })
+    .catch(() => {});
+  subtitlesCounted = true;
+  return subtitleCount;
+}
+
+async function noteHelperBackend() {
+  const backend = helperBackend(await helperInfo());
+  if (backend) await note(changes.backend(backend, true));
+}
+
+async function startOn(tabId, config, startedAt = Date.now(), fresh = false) {
+  timingSamples = 0;
+  const { url: serverUrl, model: serverModel, viaHelper } = await resolveServer(config);
+  if (viaHelper) {
+    note(changes.helperReplied);
+    if (fresh) noteHelperBackend().catch(() => {});
+  }
   config.serverUrl = serverUrl;
 
   await ensureContentScript(tabId);
@@ -130,7 +193,11 @@ async function startOn(tabId, config, startedAt = Date.now()) {
   if (mode === MODE.LOOKAHEAD) {
     lookahead = new LookaheadSession(tabId, config, {
       onLanguage: announceLanguage,
-      onTiming: (timing) => setState({ timing }),
+      onTiming: (timing) => {
+        noteTiming(timing);
+        return setState({ timing });
+      },
+      onCues: noteSubtitles,
       onError: recordError,
     });
     await lookahead.start(info);
@@ -151,6 +218,7 @@ async function startOn(tabId, config, startedAt = Date.now()) {
     delayed: false,
     error: null,
   });
+  note(changes.running(mode));
 }
 
 async function recordSession(durationMs) {
@@ -217,7 +285,7 @@ async function forwardTranslateTo(translateTo) {
 }
 
 async function relayStatus(msg) {
-  if (msg.error) recordError('live transcription', msg.error);
+  if (msg.error) recordError(SOURCE.LIVE, msg.error);
   const { tabId } = await setState({ lag: msg.lag, delayed: msg.delayed, error: msg.error });
   return sendToTab(tabId, { type: 'status', lag: msg.lag, delayed: msg.delayed, error: msg.error });
 }
@@ -236,6 +304,7 @@ async function handle(msg, sender) {
   const fromTab = sender.tab?.id;
   switch (msg.type) {
     case 'start':
+      note(changes.started);
       return start(msg.tabId);
     case 'stop':
       return requestStop();
@@ -254,6 +323,7 @@ async function handle(msg, sender) {
       return announceLanguage(msg.language);
 
     case 'timing':
+      noteTiming(msg.timing);
       await setState({ timing: msg.timing });
       return;
 
@@ -261,8 +331,10 @@ async function handle(msg, sender) {
       return forwardTranslateTo(msg.translateTo);
 
     case 'caption': {
+      const counting = noteSubtitles();
       const { tabId } = await getState();
-      return sendToTab(tabId, { type: 'caption', text: msg.text, src: msg.src });
+      await sendToTab(tabId, { type: 'caption', text: msg.text, src: msg.src });
+      return counting;
     }
     case 'status':
       return relayStatus(msg);
@@ -272,6 +344,11 @@ async function handle(msg, sender) {
     case 'scout-audio':
     case 'show-scout':
       return routeLookahead(msg, fromTab);
+    case 'helper-status': {
+      if (msg.state !== HELPER.CONNECTED) return note(changes.helperFailed(helperStatusCode(msg.state, msg.error)));
+      const backend = helperBackend(msg);
+      return Promise.all([note(changes.helperReplied), backend && note(changes.backend(backend, false))]);
+    }
     case 'report-error':
       recordError(msg.source, msg.message);
       return;
@@ -328,7 +405,8 @@ async function closeStrayLookaheadTabs() {
 async function setUninstallPage() {
   const { version, homepage_url: homepage } = chrome.runtime.getManifest();
   const { os } = await chrome.runtime.getPlatformInfo();
-  await chrome.runtime.setUninstallURL(uninstallUrl(homepage, uiLocale(), { version, os }));
+  const diagnostics = diagnosticParams((await loadDiagnostics()) ?? (await seedNow()), browserVersion(self.navigator));
+  await chrome.runtime.setUninstallURL(uninstallUrl(homepage, uiLocale(), { version, os, ...diagnostics }));
 }
 
 function onBrowserReady() {

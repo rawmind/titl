@@ -2,6 +2,7 @@ import { execFileSync } from 'node:child_process';
 import { cpSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { DIAGNOSTIC_PARAMS } from '../src/diagnostic-params.js';
 
 export const SITE = 'https://rawmind.github.io/titl/';
 const REPO = 'https://github.com/rawmind/titl';
@@ -172,6 +173,7 @@ export function renderUninstalled(template, lang, strings, form = FEEDBACK_FORM)
     formDetails: escapeAttr(form.details),
     formVersion: escapeAttr(form.version),
     formOs: escapeAttr(form.os),
+    diagnosticParams: DIAGNOSTIC_PARAMS.join(' '),
     formLang: escapeAttr(form.lang),
     slug: lang.slug,
     reasons: UNINSTALL_REASONS.map(

@@ -121,7 +121,7 @@
   "unDetails": "Bạn muốn nói thêm điều gì không? (không bắt buộc)",
   "unDetailsOther": "Chuyện gì đã xảy ra? Vài lời của bạn giúp chúng tôi khắc phục. (không bắt buộc)",
   "unPrivacy": "Chúng tôi không hỏi tên hay email của bạn. Câu trả lời được lưu trong Google Biểu mẫu, vì vậy vui lòng không ghi thông tin cá nhân.",
-  "unShared": "Phiên bản Titl, hệ điều hành và ngôn ngữ trình duyệt của bạn được gửi kèm câu trả lời.",
+  "unShared": "Cùng với câu trả lời, phiên bản Titl, hệ điều hành, ngôn ngữ trình duyệt và các chi tiết kỹ thuật sau sẽ được gửi đi: Titl có kết nối được với ứng dụng trợ giúp hay không, số lần bật phụ đề và số lần phụ đề xuất hiện, loại lỗi gần nhất (khi khởi động, trong lúc hiện phụ đề và khi dịch) và mã thoát của whisper-server, việc chuyển giọng nói thành văn bản chạy trên GPU hay CPU, chế độ dùng gần nhất, phiên bản trình duyệt và phiên bản Titl bắt đầu ghi các chi tiết này.",
   "unSend": "Gửi",
   "unThanks": "Cảm ơn bạn! Câu trả lời của bạn giúp Titl tốt hơn.",
   "unFailed": "Không gửi được câu trả lời. Vui lòng thử lại.",

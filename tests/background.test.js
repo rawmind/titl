@@ -50,6 +50,8 @@ globalThis.chrome = {
 
 globalThis.self = { addEventListener: () => {} };
 await import('../src/background.js');
+const { diagnosticsSettled } = await import('../src/diagnostics.js');
+const { HELPER } = await import('../src/helper.js');
 
 const send = (msg) =>
   new Promise((resolve) => {
@@ -85,12 +87,105 @@ test('several stops at once still count the session once', async () => {
   assert.equal((await stopAfter({}, 3)).sessions, 1);
 });
 
-test('the uninstall page is set on install, update and browser start', async () => {
+const URL_BASE = 'https://example.test/titl/ru/uninstalled/#version=1.2.3&os=win&lang=ru';
+
+async function uninstallUrlsAfter(fn) {
+  await diagnosticsSettled();
+  uninstallUrls.length = 0;
+  await fn();
+  await diagnosticsSettled();
+  return uninstallUrls;
+}
+
+test('the uninstall page is set on install, update and browser start, starting from what Titl already knows', async () => {
   for (const list of [listeners.installed, listeners.startup]) {
-    uninstallUrls.length = 0;
-    for (const fn of list) await fn({ reason: 'update' });
-    assert.deepEqual(uninstallUrls, ['https://example.test/titl/ru/uninstalled/#version=1.2.3&os=win&lang=ru']);
+    areas.local = {};
+    assert.deepEqual(await uninstallUrlsAfter(async () => { for (const fn of list) await fn({ reason: 'update' }); }), [`${URL_BASE}&since=1.2.3&start=none&error=none`]);
   }
+  areas.local = { [RATING_KEY]: { sessions: 7 } };
+  assert.deepEqual(await uninstallUrlsAfter(async () => { for (const fn of listeners.startup) await fn(); }), [`${URL_BASE}&since=1.2.3&helper=yes&start=none&error=none`]);
+});
+
+function mockHelper(answer) {
+  const onMessage = [];
+  const onDisconnect = [];
+  const asked = [];
+  chrome.runtime.connectNative = () => ({
+    onMessage: { addListener: (fn) => onMessage.push(fn), removeListener: (fn) => onMessage.splice(onMessage.indexOf(fn), 1) },
+    onDisconnect: { addListener: (fn) => onDisconnect.push(fn), removeListener: (fn) => onDisconnect.splice(onDisconnect.indexOf(fn), 1) },
+    postMessage: (m) => {
+      asked.push(m.cmd);
+      queueMicrotask(() => [...onMessage].forEach((fn) => fn(answer(m.cmd))));
+    },
+  });
+  return {
+    asked,
+    close: () => {
+      [...onDisconnect].forEach((fn) => fn());
+      delete chrome.runtime.connectNative;
+    },
+  };
+}
+
+test('a helper that answers with a whisper-server crash counts as reached, with the code and exit code only', async () => {
+  areas.local = { settings: { autoStartServer: true } };
+  areas.session.state = { tabId: null, status: 'idle' };
+  globalThis.fetch = async () => {
+    throw new Error('down');
+  };
+  const helper = mockHelper(() => ({ status: 'error', error: 'whisper-server exited (exit code: 0xc0000135); see C:\\Users\\Ana\\titl\\server.log' }));
+  const urls = await uninstallUrlsAfter(() => send({ type: 'start', tabId: 1 }));
+  assert.equal(urls.at(-1), `${URL_BASE}&since=1.2.3&helper=yes&starts=1&start=whisper-start-failed&error=none&exit=0xc0000135`);
+  assert.doesNotMatch(urls.join(' '), /Ana|server\.log|Users/);
+  helper.close();
+});
+
+test('after the helper starts whisper, its own GPU answer is read over the open connection and wins over the welcome page guess', async () => {
+  areas.local = { settings: { autoStartServer: true }, diagnostics: { since: '1.2.3', backend: 'cpu', backendExact: false } };
+  areas.session.state = { tabId: null, status: 'idle' };
+  const helper = mockHelper((cmd) => (cmd === 'info' ? { status: 'info', gpu: true } : { status: 'ready', port: 12345 }));
+  const { sendMessage } = chrome.runtime;
+  chrome.runtime.sendMessage = async () => ({ ok: true });
+  await uninstallUrlsAfter(() => send({ type: 'start', tabId: 1 }));
+  for (let i = 0; i < 50 && !areas.local.diagnostics.backendExact; i++) await diagnosticsSettled().then(() => Promise.resolve());
+  assert.deepEqual(helper.asked, ['start', 'info']);
+  assert.deepEqual([areas.local.diagnostics.backend, areas.local.diagnostics.backendExact, areas.local.diagnostics.helper], ['gpu', true, 'yes']);
+  helper.close();
+  chrome.runtime.sendMessage = sendMessage;
+});
+
+test('the welcome page check records the helper, its GPU guess, or the kind of failure', async () => {
+  areas.local = {};
+  await uninstallUrlsAfter(() => send({ type: 'helper-status', state: HELPER.MISSING }));
+  assert.equal(areas.local.diagnostics.helper, 'no');
+  assert.equal(areas.local.diagnostics.startError, 'helper-missing');
+  await uninstallUrlsAfter(() => send({ type: 'helper-status', state: HELPER.BROKEN, error: 'Failed to start native messaging host.' }));
+  assert.equal(areas.local.diagnostics.startError, 'helper-launch-failed');
+  await uninstallUrlsAfter(() => send({ type: 'helper-status', state: HELPER.CONNECTED, gpu: false }));
+  assert.equal(areas.local.diagnostics.helper, 'yes');
+  assert.equal(areas.local.diagnostics.backend, 'cpu');
+  assert.equal(areas.local.diagnostics.backendExact, false);
+  assert.equal(areas.local.diagnostics.startError, 'none');
+});
+
+test('subtitles count once per session, at the first caption, and clear the last error; a translation failure lasts for its session', async () => {
+  serveWhisper();
+  assert.equal(areas.local.settings.autoStartServer, false);
+  areas.local.diagnostics = { since: '1.2.3', error: 'whisper-failed', translationError: 'model-api-failed' };
+  areas.session.state = { tabId: null, status: 'idle' };
+  await send({ type: 'start', tabId: 1 });
+  await diagnosticsSettled();
+  assert.equal(areas.local.diagnostics.translationError, 'none');
+  await send({ type: 'report-error', source: 'translation', message: 'Unable to create translator' });
+  await Promise.all([send({ type: 'caption', text: 'a' }), send({ type: 'caption', text: 'b' })]);
+  await send({ type: 'restart' });
+  await send({ type: 'caption', text: 'c' });
+  await diagnosticsSettled();
+  assert.equal(areas.local.diagnostics.shown, 1);
+  assert.equal(areas.local.diagnostics.starts, 1);
+  assert.equal(areas.local.diagnostics.error, 'none');
+  assert.equal(areas.local.diagnostics.translationError, 'translator-unavailable');
+  assert.equal(areas.local.diagnostics.mode, MODE.LIVE);
 });
 
 test('the welcome page opens after a new install, not after an update', async () => {

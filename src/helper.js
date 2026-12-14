@@ -29,7 +29,7 @@ export function helperStatus(timeoutMs = STATUS_TIMEOUT_MS) {
       port.disconnect();
       resolve(status);
     }
-    port.onMessage.addListener(() => finish({ state: HELPER.CONNECTED }));
+    port.onMessage.addListener((info) => finish({ state: HELPER.CONNECTED, info }));
     port.onDisconnect.addListener(() => finish(helperFailure(chrome.runtime.lastError?.message ?? '')));
     port.postMessage({ cmd: 'info' });
   });

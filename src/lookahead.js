@@ -4,6 +4,7 @@ import { Pace, SAMPLE_RATE, transcribe } from './whisper.js';
 import { Transcript, applyScript, cleanText, splitCue, translationSource } from './text.js';
 import { LanguageLock } from './detect.js';
 import { SERBIAN, scriptFor } from './settings.js';
+import { SOURCE } from './diagnostics.js';
 
 const TAIL_SEC = 1;
 
@@ -158,7 +159,7 @@ function decodeInt16Base64(data) {
 }
 
 export class LookaheadSession {
-  constructor(mainTabId, config, { onLanguage = () => {}, onTiming = () => {}, onError = () => {} } = {}) {
+  constructor(mainTabId, config, { onLanguage = () => {}, onTiming = () => {}, onError = () => {}, onCues = () => {} } = {}) {
     this.mainTabId = mainTabId;
     this.config = config;
     this.scoutTabId = null;
@@ -170,6 +171,7 @@ export class LookaheadSession {
     this.focusReturned = false;
     this.stopped = false;
     this.onError = onError;
+    this.onCues = onCues;
     this.captureError = null;
     this.scoutAd = false;
     this.scoutAdSentAt = 0;
@@ -189,7 +191,7 @@ export class LookaheadSession {
       onCues: (cues, from, to) => this.emit(cues, from, to),
       onLanguage,
       onError: (err) => {
-        this.onError('whisper request', err);
+        this.onError(SOURCE.WHISPER_REQUEST, err);
         this.toMain({ type: 'status', error: err.message });
       },
     });
@@ -345,7 +347,7 @@ export class LookaheadSession {
   onScoutState(state) {
     this.scout = state;
     const captureError = state.capture?.error ?? null;
-    if (captureError && captureError !== this.captureError) this.onError('scout capture', captureError);
+    if (captureError && captureError !== this.captureError) this.onError(SOURCE.SCOUT_CAPTURE, captureError);
     this.captureError = captureError;
     const ad = state.ad && state.videoId === this.videoId;
     const skippable = ad && state.skippable;
@@ -393,6 +395,7 @@ export class LookaheadSession {
   emit(cues, from, to) {
     this.coverage.add(from, to);
     this.stats.cues += cues.length;
+    if (cues.length) this.onCues();
     this.toMain({ type: 'cues', videoId: this.videoId, cues, coverage: this.coverage.ranges });
     this.toMain({ type: 'status', error: null });
   }
