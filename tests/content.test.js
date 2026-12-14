@@ -47,7 +47,9 @@ test('with translation on, the next video also waits for its translations', asyn
   cues(page, B);
   page.tick();
   assert.equal(page.video.paused, true);
-  assert.ok(page.sent.some((m) => m.type === 'llm-translate'));
+  const requests = page.sent.filter((m) => m.type === 'llm-translate');
+  assert.ok(requests.length > 0);
+  assert.ok(requests.every((m) => !('after' in m)));
 });
 
 test('a check while the next video is still loading does not use up the wait', async () => {

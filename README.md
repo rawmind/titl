@@ -51,7 +51,7 @@ Most live-caption tools show each line **after** it's spoken, upload your audio 
 
 ### 🌍 Translation, built in
 - **On-device** translation with Chrome's built-in translator into ~36 languages, sorted by name
-- Or a **local LLM** (llama-server, Ollama, LM Studio) that reads the surrounding lines for context
+- Or a **local LLM** (llama-server, Ollama, LM Studio) that reads the previous lines for context
 - Original and translation shown together, or just the translation
 - **Blur the translation** to practise listening: **V** (any keyboard layout) or a click reveals it
 
@@ -281,7 +281,7 @@ Choose **Options → Translate to**, then click **Download translation model** o
 
 ### Local LLM
 
-A local model translates each line together with the 4 lines before it (and their translations) and, in lookahead mode, the 2 lines after it. That fixes most of what goes wrong when a sentence is split across lines or a word is misheard, keeps names and terms consistent, and translates Serbian as Serbian, not Croatian. It needs more memory than Chrome's translator, and you start the model server yourself.
+A local model translates each line together with the 4 lines before it (and their translations). That fixes most of what goes wrong when a sentence is split across lines or a word is misheard, keeps names and terms consistent, and translates Serbian as Serbian, not Croatian. It needs more memory than Chrome's translator, and you start the model server yourself.
 
 1. Start an OpenAI-compatible server on this computer, for example [llama.cpp](https://github.com/ggml-org/llama.cpp) (`brew install llama.cpp`):
 
