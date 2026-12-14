@@ -121,7 +121,7 @@
   "unDetails": "Anything else you'd like to tell us? (optional)",
   "unDetailsOther": "What happened? A few words help us fix it. (optional)",
   "unPrivacy": "We don't ask for your name or email. Your answer is stored in Google Forms, so please leave out personal details.",
-  "unShared": "Titl's version, your operating system and your browser's language are sent with your answer.",
+  "unShared": "Titl's version, your operating system, your browser's language and these technical details are sent with your answer: whether Titl reached the helper, how many times subtitles were started and how many times they appeared, the types of its most recent errors (starting, during subtitles and in translation) and whisper-server's exit code, whether transcription ran on the GPU or CPU, the last mode used, your browser's version, and the Titl version these details were first recorded with.",
   "unSend": "Send",
   "unThanks": "Thank you! Your answer helps make Titl better.",
   "unFailed": "Couldn't send your answer. Please try again.",

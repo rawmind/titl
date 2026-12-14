@@ -809,3 +809,12 @@ test('a refused open before a refused return during it also tucks the Titl tab a
   await tick();
   assert.deepEqual(calls, []);
 });
+
+test('made subtitles are reported to the background, empty batches are not', () => {
+  let made = 0;
+  const session = new LookaheadSession(MAIN_TAB, DEFAULTS, { onCues: () => (made += 1) });
+  session.videoId = 'v';
+  session.emit([], 0, 1);
+  session.emit([{ start: 0, end: 1, text: 'a' }], 1, 2);
+  assert.equal(made, 1);
+});

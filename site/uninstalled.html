@@ -28,9 +28,10 @@
         <textarea name="{{formDetails}}" rows="4" maxlength="1000"></textarea>
       </label>
       <input type="hidden" name="{{formVersion}}" data-param="version">
-      <input type="hidden" name="{{formOs}}" data-param="os">
+      <input type="hidden" name="{{formOs}}" data-param="os" data-diagnostics="{{diagnosticParams}}">
       <input type="hidden" name="{{formLang}}" data-param="lang" value="{{slug}}">
       <p class="small">{{unPrivacy}} {{unShared}}</p>
+      <p class="small" id="sent" hidden><code id="sent-system" dir="ltr"></code></p>
       <button class="button primary">{{unSend}}</button>
       <p class="failed" id="failed" role="alert" hidden>{{unFailed}}</p>
     </form>
@@ -44,9 +45,15 @@
     const failed = document.getElementById('failed');
     const button = form.querySelector('button');
     const params = new URLSearchParams(location.hash.slice(1));
+    const clean = (value) => value?.replace(/[^\w.-]/g, '').slice(0, 40);
     for (const input of form.querySelectorAll('[data-param]')) {
-      input.value = params.get(input.dataset.param)?.slice(0, 40) ?? input.value;
+      input.value = clean(params.get(input.dataset.param)) ?? input.value;
     }
+    const system = form.querySelector('[data-diagnostics]');
+    const diagnostics = system.dataset.diagnostics.split(' ').filter((key) => params.has(key)).map((key) => `${key}=${clean(params.get(key))}`);
+    system.value = [system.value, ...diagnostics].filter((part) => part).join(' · ');
+    document.getElementById('sent-system').textContent = system.value;
+    document.getElementById('sent').hidden = diagnostics.length === 0;
     const detailsLabel = document.getElementById('details-label');
     const detailsText = detailsLabel.textContent;
     const updateDetails = () => {

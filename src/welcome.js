@@ -49,7 +49,8 @@ async function check() {
   if (connected || checking || document.hidden) return;
   checking = true;
   try {
-    const { state, error } = await helperStatus();
+    const { state, error, info } = await helperStatus();
+    reportHelperStatus(state, error, info);
     if (state === HELPER.CONNECTED) return showConnected();
     const text = helperText(state, error);
     $('helperCommand').hidden = state !== HELPER.FORBIDDEN;
@@ -57,6 +58,14 @@ async function check() {
   } finally {
     checking = false;
   }
+}
+
+let reportedHelperState = null;
+
+function reportHelperStatus(state, error, info) {
+  if (state === reportedHelperState) return;
+  reportedHelperState = state;
+  chrome.runtime.sendMessage({ target: 'background', type: 'helper-status', state, error, gpu: info?.gpu }).catch(() => {});
 }
 
 async function showPin() {

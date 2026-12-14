@@ -121,7 +121,7 @@
   "unDetails": "Quer nos contar mais alguma coisa? (opcional)",
   "unDetailsOther": "O que aconteceu? Algumas palavras nos ajudam a corrigir. (opcional)",
   "unPrivacy": "Não pedimos seu nome nem seu e-mail. Sua resposta fica salva no Google Forms, então não inclua dados pessoais.",
-  "unShared": "A versão do Titl, o seu sistema operacional e o idioma do navegador são enviados com a resposta.",
+  "unShared": "Com a sua resposta são enviados a versão do Titl, o seu sistema operacional, o idioma do navegador e estes dados técnicos: se o Titl conseguiu se conectar ao assistente, quantas vezes as legendas foram iniciadas e quantas vezes apareceram, os tipos dos últimos erros (ao iniciar, durante as legendas e na tradução) e o código de saída do whisper-server, se a transcrição rodou na GPU ou na CPU, o último modo usado, a versão do navegador e a versão do Titl a partir da qual esses dados são registrados.",
   "unSend": "Enviar",
   "unThanks": "Obrigado! Sua resposta ajuda a melhorar o Titl.",
   "unFailed": "Não foi possível enviar sua resposta. Tente novamente.",

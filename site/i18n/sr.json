@@ -121,7 +121,7 @@
   "unDetails": "Želite li još nešto da nam kažete? (neobavezno)",
   "unDetailsOther": "Šta se desilo? Nekoliko reči će nam pomoći da to popravimo. (neobavezno)",
   "unPrivacy": "Ne tražimo ime ni imejl. Vaš odgovor se čuva u Google obrascima, pa vas molimo da ne unosite lične podatke.",
-  "unShared": "Uz odgovor se šalju verzija Titla, vaš operativni sistem i jezik pregledača.",
+  "unShared": "Uz odgovor se šalju verzija Titla, vaš operativni sistem, jezik pregledača i ovi tehnički podaci: da li se Titl povezao sa pomoćnim programom, koliko puta su titlovi pokrenuti i koliko puta su se pojavili, vrste poslednjih grešaka (pri pokretanju, tokom titlova i u prevodu) i izlazni kod programa whisper-server, da li je prepoznavanje govora radilo na GPU-u ili CPU-u, poslednji korišćeni režim, verzija pregledača i verzija Titla od koje se ovi podaci beleže.",
   "unSend": "Pošalji",
   "unThanks": "Hvala! Vaš odgovor pomaže da Titl bude bolji.",
   "unFailed": "Odgovor nije poslat. Pokušajte ponovo.",

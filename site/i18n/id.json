@@ -121,7 +121,7 @@
   "unDetails": "Ada lagi yang ingin Anda sampaikan? (opsional)",
   "unDetailsOther": "Apa yang terjadi? Beberapa kata membantu kami memperbaikinya. (opsional)",
   "unPrivacy": "Kami tidak meminta nama atau email Anda. Jawaban Anda disimpan di Google Formulir, jadi jangan sertakan data pribadi.",
-  "unShared": "Versi Titl, sistem operasi, dan bahasa browser Anda dikirim bersama jawaban.",
+  "unShared": "Bersama jawaban Anda dikirim versi Titl, sistem operasi, bahasa browser, dan detail teknis berikut: apakah Titl berhasil terhubung ke helper, berapa kali subtitle dimulai dan berapa kali muncul, jenis galat terakhir (saat memulai, selama subtitle, dan saat menerjemahkan) dan kode keluar whisper-server, apakah transkripsi berjalan di GPU atau CPU, mode terakhir yang dipakai, versi browser, dan versi Titl sejak detail ini dicatat.",
   "unSend": "Kirim",
   "unThanks": "Terima kasih! Jawaban Anda membantu Titl menjadi lebih baik.",
   "unFailed": "Jawaban Anda gagal dikirim. Silakan coba lagi.",

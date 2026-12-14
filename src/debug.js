@@ -15,8 +15,8 @@ export function describeTiming(timing) {
   return `${(timing.requestMs / 1000).toFixed(1)} s for ${timing.audioSec.toFixed(1)} s of audio (${ratio.toFixed(2)}× real time)`;
 }
 
-const GPU_MAX_RATIO = 0.2;
-const CPU_MIN_RATIO = 0.5;
+export const GPU_MAX_RATIO = 0.2;
+export const CPU_MIN_RATIO = 0.5;
 
 export function estimateBackend(timing) {
   if (!timing) return 'unknown: start subtitles once, or update the helper for the exact answer';

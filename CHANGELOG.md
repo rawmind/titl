@@ -2,6 +2,11 @@
 
 All notable changes to this project. Versions follow [Semantic Versioning](https://semver.org).
 
+## Unreleased
+
+### Added
+- **Uninstall answers say what went wrong.** Titl keeps a few technical details on your computer, and the uninstall page adds them to the answer if you press **Send**: whether Titl reached the helper, how many times subtitles were started and appeared, the types of the last errors when starting, during subtitles and in translation as fixed codes, whisper-server's exit code, GPU or CPU, the last mode and the browser version. The page shows them before you send. No web addresses, titles, subtitle text, paths or error messages are included.
+
 ## [0.1.32](https://github.com/rawmind/titl/releases/tag/v0.1.32) - 2026-12-11
 
 ### Added
