@@ -1,0 +1,25 @@
+{%- assign lang = site.languages[page.lang] -%}
+<!doctype html>
+<html lang="{{ lang.htmlLang }}" dir="{{ lang.dir }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ include.title | escape }} · Titl</title>
+  <meta name="description" content="{{ include.description | escape }}">
+  <link rel="canonical" href="{{ page.url | absolute_url }}">
+{{ include.alternates }}
+  <link rel="alternate" type="application/atom+xml" title="{{ site.data.strings[page.lang].feedTitle | escape }}" href="{{ lang.home }}blog/feed.xml">
+  <link rel="icon" type="image/png" sizes="32x32" href="{{ site.baseurl }}/icons/icon32.png">
+  <link rel="icon" type="image/svg+xml" href="{{ site.baseurl }}/icons/icon.svg">
+  <meta property="og:type" content="{{ include.og_type }}">
+  <meta property="og:site_name" content="Titl">
+  <meta property="og:title" content="{{ include.title | escape }}">
+  <meta property="og:description" content="{{ include.description | escape }}">
+  <meta property="og:image" content="{{ '/store/screenshot-5-local-llm.png' | absolute_url }}">
+  <meta property="og:url" content="{{ page.url | absolute_url }}">
+  <meta property="og:locale" content="{{ lang.ogLocale }}">
+  <meta name="twitter:card" content="summary_large_image">
+  <script type="application/ld+json">{{ include.json_ld | replace: '<', '\u003c' }}</script>
+  <link rel="stylesheet" href="{{ site.baseurl }}/style.css">
+  <link rel="stylesheet" href="{{ site.baseurl }}/assets/code.css">
+</head>

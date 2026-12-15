@@ -1,0 +1,31 @@
+{%- assign b = site.data.strings[page.lang] -%}
+{%- capture alternates -%}
+{%- for code in site.blog_languages %}
+  <link rel="alternate" hreflang="{{ code }}" href="{{ site.url }}{{ site.languages[code].home }}blog/">
+{%- endfor %}
+  <link rel="alternate" hreflang="x-default" href="{{ site.url }}{{ site.languages.en.home }}blog/">
+{%- endcapture -%}
+{%- capture language_links -%}
+{%- for code in site.blog_languages %}
+          <li><a href="{{ site.languages[code].home }}blog/" hreflang="{{ site.languages[code].htmlLang }}" lang="{{ site.languages[code].htmlLang }}" data-slug="{{ code }}"{% if code == page.lang %} aria-current="page"{% endif %}>{{ site.languages[code].name }}</a></li>
+{%- endfor -%}
+{%- endcapture -%}
+{%- capture json_ld -%}
+{"@context":"https://schema.org","@type":"Blog","name":{{ b.feedTitle | jsonify }},"description":{{ b.blogDesc | jsonify }},"inLanguage":"{{ site.languages[page.lang].htmlLang }}","url":"{{ page.url | absolute_url }}"}
+{%- endcapture -%}
+{% include head.html title=b.blogTitle description=b.blogDesc og_type="website" alternates=alternates json_ld=json_ld %}
+{% include header.html language_links=language_links %}
+
+  <main class="post">
+    <h1>{{ b.blogHeading }}</h1>
+    <ul class="post-list">
+{%- assign posts = site.posts | where: "lang", page.lang -%}
+{%- for post in posts %}
+      <li>
+        <time datetime="{{ post.date | date: '%Y-%m-%d' }}">{{ post.date | date: b.dateFormat }}</time> · <span>{% include reading-time.html content=post.content %}</span>
+        <h2><a href="{{ post.url | relative_url }}">{{ post.title }}</a></h2>
+        <p>{{ post.description }}</p>
+      </li>
+{%- endfor %}
+    </ul>
+{% include footer.html %}

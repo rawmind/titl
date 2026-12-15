@@ -1,0 +1,20 @@
+{%- assign lang = site.languages[page.lang] -%}
+{%- assign t = site.site_strings[page.lang] -%}
+<body>
+  <header class="nav">
+    <a class="brand" href="{{ lang.home }}">
+      <img src="{{ site.baseurl }}/icons/icon48.png" width="32" height="32" alt="">
+      <span>Titl</span>
+    </a>
+    <nav>
+      <a href="{{ lang.home }}blog/">{{ site.data.strings[page.lang].navBlog }}</a>
+      <a href="{{ lang.home }}#install">{{ t.navInstall }}</a>
+      <a href="{{ site.links.github }}" data-track="github_click" data-place="nav">★ GitHub</a>
+      <details class="lang">
+        <summary aria-label="{{ t.language | escape }}: {{ lang.name }}"><span aria-hidden="true">🌐</span> {{ lang.name }}</summary>
+        <ul>
+{{ include.language_links }}
+        </ul>
+      </details>
+    </nav>
+  </header>

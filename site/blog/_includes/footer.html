@@ -1,0 +1,83 @@
+{%- assign lang = site.languages[page.lang] -%}
+{%- assign t = site.site_strings[page.lang] -%}
+    <section class="star-cta">
+      <p>{{ site.data.strings[page.lang].postCta }}</p>
+      <div class="cta-row">
+        <a class="button primary" href="{{ site.links.store }}" data-track="store_click" data-place="blog"><span class="num" aria-hidden="true">1</span> {{ t.ctaAdd }}</a>
+        <a class="button" href="{{ lang.home }}#install" data-track="helper_cta_click" data-place="blog"><span class="num" aria-hidden="true">2</span> {{ t.ctaHelper }}</a>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <p>
+      <a href="{{ site.links.github }}" data-track="github_click" data-place="footer">GitHub</a> ·
+      <a href="{{ site.links.changelog }}">{{ t.changelogLabel }}</a> ·
+      <a href="{{ site.links.privacy }}">{{ t.privacyLabel }}</a> ·
+      <a href="{{ site.links.kofi }}" data-track="kofi_click" data-place="footer"><span class="heart">♥</span> {{ t.support }}</a> ·
+      <button type="button" class="link" id="cookie-settings">{{ t.cookieSettings }}</button>
+    </p>
+    <p class="small">{{ t.footerFree }}</p>
+  </footer>
+
+  <div class="consent" id="consent" role="region" aria-label="{{ t.cookieSettings | escape }}" hidden>
+    <p>{{ t.consentText }}</p>
+    <div class="consent-actions">
+      <button type="button" class="button primary" data-consent="yes">{{ t.consentAccept }}</button>
+      <button type="button" class="button" data-consent="no">{{ t.consentDecline }}</button>
+    </div>
+  </div>
+
+  <script>
+    const GA_ID = '{{ site.ga_id }}';
+    const CONSENT_KEY = 'titl-consent';
+    const banner = document.getElementById('consent');
+    const readConsent = () => {
+      try {
+        return localStorage.getItem(CONSENT_KEY);
+      } catch {
+        return null;
+      }
+    };
+    const loadAnalytics = () => {
+      if (window.gtag) return;
+      window.dataLayer = window.dataLayer || [];
+      window.gtag = function gtag() {
+        window.dataLayer.push(arguments);
+      };
+      window.gtag('js', new Date());
+      window.gtag('config', GA_ID);
+      const script = document.createElement('script');
+      script.async = true;
+      script.src = `https://www.googletagmanager.com/gtag/js?id=${GA_ID}`;
+      document.head.append(script);
+    };
+    for (const button of banner.querySelectorAll('[data-consent]')) {
+      button.addEventListener('click', () => {
+        try {
+          localStorage.setItem(CONSENT_KEY, button.dataset.consent);
+        } catch {}
+        banner.hidden = true;
+        if (button.dataset.consent === 'yes') loadAnalytics();
+        else if (window.gtag) location.reload();
+      });
+    }
+    document.getElementById('cookie-settings').addEventListener('click', () => {
+      banner.hidden = false;
+    });
+    if (readConsent() === 'yes') loadAnalytics();
+    else if (readConsent() !== 'no') banner.hidden = false;
+    for (const link of document.querySelectorAll('.lang a')) {
+      link.addEventListener('click', () => {
+        try {
+          localStorage.setItem('titl-lang', link.dataset.slug);
+        } catch {}
+      });
+    }
+    document.addEventListener('click', (e) => {
+      const link = e.target.closest('[data-track]');
+      if (link && window.gtag) window.gtag('event', link.dataset.track, { placement: link.dataset.place });
+    });
+  </script>
+</body>
+</html>

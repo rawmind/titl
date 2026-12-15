@@ -1,0 +1,42 @@
+title: Titl
+timezone: UTC
+markdown: kramdown
+kramdown:
+  input: GFM
+  syntax_highlighter: rouge
+exclude:
+  - Gemfile
+  - Gemfile.lock
+  - vendor
+defaults:
+  - scope:
+      path: ""
+    values:
+      layout: post
+  - scope:
+      path: en
+    values:
+      lang: en
+  - scope:
+      path: en
+      type: posts
+    values:
+      permalink: /blog/:title/
+  - scope:
+      path: ru
+    values:
+      lang: ru
+  - scope:
+      path: ru
+      type: posts
+    values:
+      permalink: /ru/blog/:title/
+  - scope:
+      path: sr
+    values:
+      lang: sr
+  - scope:
+      path: sr
+      type: posts
+    values:
+      permalink: /sr/blog/:title/

@@ -1,0 +1,23 @@
+{%- assign b = site.data.strings[page.lang] -%}
+{%- assign posts = site.posts | where: "lang", page.lang -%}
+{%- assign blog_url = site.languages[page.lang].home | append: "blog/" -%}
+<?xml version="1.0" encoding="utf-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom" xml:lang="{{ site.languages[page.lang].htmlLang }}">
+  <title>{{ b.feedTitle | xml_escape }}</title>
+  <subtitle>{{ b.blogDesc | xml_escape }}</subtitle>
+  <id>{{ site.url }}{{ blog_url }}</id>
+  <link href="{{ site.url }}{{ blog_url }}"/>
+  <link rel="self" href="{{ page.url | absolute_url }}"/>
+  <updated>{{ posts.first.date | date_to_xmlschema }}</updated>
+  <author><name>Titl</name></author>
+{%- for post in posts %}
+  <entry>
+    <title>{{ post.title | xml_escape }}</title>
+    <id>{{ post.url | absolute_url }}</id>
+    <link href="{{ post.url | absolute_url }}"/>
+    <published>{{ post.date | date_to_xmlschema }}</published>
+    <updated>{{ post.date | date_to_xmlschema }}</updated>
+    <summary>{{ post.description | xml_escape }}</summary>
+  </entry>
+{%- endfor %}
+</feed>

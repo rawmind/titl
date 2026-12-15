@@ -4,7 +4,7 @@ import { createHash } from 'node:crypto';
 import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { FAQ, FEEDBACK_FORM, INDEXNOW_KEY, LANGUAGES, UNINSTALL_REASONS, build, loadStrings, render, renderUninstalled } from '../site/build.mjs';
+import { FAQ, FEEDBACK_FORM, INDEXNOW_KEY, LANGUAGES, LLM_POST, UNINSTALL_REASONS, blogConfig, blogLanguages, blogUrl, build, loadBlogStrings, loadPosts, loadStrings, postUrl, render, renderUninstalled, siteUrls } from '../site/build.mjs';
 import { uninstallUrl } from '../src/site.js';
 import { submission } from '../site/indexnow.mjs';
 
@@ -210,13 +210,14 @@ test('IndexNow key file is served and every language page is submitted', () => {
   }
 });
 
-test('sitemap gives every language page a lastmod date', () => {
+test('sitemap gives every page a lastmod date', () => {
   const out = mkdtempSync(join(tmpdir(), 'titl-sitemap-'));
   try {
     build(out);
     const sitemap = readFileSync(join(out, 'sitemap.xml'), 'utf8');
     const entries = [...sitemap.matchAll(/<url><loc>([^<]+)<\/loc><lastmod>(\d{4}-\d{2}-\d{2})<\/lastmod><\/url>/g)];
-    assert.equal(entries.length, LANGUAGES.length);
+    assert.equal(entries.length, siteUrls().length);
+    assert.ok(entries.length > LANGUAGES.length);
     for (const [, , date] of entries) assert.ok(!Number.isNaN(Date.parse(date)) && date <= new Date().toISOString().slice(0, 10), date);
   } finally {
     rmSync(out, { recursive: true, force: true });
@@ -263,4 +264,53 @@ test('uninstall answers go to a Google Form', () => {
   const { action: _action, ...fields } = FEEDBACK_FORM;
   for (const entry of Object.values(fields)) assert.match(entry, /^entry\.\d+$/);
   assert.equal(new Set(Object.values(fields)).size, 5);
+});
+
+const posts = loadPosts();
+const blogStrings = loadBlogStrings();
+
+test('every post has a date, title, search title and description within limits, in languages the site has', () => {
+  assert.ok(posts.length > 0);
+  for (const post of posts) {
+    const id = `${post.lang}/${post.slug}`;
+    assert.ok(LANGUAGES.some((l) => l.slug === post.lang), id);
+    assert.ok(post.lang in blogStrings, `${post.lang} needs blog strings`);
+    assert.ok(!Number.isNaN(Date.parse(post.date)), id);
+    assert.ok(post.title, id);
+    assert.ok([...`${post.seo_title} · Titl`].length <= 65, `${id} search title`);
+    assert.ok([...post.description].length <= 160, `${id} description`);
+    assert.ok(posts.some((p) => p.lang === 'en' && p.slug === post.slug), `${id} needs an English version`);
+  }
+});
+
+test('blog strings have the same keys in every language', () => {
+  for (const [slug, table] of Object.entries(blogStrings)) {
+    assert.deepEqual(Object.keys(table).sort(), Object.keys(blogStrings.en).sort(), slug);
+  }
+});
+
+test('blog config gives Jekyll every blog language with resolved site strings', () => {
+  const config = blogConfig(strings, posts);
+  assert.equal(config.url + config.baseurl + '/', SITE);
+  assert.deepEqual(config.blog_languages, blogLanguages(posts).map((l) => l.slug));
+  for (const slug of config.blog_languages) {
+    assert.equal(config.url + config.languages[slug].home, slug === 'en' ? SITE : `${SITE}${slug}/`);
+    for (const value of Object.values(config.site_strings[slug])) assert.doesNotMatch(value, /\{\w+\}/, slug);
+  }
+});
+
+test('the sitemap lists every blog index and post', () => {
+  const urls = new Set(siteUrls(posts).map(({ url }) => url));
+  for (const lang of blogLanguages(posts)) assert.ok(urls.has(blogUrl(lang.slug)), lang.slug);
+  for (const post of posts) assert.ok(urls.has(postUrl(post.lang, post.slug)), `${post.lang}/${post.slug}`);
+});
+
+test('home pages link the local LLM post in their language, or the README without one', () => {
+  for (const lang of LANGUAGES) {
+    const html = render(template, lang, strings[lang.slug]);
+    const own = posts.some((p) => p.lang === lang.slug && p.slug === LLM_POST);
+    const expected = own ? postUrl(lang.slug, LLM_POST) : 'https://github.com/rawmind/titl#local-llm';
+    assert.ok(html.includes(`href="${expected}"`), lang.slug);
+    assert.equal(html.includes('href="blog/"'), blogLanguages(posts).includes(lang), lang.slug);
+  }
 });
