@@ -10,7 +10,7 @@ export function chatUrl(base) {
   return url.href;
 }
 
-export function buildMessages({ text, before = [], after = [], source, target }) {
+export function buildMessages({ text, before = [], source, target }) {
   const from = source && source !== AUTO ? languageName(source) : null;
   const to = languageName(target);
   const system = [
@@ -25,10 +25,6 @@ export function buildMessages({ text, before = [], after = [], source, target })
     for (const line of before) lines.push(line.translation ? `- ${line.text} => ${line.translation}` : `- ${line.text}`);
   }
   lines.push('Current line (translate this):', text);
-  if (after.length) {
-    lines.push('Next lines (context only):');
-    for (const line of after) lines.push(`- ${line}`);
-  }
   return [
     { role: 'system', content: system },
     { role: 'user', content: lines.join('\n') },
@@ -46,10 +42,10 @@ export function cleanTranslation(content) {
   return text;
 }
 
-export async function translateWithLlm(config, { text, before, after }) {
+export async function translateWithLlm(config, { text, before }) {
   if (!isLocalUrl(config.llmUrl)) throw new Error('Model API URL must be http://127.0.0.1 or http://localhost');
   const url = chatUrl(config.llmUrl);
-  const request = { text, before, after, source: config.language, target: config.translateTo };
+  const request = { text, before, source: config.language, target: config.translateTo };
   const body = {
     messages: buildMessages(request),
     temperature: 0.2,

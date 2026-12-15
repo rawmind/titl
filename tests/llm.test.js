@@ -9,11 +9,10 @@ test('chat URL accepts a server root, a /v1 base or the full endpoint', () => {
   assert.equal(chatUrl('http://localhost:1234/v1/chat/completions'), 'http://localhost:1234/v1/chat/completions');
 });
 
-test('prompt names both languages and carries the surrounding lines', () => {
+test('prompt names both languages and carries the previous lines', () => {
   const [system, user] = buildMessages({
     text: 'da je ovo veoma važno',
     before: [{ text: 'Mislim', translation: 'I think' }, { text: 'Dobro veče', translation: '' }],
-    after: ['za našu ekonomiju.'],
     source: SERBIAN,
     target: 'en',
   });
@@ -26,8 +25,6 @@ test('prompt names both languages and carries the surrounding lines', () => {
       '- Dobro veče',
       'Current line (translate this):',
       'da je ovo veoma važno',
-      'Next lines (context only):',
-      '- za našu ekonomiju.',
     ].join('\n'),
   );
 });

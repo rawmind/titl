@@ -2,6 +2,11 @@
 
 All notable changes to this project. Versions follow [Semantic Versioning](https://semver.org).
 
+## Unreleased
+
+### Fixed
+- **Local LLM translation no longer shows words before they are spoken.** In lookahead mode Titl sent the model the next 2 lines as context, and models often translated them into the current line, then repeated or dropped them on the next one. Titl now sends only the previous lines. On 3,968 Serbian lines, the share that ran ahead fell from 14–25% to the 3–4% measurement floor for English, and translation got 15–25% faster.
+
 ## [0.1.33](https://github.com/rawmind/titl/releases/tag/v0.1.33) - 2026-12-14
 
 ### Added

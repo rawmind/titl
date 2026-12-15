@@ -9,7 +9,6 @@
   const REPORT_MS = 500;
   const TRANSLATOR_SOURCE_FALLBACK = { sr: 'hr', bs: 'hr' };
   const LLM_CONTEXT_BEFORE = 4;
-  const LLM_CONTEXT_AFTER = 2;
   const CHROME_TRANSLATE_TIMEOUT_MS = 10000;
   const TRANSLATOR_INSTALL_TIMEOUT_MS = 60000;
   const TRANSLATOR_SETTING_UP = /Unable to create translator|service count exceeded/i;
@@ -426,7 +425,6 @@
     if (i < 0) return {};
     return {
       before: cues.slice(Math.max(0, i - LLM_CONTEXT_BEFORE), i).map((c) => ({ text: c.src ?? c.text, translation: c.translation || '' })),
-      after: cues.slice(i + 1, i + 1 + LLM_CONTEXT_AFTER).map((c) => c.src ?? c.text),
     };
   }
 
