@@ -1,4 +1,4 @@
-import { INDEXNOW_KEY, LANGUAGES, SITE, urlFor } from './build.mjs';
+import { INDEXNOW_KEY, SITE, siteUrls } from './build.mjs';
 
 export const ENDPOINT = 'https://api.indexnow.org/indexnow';
 
@@ -6,7 +6,7 @@ export const submission = () => ({
   host: new URL(SITE).host,
   key: INDEXNOW_KEY,
   keyLocation: `${SITE}${INDEXNOW_KEY}.txt`,
-  urlList: LANGUAGES.map((l) => urlFor(l.slug)),
+  urlList: siteUrls().map(({ url }) => url),
 });
 
 export async function submit() {

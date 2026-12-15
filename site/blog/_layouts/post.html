@@ -1,0 +1,31 @@
+{%- assign versions = site.posts | where: "slug", page.slug -%}
+{%- capture alternates -%}
+{%- for v in versions %}
+  <link rel="alternate" hreflang="{{ v.lang }}" href="{{ v.url | absolute_url }}">
+{%- endfor -%}
+{%- assign en = versions | where: "lang", "en" | first | default: versions.first %}
+  <link rel="alternate" hreflang="x-default" href="{{ en.url | absolute_url }}">
+{%- endcapture -%}
+{%- capture language_links -%}
+{%- for code in site.blog_languages -%}
+{%- assign v = versions | where: "lang", code | first -%}
+{%- if v %}
+          <li><a href="{{ v.url | relative_url }}" hreflang="{{ site.languages[code].htmlLang }}" lang="{{ site.languages[code].htmlLang }}" data-slug="{{ code }}"{% if code == page.lang %} aria-current="page"{% endif %}>{{ site.languages[code].name }}</a></li>
+{%- endif -%}
+{%- endfor -%}
+{%- endcapture -%}
+{%- assign blog_url = site.languages[page.lang].home | append: "blog/" -%}
+{%- capture json_ld -%}
+{"@context":"https://schema.org","@type":"BlogPosting","headline":{{ page.title | jsonify }},"description":{{ page.description | jsonify }},"datePublished":"{{ page.date | date: '%Y-%m-%d' }}","dateModified":"{{ page.last_modified_at | default: page.date | date: '%Y-%m-%d' }}","inLanguage":"{{ site.languages[page.lang].htmlLang }}","url":"{{ page.url | absolute_url }}","isPartOf":{"@type":"Blog","name":{{ site.data.strings[page.lang].feedTitle | jsonify }},"url":"{{ site.url }}{{ blog_url }}"}}
+{%- endcapture -%}
+{%- assign seo_title = page.seo_title | default: page.title -%}
+{% include head.html title=seo_title description=page.description og_type="article" alternates=alternates json_ld=json_ld %}
+{% include header.html language_links=language_links %}
+
+  <main class="post">
+    <article>
+      <h1>{{ page.title }}</h1>
+      <p class="post-date"><time datetime="{{ page.date | date: '%Y-%m-%d' }}">{{ page.date | date: site.data.strings[page.lang].dateFormat }}</time> · {% include reading-time.html content=content %}</p>
+{{ content }}
+    </article>
+{% include footer.html %}

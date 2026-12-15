@@ -1,0 +1,32 @@
+{
+  "en": {
+    "navBlog": "Blog",
+    "blogTitle": "Titl blog: YouTube subtitles, Whisper and translation",
+    "blogDesc": "How-tos and measurements from Titl, the free Chrome extension that adds subtitles and translation to almost any YouTube video.",
+    "blogHeading": "Blog",
+    "feedTitle": "Titl blog",
+    "postCta": "Titl is free and open source. Add it to Chrome, then install the helper app.",
+    "dateFormat": "%B %-d, %Y",
+    "readingTime": "%n min read"
+  },
+  "sr": {
+    "navBlog": "Blog",
+    "blogTitle": "Titl blog: YouTube titlovi, Whisper i prevod",
+    "blogDesc": "Uputstva i merenja iz Titla, besplatne Chrome ekstenzije koja dodaje titlove i prevod skoro svakom YouTube videu.",
+    "blogHeading": "Blog",
+    "feedTitle": "Titl blog",
+    "postCta": "Titl je besplatan i otvorenog koda. Dodajte ga u Chrome, pa instalirajte pomoćni program.",
+    "dateFormat": "%-d. %-m. %Y.",
+    "readingTime": "%n min čitanja"
+  },
+  "ru": {
+    "navBlog": "Блог",
+    "blogTitle": "Блог Titl: субтитры YouTube, Whisper и перевод",
+    "blogDesc": "Инструкции и замеры от Titl — бесплатного расширения Chrome, которое добавляет субтитры и перевод почти к любому видео на YouTube.",
+    "blogHeading": "Блог",
+    "feedTitle": "Блог Titl",
+    "postCta": "Titl бесплатный и с открытым исходным кодом. Добавьте его в Chrome, затем установите программу-помощник.",
+    "dateFormat": "%d.%m.%Y",
+    "readingTime": "%n мин чтения"
+  }
+}

@@ -38,6 +38,10 @@ YouTube makes automatic captions only for some videos and languages and translat
 - Changelog: {{changelog}}
 - Privacy policy: {{privacy}}
 
+## Blog
+
+{{posts}}
+
 ## Website languages
 
 {{languages}}

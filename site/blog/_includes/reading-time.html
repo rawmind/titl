@@ -1,0 +1,2 @@
+{%- assign minutes = include.content | strip_html | number_of_words | plus: 100 | divided_by: 200 | at_least: 1 -%}
+{{- site.data.strings[page.lang].readingTime | replace: "%n", minutes -}}

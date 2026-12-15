@@ -9,3 +9,7 @@ dist/
 store/listing.md
 store/description/
 __pycache__/
+site/blog/_site/
+site/blog/.jekyll-cache/
+site/blog/.bundle/
+site/blog/vendor/
