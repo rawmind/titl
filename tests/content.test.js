@@ -362,3 +362,60 @@ test('keys pressed on the link do not reach YouTube', async () => {
     assert.equal(event.cancelBubble, true, type);
   }
 });
+
+async function waitingOnB() {
+  const page = await watchingA();
+  page.navigate(B);
+  page.video.loadNext();
+  assert.ok(page.waitingForSubtitles());
+  return page;
+}
+
+test('while waiting, an error is shown instead of the preparing text', async () => {
+  const page = await waitingOnB();
+  page.send({ type: 'status', error: 'whisper-server stopped' });
+  assert.equal(page.badge(), '⚠ whisper-server stopped');
+  page.send({ type: 'status', error: null });
+  assert.ok(page.waitingForSubtitles());
+});
+
+test('while waiting, a notice is shown, survives a status without an error and goes away when removed', async () => {
+  const page = await waitingOnB();
+  page.send({ type: 'notice', notice: 'noSpeechYet' });
+  page.send({ type: 'status', error: null });
+  page.tick();
+  assert.equal(page.badge(), 'noSpeechYet');
+  page.send({ type: 'notice', notice: null });
+  assert.ok(page.waitingForSubtitles());
+});
+
+test('while waiting, an ad in the Titl tab keeps its text and link over an error or a notice', async () => {
+  const page = await waitingOnB();
+  page.send({ type: 'status', error: 'whisper-server stopped' });
+  page.send({ type: 'notice', notice: 'scoutNotPlaying' });
+  page.send({ type: 'scout-ad', ad: true, skippable: true });
+  assert.equal(page.badge(), 'preparingDuringAd');
+  assert.equal(page.skipLink().hidden, false);
+});
+
+test('during playback a notice is shown, but not over the ad note', async () => {
+  const page = await watchingA();
+  cues(page, A, [[0, 20]]);
+  page.video.currentTime = 10;
+  page.send({ type: 'notice', notice: 'noSpeechYet' });
+  assert.equal(page.badge(), 'noSpeechYet');
+  assert.equal(page.skipLink().hidden, true);
+  page.send({ type: 'scout-ad', ad: true, skippable: true });
+  assert.equal(page.badge(), 'scoutAdLate');
+  assert.equal(page.skipLink().hidden, false);
+});
+
+test('stopping forgets the notice', async () => {
+  const page = await waitingOnB();
+  page.send({ type: 'notice', notice: 'scoutNoSound' });
+  page.send({ type: 'overlay-stop' });
+  page.send({ type: 'overlay-start', mode: MODE.LOOKAHEAD, options: OPTIONS });
+  await settle();
+  page.tick();
+  assert.notEqual(page.badge(), 'scoutNoSound');
+});

@@ -380,6 +380,18 @@
   "openScoutToSkip": {
     "message": "Open the Titl tab to skip"
   },
+  "scoutNotLoaded": {
+    "message": "⚠ The Titl tab did not load. Open it and check."
+  },
+  "scoutNotPlaying": {
+    "message": "⚠ YouTube is not playing in the Titl tab. Open it: it may need a sign-in or a click."
+  },
+  "scoutNoSound": {
+    "message": "⚠ No sound is coming from the Titl tab. Open it and check."
+  },
+  "noSpeechYet": {
+    "message": "No speech detected yet"
+  },
   "welcomeTitle": {
     "message": "Two steps to subtitles"
   },

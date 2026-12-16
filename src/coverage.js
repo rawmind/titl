@@ -13,6 +13,10 @@ export class Coverage {
     }
   }
 
+  total() {
+    return this.ranges.reduce((sum, [start, end]) => sum + end - start, 0);
+  }
+
   endAt(t, tolerance = 1) {
     return this.ranges.find(([a, b]) => t >= a - tolerance && t <= b)?.[1] ?? null;
   }

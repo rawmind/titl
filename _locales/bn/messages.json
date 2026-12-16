@@ -380,6 +380,18 @@
   "openScoutToSkip": {
     "message": "এড়িয়ে যেতে Titl ট্যাব খুলুন"
   },
+  "scoutNotLoaded": {
+    "message": "⚠ Titl ট্যাব লোড হয়নি। ট্যাবটি খুলে দেখুন।"
+  },
+  "scoutNotPlaying": {
+    "message": "⚠ Titl ট্যাবে YouTube চলছে না। ট্যাবটি খুলুন: সাইন-ইন বা একটি ক্লিক লাগতে পারে।"
+  },
+  "scoutNoSound": {
+    "message": "⚠ Titl ট্যাব থেকে কোনো শব্দ আসছে না। ট্যাবটি খুলে দেখুন।"
+  },
+  "noSpeechYet": {
+    "message": "এখনও কোনো কথা শনাক্ত হয়নি"
+  },
   "welcomeTitle": {
     "message": "সাবটাইটেল পেতে দুটি ধাপ"
   },

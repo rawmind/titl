@@ -380,6 +380,18 @@
   "openScoutToSkip": {
     "message": "Abrir a aba do Titl para pular"
   },
+  "scoutNotLoaded": {
+    "message": "⚠ A aba do Titl não carregou. Abra-a e verifique."
+  },
+  "scoutNotPlaying": {
+    "message": "⚠ O YouTube não está tocando na aba do Titl. Abra-a: pode ser preciso fazer login ou clicar."
+  },
+  "scoutNoSound": {
+    "message": "⚠ Nenhum som está vindo da aba do Titl. Abra-a e verifique."
+  },
+  "noSpeechYet": {
+    "message": "Nenhuma fala detectada ainda"
+  },
   "welcomeTitle": {
     "message": "Dois passos para ter legendas"
   },

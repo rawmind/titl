@@ -380,6 +380,18 @@
   "openScoutToSkip": {
     "message": "Titl タブを開いてスキップ"
   },
+  "scoutNotLoaded": {
+    "message": "⚠ Titl タブが読み込まれていません。タブを開いて確認してください。"
+  },
+  "scoutNotPlaying": {
+    "message": "⚠ Titl タブで YouTube が再生されていません。タブを開いてください。ログインまたはクリックが必要な場合があります。"
+  },
+  "scoutNoSound": {
+    "message": "⚠ Titl タブから音声が届いていません。タブを開いて確認してください。"
+  },
+  "noSpeechYet": {
+    "message": "まだ話し声が検出されていません"
+  },
   "welcomeTitle": {
     "message": "2 つのステップで字幕を表示"
   },

@@ -33,6 +33,7 @@
   let resizeObserver = null;
   let statusText = '';
   let translationNotice = '';
+  let lookaheadNotice = '';
 
   let liveOriginal = '';
   let liveTranslation = '';
@@ -249,14 +250,18 @@
 
   function updateBadge() {
     if (!ensureOverlay()) return;
-    const note = waiting ? '' : translationNotice || statusText || scoutAdNote();
-    const text = waiting ? t(adInTitlTab() ? 'preparingDuringAd' : 'preparingSubtitles') : note;
-    const aboutAd = waiting ? adInTitlTab() : note !== '' && note === scoutAdNote();
+    const text = waiting ? waitingText() : translationNotice || statusText || scoutAdNote() || lookaheadNotice;
+    const aboutAd = waiting ? adInTitlTab() : text !== '' && text === scoutAdNote();
     const canSkip = aboutAd && scoutSkippable;
     if (badgeTextEl.textContent !== text) badgeTextEl.textContent = text;
     if (skipLinkEl.hidden === canSkip) skipLinkEl.hidden = !canSkip;
     badgeEl.classList.toggle('ct-visible', text !== '');
     root.classList.toggle('ct-skip-shown', canSkip);
+  }
+
+  function waitingText() {
+    if (adInTitlTab()) return t('preparingDuringAd');
+    return statusText || lookaheadNotice || t('preparingSubtitles');
   }
 
   function adInTitlTab() {
@@ -276,6 +281,11 @@
     if (error) statusText = `⚠ ${error}`;
     else if (delayed) statusText = t('delayed', Math.round(lag));
     else statusText = '';
+    updateBadge();
+  }
+
+  function showLookaheadNotice(key) {
+    lookaheadNotice = key ? t(key) : '';
     updateBadge();
   }
 
@@ -684,7 +694,7 @@
     scoutAd = false;
     scoutAdAt = 0;
     scoutSkippable = false;
-    liveOriginal = liveTranslation = statusText = translationNotice = '';
+    liveOriginal = liveTranslation = statusText = translationNotice = lookaheadNotice = '';
     liveHistory = [];
     resizeObserver?.disconnect();
     root?.remove();
@@ -717,6 +727,9 @@
         break;
       case 'status':
         showStatus(msg);
+        break;
+      case 'notice':
+        if (mode === MODE_LOOKAHEAD) showLookaheadNotice(msg.notice);
         break;
       case 'scout-ad':
         scoutAd = msg.ad;

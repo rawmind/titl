@@ -380,6 +380,18 @@
   "openScoutToSkip": {
     "message": "افتح علامة تبويب Titl للتخطي"
   },
+  "scoutNotLoaded": {
+    "message": "⚠ لم يتم تحميل علامة تبويب Titl. افتحها وتحقق منها."
+  },
+  "scoutNotPlaying": {
+    "message": "⚠ لا يعمل YouTube في علامة تبويب Titl. افتحها: قد يلزم تسجيل الدخول أو النقر."
+  },
+  "scoutNoSound": {
+    "message": "⚠ لا يصدر أي صوت من علامة تبويب Titl. افتحها وتحقق منها."
+  },
+  "noSpeechYet": {
+    "message": "لم يُكتشف أي كلام بعد"
+  },
   "welcomeTitle": {
     "message": "خطوتان للحصول على الترجمة النصية"
   },

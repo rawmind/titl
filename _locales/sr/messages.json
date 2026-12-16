@@ -380,6 +380,18 @@
   "openScoutToSkip": {
     "message": "Otvori Titl karticu da preskočiš"
   },
+  "scoutNotLoaded": {
+    "message": "⚠ Titl kartica se nije učitala. Otvorite je i proverite."
+  },
+  "scoutNotPlaying": {
+    "message": "⚠ YouTube se ne reprodukuje u Titl kartici. Otvorite je: možda je potrebna prijava ili klik."
+  },
+  "scoutNoSound": {
+    "message": "⚠ Iz Titl kartice ne dolazi zvuk. Otvorite je i proverite."
+  },
+  "noSpeechYet": {
+    "message": "Govor još nije prepoznat"
+  },
   "welcomeTitle": {
     "message": "Dva koraka do titlova"
   },
