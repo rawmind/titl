@@ -210,7 +210,7 @@ Use the source code, not the `titl-x.y.z.zip` file attached to releases. That fi
 
 | Command | |
 |---|---|
-| `titl status` | Show the server, model, which browsers it's registered with, and whether the extension is loaded |
+| `titl status` | Show the server, model, which browsers it's registered with, the path and version of the helper they start (with a warning if it's missing or older than this `titl`), and whether the extension is loaded |
 | `titl install …` | (Re)install; run again after moving whisper.cpp or a model |
 | `titl install --update-server` | Download the pinned prebuilt whisper.cpp, even if one is installed (Windows, Linux) |
 | `titl update` | Windows: download the newest helper, check it against the release's `SHA256SUMS`, and replace the installed copy |
