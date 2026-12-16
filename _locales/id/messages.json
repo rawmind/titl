@@ -380,6 +380,18 @@
   "openScoutToSkip": {
     "message": "Buka tab Titl untuk melewati"
   },
+  "scoutNotLoaded": {
+    "message": "⚠ Tab Titl tidak termuat. Buka dan periksa tab itu."
+  },
+  "scoutNotPlaying": {
+    "message": "⚠ YouTube tidak diputar di tab Titl. Buka tab itu: mungkin perlu login atau klik."
+  },
+  "scoutNoSound": {
+    "message": "⚠ Tidak ada suara dari tab Titl. Buka dan periksa tab itu."
+  },
+  "noSpeechYet": {
+    "message": "Belum ada ucapan yang terdeteksi"
+  },
   "welcomeTitle": {
     "message": "Dua langkah menuju subtitel"
   },

@@ -7,7 +7,7 @@ import { pushError } from './errors.js';
 import { uiLocale } from './i18n.js';
 import { RATING_KEY, countSession, sessionCounts } from './rating.js';
 import { HELPER } from './helper.js';
-import { SOURCE, backendFrom, browserVersion, changes, diagnosticParams, errorCode, exitCode, helperBackend, helperStatusCode, isStartSource, loadDiagnostics, recordDiagnostics, seedDiagnostics } from './diagnostics.js';
+import { ERROR_CODE, SOURCE, backendFrom, browserVersion, changes, diagnosticParams, errorCode, exitCode, helperBackend, helperStatusCode, isStartSource, loadDiagnostics, recordDiagnostics, seedDiagnostics } from './diagnostics.js';
 
 const OFFSCREEN_URL = 'src/offscreen.html';
 
@@ -385,7 +385,10 @@ chrome.tabs.onRemoved.addListener(async (tabId) => {
 
 getState()
   .then((state) => {
-    if (state.status === 'running' && state.mode === MODE.LOOKAHEAD && !lookahead) return stop(false);
+    if (state.status === 'running' && state.mode === MODE.LOOKAHEAD && !lookahead) {
+      recordError(SOURCE.LOOKAHEAD, ERROR_CODE.WORKER_RESTARTED);
+      return stop(false);
+    }
     if (state.status === 'starting' && !starting) return setState({ status: 'idle' });
     return null;
   })

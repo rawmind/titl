@@ -380,6 +380,18 @@
   "openScoutToSkip": {
     "message": "Ouvrir l'onglet Titl pour l'ignorer"
   },
+  "scoutNotLoaded": {
+    "message": "⚠ L'onglet Titl ne s'est pas chargé. Ouvrez-le pour vérifier."
+  },
+  "scoutNotPlaying": {
+    "message": "⚠ YouTube n'est pas en lecture dans l'onglet Titl. Ouvrez-le : il faut peut-être se connecter ou cliquer."
+  },
+  "scoutNoSound": {
+    "message": "⚠ Aucun son ne provient de l'onglet Titl. Ouvrez-le pour vérifier."
+  },
+  "noSpeechYet": {
+    "message": "Aucune parole détectée pour l'instant"
+  },
   "welcomeTitle": {
     "message": "Deux étapes pour avoir des sous-titres"
   },

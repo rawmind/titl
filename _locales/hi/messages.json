@@ -380,6 +380,18 @@
   "openScoutToSkip": {
     "message": "छोड़ने के लिए Titl टैब खोलें"
   },
+  "scoutNotLoaded": {
+    "message": "⚠ Titl टैब लोड नहीं हुआ। उसे खोलकर देखें।"
+  },
+  "scoutNotPlaying": {
+    "message": "⚠ Titl टैब में YouTube नहीं चल रहा है। उसे खोलें: साइन इन या क्लिक करना पड़ सकता है।"
+  },
+  "scoutNoSound": {
+    "message": "⚠ Titl टैब से कोई आवाज़ नहीं आ रही है। उसे खोलकर देखें।"
+  },
+  "noSpeechYet": {
+    "message": "अभी तक कोई बोली नहीं मिली"
+  },
   "welcomeTitle": {
     "message": "उपशीर्षकों तक बस दो कदम"
   },

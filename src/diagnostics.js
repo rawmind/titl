@@ -26,6 +26,12 @@ export const ERROR_CODE = Object.freeze({
   CAPTURE_FAILED: 'capture-failed',
   MODEL_API_FAILED: 'model-api-failed',
   TRANSLATOR_UNAVAILABLE: 'translator-unavailable',
+  SCOUT_NOT_LOADED: 'scout-not-loaded',
+  SCOUT_PAUSED: 'scout-paused',
+  SCOUT_NO_AUDIO: 'scout-no-audio',
+  AUDIO_SILENT: 'audio-silent',
+  WHISPER_NO_TEXT: 'whisper-no-text',
+  WORKER_RESTARTED: 'worker-restarted',
   OTHER: 'other',
 });
 
@@ -37,6 +43,7 @@ export const SOURCE = Object.freeze({
   SCOUT_CAPTURE: 'scout capture',
   WHISPER_REQUEST: 'whisper request',
   LIVE: 'live transcription',
+  LOOKAHEAD: 'lookahead',
 });
 
 export const BACKEND = Object.freeze({ GPU: 'gpu', CPU: 'cpu', UNCLEAR: 'unclear' });
@@ -53,6 +60,15 @@ const HELPER_CODES = new Set([
   ERROR_CODE.HELPER_CRASHED,
   ERROR_CODE.HELPER_DISCONNECTED,
   ERROR_CODE.HELPER_SILENT,
+]);
+
+const LOOKAHEAD_CODES = new Set([
+  ERROR_CODE.SCOUT_NOT_LOADED,
+  ERROR_CODE.SCOUT_PAUSED,
+  ERROR_CODE.SCOUT_NO_AUDIO,
+  ERROR_CODE.AUDIO_SILENT,
+  ERROR_CODE.WHISPER_NO_TEXT,
+  ERROR_CODE.WORKER_RESTARTED,
 ]);
 
 const SOURCE_CODES = {
@@ -90,6 +106,7 @@ const RULES = [
 export function errorCode(source, message) {
   const text = String(message ?? '');
   if (!text) return null;
+  if (source === SOURCE.LOOKAHEAD && LOOKAHEAD_CODES.has(text)) return text;
   return SOURCE_CODES[source] ?? RULES.find(([matches]) => matches(text))?.[1] ?? ERROR_CODE.OTHER;
 }
 

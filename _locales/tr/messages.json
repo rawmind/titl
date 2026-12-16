@@ -380,6 +380,18 @@
   "openScoutToSkip": {
     "message": "Atlamak için Titl sekmesini aç"
   },
+  "scoutNotLoaded": {
+    "message": "⚠ Titl sekmesi yüklenmedi. Sekmeyi açıp kontrol edin."
+  },
+  "scoutNotPlaying": {
+    "message": "⚠ YouTube, Titl sekmesinde oynatılmıyor. Sekmeyi açın: oturum açmanız veya tıklamanız gerekebilir."
+  },
+  "scoutNoSound": {
+    "message": "⚠ Titl sekmesinden ses gelmiyor. Sekmeyi açıp kontrol edin."
+  },
+  "noSpeechYet": {
+    "message": "Henüz konuşma algılanmadı"
+  },
   "welcomeTitle": {
     "message": "Altyazılara iki adım"
   },

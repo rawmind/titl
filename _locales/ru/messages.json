@@ -380,6 +380,18 @@
   "openScoutToSkip": {
     "message": "Открыть вкладку Titl, чтобы пропустить"
   },
+  "scoutNotLoaded": {
+    "message": "⚠ Вкладка Titl не загрузилась. Откройте её и проверьте."
+  },
+  "scoutNotPlaying": {
+    "message": "⚠ YouTube не воспроизводится во вкладке Titl. Откройте её: возможно, нужно войти в аккаунт или щёлкнуть."
+  },
+  "scoutNoSound": {
+    "message": "⚠ Из вкладки Titl не идёт звук. Откройте её и проверьте."
+  },
+  "noSpeechYet": {
+    "message": "Речь пока не обнаружена"
+  },
   "welcomeTitle": {
     "message": "Два шага до субтитров"
   },

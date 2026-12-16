@@ -33,6 +33,13 @@ test('errors become fixed codes, by where they came from first', () => {
     [SOURCE.SCOUT_CAPTURE, 'NotAllowedError', ERROR_CODE.CAPTURE_FAILED],
     [SOURCE.LLM, 'Model API returned 403: {"error":"Forbidden"}', ERROR_CODE.MODEL_API_FAILED],
     [SOURCE.TRANSLATION, 'Unable to create translator for the given source and target language.', ERROR_CODE.TRANSLATOR_UNAVAILABLE],
+    [SOURCE.LOOKAHEAD, ERROR_CODE.SCOUT_NOT_LOADED, ERROR_CODE.SCOUT_NOT_LOADED],
+    [SOURCE.LOOKAHEAD, ERROR_CODE.SCOUT_PAUSED, ERROR_CODE.SCOUT_PAUSED],
+    [SOURCE.LOOKAHEAD, ERROR_CODE.SCOUT_NO_AUDIO, ERROR_CODE.SCOUT_NO_AUDIO],
+    [SOURCE.LOOKAHEAD, ERROR_CODE.AUDIO_SILENT, ERROR_CODE.AUDIO_SILENT],
+    [SOURCE.LOOKAHEAD, ERROR_CODE.WHISPER_NO_TEXT, ERROR_CODE.WHISPER_NO_TEXT],
+    [SOURCE.LOOKAHEAD, ERROR_CODE.WORKER_RESTARTED, ERROR_CODE.WORKER_RESTARTED],
+    [SOURCE.LOOKAHEAD, 'My video title', ERROR_CODE.OTHER],
     ['background', 'Cannot read properties of undefined (reading \'id\') at capture.js', ERROR_CODE.OTHER],
   ];
   for (const [source, message, code] of cases) assert.equal(errorCode(source, message), code, message);

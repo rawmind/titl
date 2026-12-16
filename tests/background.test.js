@@ -340,3 +340,15 @@ test('a start cut off by the worker dying is reset when the worker comes back', 
   await sleep(10);
   assert.equal(areas.session.state.status, 'idle');
 });
+
+test('a lookahead session lost with the worker is stopped and recorded with its own code', async () => {
+  areas.local = {};
+  areas.session.errors = [];
+  areas.session.state = { tabId: 1, scoutTabId: null, mode: MODE.LOOKAHEAD, status: 'running', startedAt: Date.now() };
+  await import('../src/background.js?lost-session');
+  await sleep(10);
+  await diagnosticsSettled();
+  assert.equal(areas.session.state.status, 'idle');
+  assert.equal(areas.local.diagnostics.error, 'worker-restarted');
+  assert.deepEqual(areas.session.errors.map(({ source, message, count }) => [source, message, count]), [['lookahead', 'worker-restarted', 1]]);
+});

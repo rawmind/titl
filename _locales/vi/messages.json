@@ -380,6 +380,18 @@
   "openScoutToSkip": {
     "message": "Mở tab Titl để bỏ qua"
   },
+  "scoutNotLoaded": {
+    "message": "⚠ Tab Titl chưa tải được. Hãy mở tab đó để kiểm tra."
+  },
+  "scoutNotPlaying": {
+    "message": "⚠ YouTube không phát trong tab Titl. Hãy mở tab đó: có thể cần đăng nhập hoặc nhấp chuột."
+  },
+  "scoutNoSound": {
+    "message": "⚠ Không có âm thanh từ tab Titl. Hãy mở tab đó để kiểm tra."
+  },
+  "noSpeechYet": {
+    "message": "Chưa phát hiện lời nói"
+  },
   "welcomeTitle": {
     "message": "Hai bước để có phụ đề"
   },

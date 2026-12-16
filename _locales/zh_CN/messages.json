@@ -380,6 +380,18 @@
   "openScoutToSkip": {
     "message": "打开 Titl 标签页以跳过"
   },
+  "scoutNotLoaded": {
+    "message": "⚠ Titl 标签页未能加载。请打开它检查。"
+  },
+  "scoutNotPlaying": {
+    "message": "⚠ YouTube 未在 Titl 标签页中播放。请打开它：可能需要登录或点击。"
+  },
+  "scoutNoSound": {
+    "message": "⚠ Titl 标签页没有声音。请打开它检查。"
+  },
+  "noSpeechYet": {
+    "message": "尚未检测到语音"
+  },
   "welcomeTitle": {
     "message": "两步即可开启字幕"
   },

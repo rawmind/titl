@@ -380,6 +380,18 @@
   "openScoutToSkip": {
     "message": "Abrir la pestaña de Titl para omitirlo"
   },
+  "scoutNotLoaded": {
+    "message": "⚠ La pestaña de Titl no se ha cargado. Ábrela y compruébala."
+  },
+  "scoutNotPlaying": {
+    "message": "⚠ YouTube no se está reproduciendo en la pestaña de Titl. Ábrela: puede que haya que iniciar sesión o hacer clic."
+  },
+  "scoutNoSound": {
+    "message": "⚠ No llega sonido de la pestaña de Titl. Ábrela y compruébala."
+  },
+  "noSpeechYet": {
+    "message": "Aún no se ha detectado voz"
+  },
   "welcomeTitle": {
     "message": "Dos pasos para tener subtítulos"
   },
