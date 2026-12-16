@@ -18,6 +18,10 @@ mod imp {
         RegKey::predef(HKEY_CURRENT_USER).open_subkey(key).is_ok()
     }
 
+    pub fn get_default(key: &str) -> Option<String> {
+        RegKey::predef(HKEY_CURRENT_USER).open_subkey(key).ok()?.get_value::<String, _>("").ok()
+    }
+
     pub fn machine_dword(key: &str, name: &str) -> Option<u32> {
         RegKey::predef(HKEY_LOCAL_MACHINE).open_subkey(key).ok()?.get_value::<u32, _>(name).ok()
     }
@@ -35,9 +39,13 @@ mod imp {
         false
     }
 
+    pub fn get_default(_key: &str) -> Option<String> {
+        None
+    }
+
     pub fn machine_dword(_key: &str, _name: &str) -> Option<u32> {
         None
     }
 }
 
-pub use imp::{delete, exists, machine_dword, set_default};
+pub use imp::{delete, exists, get_default, machine_dword, set_default};

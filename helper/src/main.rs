@@ -42,7 +42,8 @@ install         Find whisper-server and a model (downloading one if needed), cop
 --no-vad        Turn it off. Remembered.
 --extension-id  Also accept this extension ID (e.g. a Chrome Web Store build). Remembered.
 uninstall       Unregister and remove the helper. --purge also deletes downloaded models.
-status          Show the configuration and where the helper is registered.
+status          Show the configuration and which helper each browser starts, with a warning if that
+                helper is missing or older than this one.
 update          (Windows) Download the newest helper from GitHub, check it against SHA256SUMS
                 and replace the installed copy. The extension's popup offers the same.
 

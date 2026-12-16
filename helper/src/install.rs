@@ -3,11 +3,22 @@ use crate::extension;
 use crate::model;
 use crate::paths::{self, Target};
 use crate::registry;
+use crate::update;
 use crate::whisper_cpp::{self, Build};
-use serde_json::json;
+use serde_json::{json, Value};
 use std::env;
+use std::ffi::OsStr;
 use std::fs;
+use std::io::Read;
 use std::path::{Path, PathBuf};
+use std::process::{Command, Stdio};
+use std::sync::mpsc;
+use std::thread;
+use std::time::{Duration, Instant};
+
+const VERSION_TIMEOUT: Duration = Duration::from_secs(3);
+const VERSION_POLL: Duration = Duration::from_millis(10);
+const MAX_VERSION_OUTPUT: u64 = 1024;
 
 #[derive(Default)]
 pub struct Options {
@@ -368,6 +379,194 @@ pub fn uninstall(purge: bool) -> Result<(), String> {
     Ok(())
 }
 
+#[derive(Clone, Debug, PartialEq)]
+enum Helper {
+    Missing,
+    UnknownVersion,
+    Version(String),
+}
+
+impl Helper {
+    fn label(&self) -> &str {
+        match self {
+            Helper::Missing => "missing!",
+            Helper::UnknownVersion => "unknown version",
+            Helper::Version(version) => version,
+        }
+    }
+}
+
+fn registered_manifest(target: &Target) -> Option<Result<PathBuf, String>> {
+    match target {
+        Target::Dir(dir) => {
+            let file = dir.join("NativeMessagingHosts").join(paths::manifest_file_name());
+            file.is_file().then_some(Ok(file))
+        }
+        Target::Registry(key) => registry::exists(key).then(|| {
+            registry::get_default(key)
+                .map(PathBuf::from)
+                .ok_or_else(|| format!(r"HKCU\{key} does not name a manifest file"))
+        }),
+    }
+}
+
+fn manifest_exe(file: &Path) -> Result<PathBuf, String> {
+    let text = fs::read_to_string(file).map_err(|e| format!("cannot read {}: {e}", file.display()))?;
+    let value: Value =
+        serde_json::from_str(&text).map_err(|e| format!("malformed manifest {}: {e}", file.display()))?;
+    let path = value
+        .get("path")
+        .and_then(Value::as_str)
+        .filter(|p| !p.is_empty())
+        .ok_or_else(|| format!("malformed manifest {}: missing \"path\"", file.display()))?;
+    Ok(file.parent().unwrap_or(Path::new("")).join(path))
+}
+
+fn parse_version_output(output: &str) -> Option<String> {
+    let version = output.trim().strip_prefix("titl ")?;
+    update::parse_version(version).map(|(major, minor, patch)| format!("{major}.{minor}.{patch}"))
+}
+
+fn output_within(mut command: Command, timeout: Duration) -> Option<String> {
+    let deadline = Instant::now() + timeout;
+    let mut child =
+        command.stdin(Stdio::null()).stdout(Stdio::piped()).stderr(Stdio::null()).spawn().ok()?;
+    let (sender, receiver) = mpsc::channel();
+    if let Some(stdout) = child.stdout.take() {
+        thread::spawn(move || {
+            let mut bytes = Vec::new();
+            let read = stdout.take(MAX_VERSION_OUTPUT).read_to_end(&mut bytes);
+            let _ = sender.send(read.ok().map(|_| bytes));
+        });
+    }
+    let output = receiver.recv_timeout(timeout).ok().flatten();
+    while output.is_some() {
+        match child.try_wait() {
+            Ok(Some(status)) => {
+                return output.filter(|_| status.success()).map(|o| String::from_utf8_lossy(&o).into_owned());
+            }
+            Ok(None) if Instant::now() < deadline => thread::sleep(VERSION_POLL),
+            _ => break,
+        }
+    }
+    let _ = child.kill();
+    let _ = child.wait();
+    None
+}
+
+fn inspect_helper(exe: &Path, current: Option<&Path>) -> Helper {
+    if !exe.is_file() {
+        return Helper::Missing;
+    }
+    let real = absolute(exe).ok();
+    if real.is_some() && real == current.and_then(|c| absolute(c).ok()) {
+        return Helper::Version(update::CURRENT.to_string());
+    }
+    let mut command = Command::new(exe);
+    command.arg("--version");
+    output_within(command, VERSION_TIMEOUT)
+        .and_then(|output| parse_version_output(&output))
+        .map_or(Helper::UnknownVersion, Helper::Version)
+}
+
+#[cfg(unix)]
+fn is_executable(path: &Path) -> bool {
+    use std::os::unix::fs::PermissionsExt;
+    fs::metadata(path).is_ok_and(|m| m.is_file() && m.permissions().mode() & 0o111 != 0)
+}
+
+#[cfg(not(unix))]
+fn is_executable(path: &Path) -> bool {
+    path.is_file()
+}
+
+fn titl_command(current: Option<&Path>, path: Option<&OsStr>) -> String {
+    let Some(current) = current else { return "titl".into() };
+    let name = paths::exe_name("titl");
+    let first = path.and_then(|p| env::split_paths(p).map(|dir| dir.join(&name)).find(|exe| is_executable(exe)));
+    let real = absolute(current).ok();
+    if real.is_some() && real == first.and_then(|exe| absolute(&exe).ok()) {
+        return "titl".into();
+    }
+    let exe = stable(current).unwrap_or_else(|_| current.to_path_buf()).display().to_string();
+    if exe.contains(char::is_whitespace) { format!("\"{exe}\"") } else { exe }
+}
+
+fn install_command(titl: &str, server: Option<&Path>, found: Option<&Path>, model: Option<&Path>) -> String {
+    let mut command = format!("{titl} install");
+    if let Some(server) = server.filter(|s| s.is_file() && Some(*s) != found) {
+        command += &format!(" --server \"{}\"", server.display());
+    }
+    if let Some(model) = model.filter(|m| m.is_file()) {
+        command += &format!(" --model \"{}\"", model.display());
+    }
+    command
+}
+
+fn helper_warning(exe: &Path, helper: &Helper, current: &str, fix: &str) -> Option<String> {
+    match helper {
+        Helper::Missing => {
+            Some(format!("warning: no helper found at {}, where browsers look for it. Run `{fix}`", exe.display()))
+        }
+        Helper::Version(version) if update::newer(current, version) => Some(format!(
+            "warning: browsers use an older helper, {version} at {}; this titl is {current}. Run `{fix}`",
+            exe.display()
+        )),
+        Helper::UnknownVersion if exe.file_name() == paths::legacy_installed_exe().file_name() => Some(format!(
+            "warning: browsers use an older helper at {}; this titl is {current}. Run `{fix}`",
+            exe.display()
+        )),
+        _ => None,
+    }
+}
+
+struct Registered {
+    real: PathBuf,
+    exe: PathBuf,
+    helper: Helper,
+}
+
+fn inspect_once(seen: &mut Vec<Registered>, exe: &Path, inspect: impl FnOnce(&Path) -> Helper) -> Helper {
+    let real = absolute(exe).unwrap_or_else(|_| exe.to_path_buf());
+    if let Some(known) = seen.iter().find(|r| r.real == real) {
+        return known.helper.clone();
+    }
+    let helper = inspect(exe);
+    seen.push(Registered { real, exe: exe.to_path_buf(), helper: helper.clone() });
+    helper
+}
+
+fn helper_warnings(seen: &[Registered], current: &str, fix: &str) -> Vec<String> {
+    seen.iter().filter_map(|r| helper_warning(&r.exe, &r.helper, current, fix)).collect()
+}
+
+fn print_registered() {
+    let current = env::current_exe().ok();
+    let mut seen = Vec::new();
+    for browser in paths::browsers() {
+        let Some(manifest) = registered_manifest(&browser.target) else { continue };
+        let exe = match manifest.and_then(|file| manifest_exe(&file)) {
+            Ok(exe) => exe,
+            Err(e) => {
+                println!("registered: {}, but {e}", browser.name);
+                continue;
+            }
+        };
+        let helper = inspect_once(&mut seen, &exe, |exe| inspect_helper(exe, current.as_deref()));
+        println!("registered: {}, helper {} ({})", browser.name, exe.display(), helper.label());
+    }
+    let config = Config::load().ok();
+    let fix = install_command(
+        &titl_command(current.as_deref(), env::var_os("PATH").as_deref()),
+        config.as_ref().map(|c| c.server.as_path()),
+        find_server(None).ok().as_deref(),
+        config.as_ref().map(|c| c.model.as_path()),
+    );
+    for warning in helper_warnings(&seen, update::CURRENT, &fix) {
+        println!("{warning}");
+    }
+}
+
 pub fn status() -> Result<(), String> {
     println!("data dir: {}", paths::data_dir().display());
     match Config::load() {
@@ -389,15 +588,7 @@ pub fn status() -> Result<(), String> {
         }
         Err(e) => println!("{e}"),
     }
-    for browser in paths::browsers() {
-        let registered = match &browser.target {
-            Target::Dir(dir) => dir.join("NativeMessagingHosts").join(paths::manifest_file_name()).is_file(),
-            Target::Registry(key) => registry::exists(key),
-        };
-        if registered {
-            println!("registered: {}", browser.name);
-        }
-    }
+    print_registered();
     let extra = Config::load().map(|c| c.extension_ids).unwrap_or_default();
     let loaded = extension::loaded(&config::extension_ids(&extra));
     if loaded.is_empty() {
@@ -500,5 +691,196 @@ mod tests {
         assert!(paths::STORE_EXTENSION_IDS.iter().all(|id| config::valid_extension_id(id)));
         assert!(!config::valid_extension_id("not-an-id"));
         assert_eq!(m["type"], "stdio");
+    }
+
+    #[test]
+    fn reads_the_helper_path_from_the_manifest() {
+        let dir = std::env::temp_dir().join(format!("ct-manifest-{}", std::process::id()));
+        let _ = fs::remove_dir_all(&dir);
+        fs::create_dir_all(&dir).unwrap();
+        let file = dir.join("host.json");
+        let exe = dir.join("titl");
+        assert!(manifest_exe(&file).unwrap_err().contains("cannot read"));
+        fs::write(&file, manifest(&exe, &[]).to_string()).unwrap();
+        assert_eq!(manifest_exe(&file), Ok(exe.clone()));
+        fs::write(&file, r#"{"path": "titl"}"#).unwrap();
+        assert_eq!(manifest_exe(&file), Ok(exe));
+        for malformed in ["", "{", "[]", "{}", r#"{"path": 1}"#, r#"{"path": ""}"#] {
+            fs::write(&file, malformed).unwrap();
+            assert!(manifest_exe(&file).unwrap_err().contains("malformed manifest"), "{malformed}");
+        }
+        fs::remove_dir_all(&dir).unwrap();
+    }
+
+    #[test]
+    fn finds_the_manifest_only_where_the_helper_is_registered() {
+        let dir = std::env::temp_dir().join(format!("ct-registered-{}", std::process::id()));
+        let _ = fs::remove_dir_all(&dir);
+        let hosts = dir.join("NativeMessagingHosts");
+        fs::create_dir_all(&hosts).unwrap();
+        assert_eq!(registered_manifest(&Target::Dir(dir.clone())), None);
+        let file = hosts.join(paths::manifest_file_name());
+        fs::write(&file, "").unwrap();
+        assert_eq!(registered_manifest(&Target::Dir(dir.clone())), Some(Ok(file)));
+        fs::remove_dir_all(&dir).unwrap();
+    }
+
+    #[test]
+    fn parses_the_version_a_helper_prints() {
+        assert_eq!(parse_version_output("titl 0.1.22\n").as_deref(), Some("0.1.22"));
+        assert_eq!(parse_version_output("titl 0.1.22\r\n").as_deref(), Some("0.1.22"));
+        assert_eq!(parse_version_output("titl v0.1.22\n").as_deref(), Some("0.1.22"));
+        for unexpected in ["", "titl", "titl latest", "titl 0.1", "0.1.22", "other 0.1.22", "titl 0.1.22\nmore"] {
+            assert_eq!(parse_version_output(unexpected), None, "{unexpected}");
+        }
+    }
+
+    #[test]
+    fn warns_only_about_missing_or_older_helpers() {
+        let exe = Path::new("/data/titl");
+        let version = |v: &str| Helper::Version(v.to_string());
+        let warning = |helper: Helper| helper_warning(exe, &helper, "0.1.10", "titl install");
+        let older = warning(version("0.1.9")).unwrap();
+        assert!(older.contains("0.1.9 ") && older.contains("0.1.10") && older.contains("`titl install`"));
+        let missing = warning(Helper::Missing).unwrap();
+        assert!(missing.contains("no helper found at /data/titl") && missing.contains("`titl install`"));
+        assert_eq!(warning(version("0.1.10")), None);
+        assert_eq!(warning(version("0.1.11")), None);
+        assert_eq!(warning(version("0.2.0")), None);
+        assert_eq!(warning(Helper::UnknownVersion), None);
+    }
+
+    #[test]
+    fn a_helper_with_the_old_name_and_no_version_is_older() {
+        let old = PathBuf::from("/data").join(paths::exe_name("chrome-transcriber-helper"));
+        let warning = |helper: Helper| helper_warning(&old, &helper, "0.1.10", "titl install");
+        let unknown = warning(Helper::UnknownVersion).unwrap();
+        assert!(unknown.contains("older helper at ") && unknown.contains("`titl install`"));
+        assert!(!unknown.contains("unknown"));
+        assert!(warning(Helper::Version("0.1.9".into())).unwrap().contains("older helper, 0.1.9 at "));
+        assert_eq!(warning(Helper::Version("0.1.10".into())), None);
+        assert_eq!(warning(Helper::Version("0.1.11".into())), None);
+    }
+
+    #[test]
+    fn a_directory_at_the_registered_path_is_a_missing_helper() {
+        let dir = std::env::temp_dir();
+        let helper = inspect_helper(&dir, None);
+        assert_eq!(helper, Helper::Missing);
+        let warning = helper_warning(&dir, &helper, "0.1.10", "titl install").unwrap();
+        assert!(warning.contains("no helper found at") && !warning.contains("does not exist"));
+    }
+
+    #[test]
+    fn browsers_sharing_a_helper_cause_one_lookup_and_one_warning() {
+        let dir = std::env::temp_dir().join(format!("ct-shared-{}", std::process::id()));
+        let _ = fs::remove_dir_all(&dir);
+        fs::create_dir_all(&dir).unwrap();
+        let exe = dir.join("titl");
+        fs::write(&exe, "").unwrap();
+        let link = dir.join("link");
+        #[cfg(unix)]
+        std::os::unix::fs::symlink(&exe, &link).unwrap();
+        let older = Helper::Version("0.1.9".into());
+        let mut lookups = 0;
+        let mut seen = Vec::new();
+        for path in [&exe, &exe, if cfg!(unix) { &link } else { &exe }] {
+            let helper = inspect_once(&mut seen, path, |_| {
+                lookups += 1;
+                older.clone()
+            });
+            assert_eq!(helper, older);
+        }
+        assert_eq!(lookups, 1);
+        assert_eq!(helper_warnings(&seen, "0.1.10", "titl install").len(), 1);
+        inspect_once(&mut seen, &dir.join("other"), |_| Helper::Missing);
+        assert_eq!(helper_warnings(&seen, "0.1.10", "titl install").len(), 2);
+        fs::remove_dir_all(&dir).unwrap();
+    }
+
+    #[test]
+    fn the_suggested_install_keeps_the_chosen_server_and_model() {
+        let dir = std::env::temp_dir().join(format!("ct-suggested {}", std::process::id()));
+        let _ = fs::remove_dir_all(&dir);
+        fs::create_dir_all(&dir).unwrap();
+        let (server, model) = (dir.join("whisper-server"), dir.join("model.bin"));
+        let other = Path::new("/other/whisper-server");
+        assert_eq!(install_command("titl", None, None, None), "titl install");
+        assert_eq!(install_command("titl", Some(&server), Some(other), Some(&model)), "titl install");
+        fs::write(&server, "").unwrap();
+        fs::write(&model, "").unwrap();
+        let with_server = format!("titl install --server \"{}\"", server.display());
+        let with_model = format!("--model \"{}\"", model.display());
+        assert_eq!(install_command("titl", Some(&server), Some(other), None), with_server);
+        assert_eq!(install_command("titl", Some(&server), None, None), with_server);
+        assert_eq!(install_command("titl", Some(&server), None, Some(&model)), format!("{with_server} {with_model}"));
+        assert_eq!(
+            install_command("titl", Some(&server), Some(&server), Some(&model)),
+            format!("titl install {with_model}")
+        );
+        assert_eq!(install_command("/x/titl", None, None, None), "/x/titl install");
+        fs::remove_dir_all(&dir).unwrap();
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn the_suggested_command_runs_this_titl() {
+        use std::os::unix::fs::{symlink, PermissionsExt};
+        let dir = std::env::temp_dir().join(format!("ct-command-{}", std::process::id()));
+        let _ = fs::remove_dir_all(&dir);
+        let create = |folder: &str, mode: u32| {
+            let exe = dir.join(folder).join("titl");
+            fs::create_dir_all(dir.join(folder)).unwrap();
+            fs::write(&exe, "").unwrap();
+            fs::set_permissions(&exe, fs::Permissions::from_mode(mode)).unwrap();
+            exe
+        };
+        let cellar = create("Cellar/titl/0.1.34/bin", 0o755);
+        let spaced = create("my builds", 0o755);
+        create("other", 0o755);
+        create("plain", 0o644);
+        fs::create_dir_all(dir.join("bin")).unwrap();
+        fs::create_dir_all(dir.join("folder/titl")).unwrap();
+        symlink(&cellar, dir.join("bin/titl")).unwrap();
+        let command = |current: &Path, folders: &[&str]| {
+            let path = env::join_paths(folders.iter().map(|f| dir.join(f))).unwrap();
+            titl_command(Some(current), Some(&path))
+        };
+        assert_eq!(command(&cellar, &["bin", "other"]), "titl");
+        assert_eq!(command(&cellar, &["empty", "plain", "folder", "bin"]), "titl");
+        assert_eq!(command(&cellar, &["other", "bin"]), cellar.display().to_string());
+        assert_eq!(command(&cellar, &["empty"]), cellar.display().to_string());
+        assert_eq!(command(&spaced, &["bin"]), format!("\"{}\"", spaced.display()));
+        assert_eq!(titl_command(Some(&cellar), None), cellar.display().to_string());
+        assert_eq!(titl_command(None, None), "titl");
+        fs::remove_dir_all(&dir).unwrap();
+    }
+
+    #[test]
+    fn the_running_helper_is_not_started_to_learn_its_version() {
+        let current = env::current_exe().unwrap();
+        assert_eq!(inspect_helper(&current, Some(&current)), Helper::Version(update::CURRENT.to_string()));
+        assert_eq!(inspect_helper(&current.with_file_name("no-such-helper"), Some(&current)), Helper::Missing);
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn a_stuck_or_failing_helper_has_no_version() {
+        let run = |script: &str, timeout: Duration| {
+            let mut command = Command::new("/bin/sh");
+            command.args(["-c", script]);
+            output_within(command, timeout)
+        };
+        let long = Duration::from_secs(10);
+        let short = Duration::from_millis(200);
+        assert_eq!(run("echo titl 0.1.22", long).as_deref(), Some("titl 0.1.22\n"));
+        assert_eq!(run("cat; echo titl 0.1.22", long).as_deref(), Some("titl 0.1.22\n"));
+        assert_eq!(run("echo titl 0.1.22; exit 1", long), None);
+        assert_eq!(output_within(Command::new("/no/such/helper"), long), None);
+        let started = Instant::now();
+        assert_eq!(run("exec sleep 10", short), None);
+        assert_eq!(run("exec >&-; exec sleep 10", short), None);
+        assert_eq!(run("sleep 2 & echo titl 0.1.22", short), None);
+        assert!(started.elapsed() < Duration::from_secs(5));
     }
 }
