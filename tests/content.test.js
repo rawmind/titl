@@ -134,7 +134,7 @@ test('pressing play during the wait skips it and is not undone', async () => {
 test('a quality switch without a new source changes nothing', async () => {
   const page = await watchingA();
   cues(page, A, [[0, 60]]);
-  page.video.currentTime = 120;
+  page.video.currentTime = 58;
   page.video.fire('waiting');
   page.video.fire('playing');
   page.tick();

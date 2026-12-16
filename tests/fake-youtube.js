@@ -146,7 +146,7 @@ export class FakeVideo extends FakeElement {
   }
 }
 
-export function openYouTube(videoId) {
+export function openYouTube(videoId, { translate = () => new Promise(() => {}) } = {}) {
   const body = new FakeElement('body');
   const player = new FakeElement('div');
   player.id = 'movie_player';
@@ -189,7 +189,7 @@ export function openYouTube(videoId) {
         onMessage: { addListener: (fn) => (listener = fn) },
         sendMessage: (msg) => {
           sent.push(msg);
-          return msg.type === 'llm-translate' ? new Promise(() => {}) : Promise.resolve({ ok: true });
+          return msg.type === 'llm-translate' ? translate(msg) : Promise.resolve({ ok: true });
         },
       },
     },

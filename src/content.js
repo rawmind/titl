@@ -22,6 +22,12 @@
   const MODE_LIVE = 'live';
   const SCOUT_AD_NOTE_LEAD_SEC = 15;
   const SCOUT_AD_EXPIRE_MS = 12000;
+  const RUN_OUT_SEC = 0.6;
+  const RUN_OUT_MAX_SHARE = 0.7;
+  const END_TOLERANCE_SEC = 1;
+  const CATCH_UP_MIN_SEC = 0.1;
+  const FAILURE_RESUME_MS = 5000;
+  const NOTICE_NO_SPEECH = 'noSpeechYet';
   const t = (key, ...subs) => chrome.i18n?.getMessage(key, subs.map(String)) || key;
 
   let root = null;
@@ -35,6 +41,9 @@
   let translationNotice = '';
   let lookaheadNotice = '';
   let transcriptionSlow = false;
+  let errorShown = false;
+  let stallShown = false;
+  let failedAt = null;
 
   let liveOriginal = '';
   let liveTranslation = '';
@@ -50,6 +59,9 @@
   let lastReport = 0;
   let attachedVideo = null;
   let waiting = false;
+  let ranOut = false;
+  let playOnFrom = null;
+  let holdUntil = 0;
   let resumingByUs = false;
   let checkOnPlay = false;
   let scoutAd = false;
@@ -287,12 +299,21 @@
     if (error) statusText = `⚠ ${error}`;
     else if (delayed) statusText = t('delayed', Math.round(lag));
     else statusText = '';
+    errorShown = typeof error === 'string' && error !== '';
+    noteFailure();
     updateBadge();
   }
 
   function showLookaheadNotice(key) {
     lookaheadNotice = key ? t(key) : '';
+    stallShown = lookaheadNotice !== '' && key !== NOTICE_NO_SPEECH;
+    noteFailure();
     updateBadge();
+  }
+
+  function noteFailure() {
+    if (errorShown || stallShown) failedAt ??= Date.now();
+    else failedAt = null;
   }
 
   function setTranslationNotice(text) {
@@ -528,6 +549,9 @@
     cues = [];
     coverage = [];
     checkOnPlay = true;
+    ranOut = false;
+    playOnFrom = null;
+    holdUntil = 0;
     cueJob = null;
     skipTranslationWait = false;
     translateChain = Promise.resolve();
@@ -538,15 +562,20 @@
     return range ? range[1] - time : -1;
   }
 
-  function coveredAhead(time) {
+  function coveredTo(time) {
     const range = coverage.find(([a, b]) => time >= a - 1 && time <= b);
-    if (!range) return -1;
+    if (!range) return null;
     let end = range[1];
     if (translator && !skipTranslationWait) {
       const pending = cues.find((c) => c.end >= time && c.start < end && !translationReady(c));
       if (pending) end = Math.max(time, pending.start);
     }
-    return end - time;
+    return end;
+  }
+
+  function coveredAhead(time) {
+    const end = coveredTo(time);
+    return end === null ? -1 : end - time;
   }
 
   function cueAt(time) {
@@ -576,37 +605,93 @@
       translateCues();
     }
     coverage = msg.coverage;
+    holdUntil = Date.now() + (msg.holdMs ?? 0);
     maybeResume();
   }
 
-  function pauseUntilReady(video) {
-    if (!options.minLeadSec || video.paused || isAd()) return;
-    if (coveredAhead(video.currentTime) >= options.minLeadSec) return;
+  function isReady({ currentTime, duration }) {
+    const lastPart = duration - END_TOLERANCE_SEC;
+    return currentTime >= lastPart || coveredTo(currentTime) >= lastPart || coveredAhead(currentTime) >= options.minLeadSec;
+  }
+
+  function pauseUntilReady(video, duringPlayback = false) {
+    if (!options.minLeadSec || video.paused || isAd() || isReady(video)) return;
     waiting = true;
+    ranOut = duringPlayback;
+    lastReport = 0;
     video.pause();
     updateBadge();
   }
 
+  function resume(video) {
+    waiting = false;
+    ranOut = false;
+    updateBadge();
+    resumingByUs = video.paused;
+    video.play().catch(() => {});
+  }
+
   function maybeResume() {
     const video = getVideo();
-    if (!waiting || !video || coveredAhead(video.currentTime) < options.minLeadSec) return;
-    waiting = false;
-    updateBadge();
-    resumingByUs = true;
-    video.play().catch(() => {});
+    if (waiting && video && isReady(video) && Date.now() >= holdUntil) resume(video);
+  }
+
+  function runOutLimit(video) {
+    return Math.min(RUN_OUT_SEC * video.playbackRate, RUN_OUT_MAX_SHARE * options.minLeadSec);
+  }
+
+  function transcriptionShort(time) {
+    return transcribedAhead(time) < options.minLeadSec;
+  }
+
+  function playOn({ currentTime }) {
+    if (!transcriptionShort(currentTime)) return;
+    playOnFrom = currentTime + Math.max(0, transcribedAhead(currentTime));
+  }
+
+  function caughtUp(video) {
+    const time = video.currentTime;
+    return time + transcribedAhead(time) > playOnFrom + CATCH_UP_MIN_SEC && coveredAhead(time) > runOutLimit(video);
+  }
+
+  function watchWait(video) {
+    maybeResume();
+    if (!waiting || !ranOut || failedAt === null || Date.now() - failedAt < FAILURE_RESUME_MS) return;
+    if (!transcriptionShort(video.currentTime)) return;
+    playOn(video);
+    resume(video);
+  }
+
+  function watchCoverage(video, cue) {
+    if (!options.minLeadSec || isAd() || video.seeking) return;
+    if (waiting) return watchWait(video);
+    if (playOnFrom !== null && caughtUp(video)) playOnFrom = null;
+    if (playOnFrom !== null || video.paused || video.readyState < HTMLMediaElement.HAVE_FUTURE_DATA) return;
+    const untranslated = cue && translator && !skipTranslationWait && !translationReady(cue);
+    if (!untranslated && coveredAhead(video.currentTime) > runOutLimit(video)) return;
+    if (failedAt !== null && transcriptionShort(video.currentTime)) playOn(video);
+    else pauseUntilReady(video, true);
   }
 
   function attachVideo(video) {
     attachedVideo = video;
     const active = () => mode === MODE_LOOKAHEAD && video === attachedVideo;
-    video.addEventListener('seeked', () => active() && pauseUntilReady(video));
+    video.addEventListener('seeked', () => {
+      if (!active()) return;
+      ranOut = false;
+      playOnFrom = null;
+      holdUntil = 0;
+      pauseUntilReady(video);
+    });
     video.addEventListener('play', () => {
       if (!active()) return;
       if (resumingByUs) {
         resumingByUs = false;
       } else if (waiting) {
         waiting = false;
+        ranOut = false;
         skipTranslationWait = true;
+        if (!isAd()) playOn(video);
         updateBadge();
       }
     });
@@ -621,6 +706,9 @@
       if (!video.paused) waiting = false;
       resumingByUs = waiting;
       checkOnPlay = true;
+      ranOut = false;
+      playOnFrom = null;
+      holdUntil = 0;
       skipTranslationWait = false;
       updateBadge();
     });
@@ -656,7 +744,7 @@
     const cue = isAd() ? null : cueAt(video.currentTime + options.showEarlySec);
     renderCue(cue);
     translateCues();
-    if (cue && translator && !skipTranslationWait && !waiting && !video.paused && !translationReady(cue)) pauseUntilReady(video);
+    watchCoverage(video, cue);
 
     if (Date.now() - lastReport >= REPORT_MS) {
       lastReport = Date.now();
@@ -697,6 +785,12 @@
     skipTranslationWait = false;
     translateChain = Promise.resolve();
     waiting = false;
+    ranOut = false;
+    playOnFrom = null;
+    holdUntil = 0;
+    errorShown = false;
+    stallShown = false;
+    failedAt = null;
     scoutAd = false;
     scoutAdAt = 0;
     scoutSkippable = false;

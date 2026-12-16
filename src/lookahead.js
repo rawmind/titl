@@ -15,6 +15,11 @@ const SCOUT_BEHIND_SEC = 1;
 const SCOUT_AHEAD_MARGIN_SEC = 10;
 const SEEK_HOLD_MS = 1500;
 
+export const NEXT_CUES_MARGIN_SEC = 1;
+export const REQUESTS_AHEAD = 2;
+export const MAX_RESUME_HOLD_SEC = 6;
+export const RUN_OUT_HOLD_SEC = 1;
+export const END_SETTLE_MS = 1500;
 export const BUFFER_WINDOWS = 2;
 export const BUFFER_PAUSE_MARGIN_SEC = 4;
 export const BUFFER_PAUSE_MIN_MS = 2000;
@@ -78,6 +83,8 @@ export class LookaheadTranscriber {
     this.onRequest = onRequest;
     this.neededFrom = neededFrom;
     this.lock = new LanguageLock(config.language);
+    this.tookSec = 0;
+    this.committedSec = 0;
     this.stats = { requests: 0, failures: 0, silent: 0, lastError: null, lastErrorAt: null };
     this.reset();
   }
@@ -172,6 +179,7 @@ export class LookaheadTranscriber {
       this.onError(err);
       return false;
     }
+    this.tookSec = (Date.now() - startedAt) / 1000;
     if (gen !== this.gen) return true;
     if (this.lock.observe(result)) this.onLanguage(this.lock.current);
     const language = this.lock.current;
@@ -220,12 +228,29 @@ export class LookaheadTranscriber {
   commit(gen, from, to, cues, asked) {
     if (gen !== this.gen) return;
     this.commitT = to;
+    this.committedSec = to - from;
     this.blocks = this.blocks.filter((b) => b.t1 > to);
     this.onCues(cues, from, to, asked);
   }
 
   end() {
     return this.blocks.at(-1)?.t1 ?? this.commitT;
+  }
+
+  shortageSec(lead, rate) {
+    let dueIn = 0;
+    let shortage = -Infinity;
+    for (let i = 0; i < REQUESTS_AHEAD; i++) {
+      const expected = this.committedSec * i;
+      const missing = this.commitT + expected + this.config.lookaheadWindowSec * rate - this.end();
+      dueIn = Math.max(dueIn, missing / rate) + this.tookSec;
+      shortage = Math.max(shortage, dueIn - (lead + expected) / rate);
+    }
+    return shortage;
+  }
+
+  drained() {
+    return !this.busy && this.buffered() < MIN_WINDOW_SEC;
   }
 
   leavesGap(t0) {
@@ -301,6 +326,7 @@ export class LookaheadSession {
     this.pausedAt = null;
     this.soughtTo = null;
     this.rejoinedAt = null;
+    this.endedAt = null;
     this.speed = new SpeedCheck();
     this.slow = false;
     this.slowReported = false;
@@ -494,6 +520,7 @@ export class LookaheadSession {
   seekScout(time) {
     this.stats.seeks++;
     this.pausedAt = null;
+    this.endedAt = null;
     this.command({ seek: time, play: true });
     this.hold(SEEK_HOLD_MS);
   }
@@ -528,7 +555,12 @@ export class LookaheadSession {
     this.stats.scoutStates++;
     this.stats.scoutAt = Date.now();
     if (!state.paused && !state.ad) this.returnFocus();
-    if (state.ended && state.videoId === this.videoId) this.transcriber.finish();
+    if (state.ended && state.videoId === this.videoId) {
+      this.endedAt ??= now;
+      this.transcriber.finish();
+    } else {
+      this.endedAt = null;
+    }
     if (!this.stopped) this.transcriber.retry();
     this.steer();
     this.watchAudio();
@@ -663,6 +695,7 @@ export class LookaheadSession {
   audioMissing(target) {
     const { scout, transcriber, config } = this;
     if (scout.time < target - SCOUT_BEHIND_SEC) return true;
+    if (this.endedAt !== null && transcriber.commitT === null) return this.soughtTo !== target;
     const capturedTo = transcriber.holds(target) ? transcriber.end() : target;
     if (scout.time > capturedTo + config.maxWindowSec * scout.rate + SCOUT_AHEAD_MARGIN_SEC) return true;
     return transcriber.startsAfter(target) && this.soughtTo !== target;
@@ -716,13 +749,49 @@ export class LookaheadSession {
   }
 
   emit(cues, from, to, asked) {
+    const ranOut = this.pausedShort();
     this.coverage.add(from, to);
     this.stats.cues += cues.length;
     if (cues.length) this.onCues();
-    this.toMain({ type: 'cues', videoId: this.videoId, cues, coverage: this.coverage.ranges });
+    this.sendCues(cues, ranOut);
     this.toMain({ type: 'status', error: null });
     this.watchSpeech(cues, asked);
     this.updateNotice();
+  }
+
+  sendCues(cues, ranOut = false) {
+    this.toMain({ type: 'cues', videoId: this.videoId, cues, coverage: this.coverage.ranges, holdMs: this.resumeHoldSec(ranOut) * 1000 });
+  }
+
+  pausedShort() {
+    const { main, config } = this;
+    if (!main || !main.paused) return false;
+    const { lead } = this.progress();
+    return lead > 0 && lead < config.minLeadSec;
+  }
+
+  resumeHoldSec(ranOut) {
+    if (!this.main || !this.main.paused) return 0;
+    const { lead, done } = this.progress();
+    if (done) return 0;
+    const hold = this.transcriber.shortageSec(lead, Math.max(1, this.playbackRate())) + NEXT_CUES_MARGIN_SEC;
+    return Math.max(hold <= MAX_RESUME_HOLD_SEC ? hold : 0, ranOut ? RUN_OUT_HOLD_SEC : 0);
+  }
+
+  nothingMoreUntil(target) {
+    const { main, scout, transcriber } = this;
+    if (this.endedAt !== null && Date.now() - this.endedAt >= END_SETTLE_MS && transcriber.drained()) return main.duration;
+    const skipped = this.soughtTo === target && transcriber.startsAfter(target) && scout.time >= transcriber.commitT;
+    return skipped ? transcriber.commitT : null;
+  }
+
+  skipMissing(target) {
+    const to = this.nothingMoreUntil(target);
+    if (to === null) return false;
+    const next = this.coverage.ranges.find(([start]) => start > target)?.[0] ?? to;
+    this.coverage.add(target, Math.min(next, to));
+    this.sendCues([]);
+    return true;
   }
 
   steer() {
@@ -767,6 +836,7 @@ export class LookaheadSession {
       this.recapture(target);
       return;
     }
+    if (!done && this.skipMissing(target)) return;
 
     this.pauseOrPlay({ target, lead, done });
 

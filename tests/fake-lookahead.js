@@ -6,6 +6,7 @@ export const SCOUT_TAB = 2;
 export const A = 'aaaaaaaaaaa';
 export const B = 'bbbbbbbbbbb';
 export const STEP_MS = 500;
+export const PAGE_TICK_MS = 250;
 export const ORIGIN = Object.freeze({ PAUSED: 'paused', PAGE: 'page', WAITS: 'waits' });
 
 const SR = 16000;
@@ -74,6 +75,7 @@ function fakeWorld({ took, origin, time, duration, rate, answer }) {
     plays: true,
     silent: false,
     skipAudio: 0,
+    lost: null,
     elapsed: 0,
     main: { videoId: A, time, paused: origin !== ORIGIN.PAGE, rate, duration, ad: false },
     scout: { videoId: A, time, paused: false, ended: false, rate: 1, ad: false, skippable: false, capture: { error: null } },
@@ -90,6 +92,9 @@ function fakeWorld({ took, origin, time, duration, rate, answer }) {
     statuses: [],
     slow: [],
     maxBuffered: 0,
+    played: [],
+    toggles: [],
+    pageAt: 0,
   };
   world.obey = (msg) => {
     const { scout } = world;
@@ -149,17 +154,35 @@ function moveScout(world) {
     const t0 = world.capturedFrom;
     world.capturedFrom += scout.rate;
     if (world.skipAudio > 0) world.skipAudio--;
+    else if (world.lost && t0 >= world.lost[0] && t0 < world.lost[1]) world.lostBlocks = (world.lostBlocks ?? 0) + 1;
     else session.onScoutAudio({ videoId: scout.videoId, t0, rate: scout.rate, data: block(t0, world.silent) });
   }
   if (scout.time >= main.duration) Object.assign(scout, { ended: true, paused: true });
 }
 
+function movePage(world) {
+  const { main, page } = world;
+  const { video } = page;
+  world.pageAt += PAGE_TICK_MS / 1000;
+  if (!video.paused) {
+    const from = video.currentTime;
+    const to = Math.min(from + (PAGE_TICK_MS / 1000) * main.rate, main.duration);
+    const end = world.coverage.find(([a, b]) => from >= a - 1 && from <= b)?.[1] ?? from;
+    world.played.push({ at: world.pageAt, from, to, uncovered: Math.max(0, to - Math.max(from, end)) });
+    video.currentTime = to;
+    if (to >= main.duration) {
+      world.ended = true;
+      video.pause();
+    }
+  }
+  page.advance(PAGE_TICK_MS);
+  page.tick();
+}
+
 function moveMain(world) {
   const { main, page, origin, session } = world;
   if (origin === ORIGIN.PAGE) {
-    if (!page.video.paused) page.video.currentTime = Math.min(page.video.currentTime + (STEP_MS / 1000) * main.rate, main.duration);
-    page.advance(STEP_MS);
-    page.tick();
+    for (let ms = 0; ms < STEP_MS; ms += PAGE_TICK_MS) movePage(world);
     Object.assign(main, { time: page.video.currentTime, paused: page.video.paused });
   }
   if (origin === ORIGIN.WAITS) {
@@ -173,23 +196,24 @@ function moveMain(world) {
   session.onMainState({ ...main });
 }
 
-async function openPage(world) {
-  const page = openYouTube(A);
+async function openPage(world, { pageOptions, translate }) {
+  const page = openYouTube(A, { translate });
   Object.assign(page.video, { currentTime: world.main.time, duration: world.main.duration, playbackRate: world.main.rate });
   world.page = page;
-  const options = { showEarlySec: 0, minLeadSec: DEFAULTS.minLeadSec, language: 'en', translateTo: '', translationEngine: 'chrome', showOriginal: true, blurTranslation: false, subtitleSize: 100 };
+  const options = { showEarlySec: 0, minLeadSec: DEFAULTS.minLeadSec, language: 'en', translateTo: '', translationEngine: 'chrome', showOriginal: true, blurTranslation: false, subtitleSize: 100, ...pageOptions };
+  for (const type of ['play', 'pause']) page.video.addEventListener(type, () => world.toggles.push({ type, at: world.pageAt, time: page.video.currentTime }));
   page.send({ type: 'overlay-start', mode: 'lookahead', options });
   page.video.startPlaying();
   await flush();
 }
 
-export async function openLookahead(LookaheadSession, { took = 1, origin = ORIGIN.PAUSED, time = 0, duration = 3600, rate = 1, answer = speech } = {}) {
+export async function openLookahead(LookaheadSession, { took = 1, origin = ORIGIN.PAUSED, time = 0, duration = 3600, rate = 1, answer = speech, pageOptions = {}, translate } = {}) {
   const world = fakeWorld({ took, origin, time, duration, rate, answer });
   world.origin = origin;
   globalThis.chrome = fakeChrome(world);
   serveWhisper(world);
   world.session = new LookaheadSession(MAIN_TAB, { ...DEFAULTS, language: 'en' }, { onError: (source, error) => world.errors.push([source, error?.message ?? error]) });
-  if (origin === ORIGIN.PAGE) await openPage(world);
+  if (origin === ORIGIN.PAGE) await openPage(world, { pageOptions, translate });
   const { setTimeout: realSetTimeout } = globalThis;
   globalThis.setTimeout = () => 0;
   await world.session.start({ videoId: A, time });
