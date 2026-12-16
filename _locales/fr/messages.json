@@ -392,6 +392,9 @@
   "noSpeechYet": {
     "message": "Aucune parole détectée pour l'instant"
   },
+  "transcriptionSlow": {
+    "message": "La transcription sur cet ordinateur est plus lente que la vidéo. Un modèle Whisper plus petit peut aider."
+  },
   "welcomeTitle": {
     "message": "Deux étapes pour avoir des sous-titres"
   },

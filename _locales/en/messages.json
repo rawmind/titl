@@ -392,6 +392,9 @@
   "noSpeechYet": {
     "message": "No speech detected yet"
   },
+  "transcriptionSlow": {
+    "message": "Transcription on this computer is slower than the video. A smaller Whisper model may help."
+  },
   "welcomeTitle": {
     "message": "Two steps to subtitles"
   },

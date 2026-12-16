@@ -392,6 +392,9 @@
   "noSpeechYet": {
     "message": "এখনও কোনো কথা শনাক্ত হয়নি"
   },
+  "transcriptionSlow": {
+    "message": "এই কম্পিউটারে ট্রান্সক্রিপশন ভিডিওর চেয়ে ধীর। ছোট Whisper মডেলে সুবিধা হতে পারে।"
+  },
   "welcomeTitle": {
     "message": "সাবটাইটেল পেতে দুটি ধাপ"
   },

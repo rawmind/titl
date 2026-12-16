@@ -31,6 +31,7 @@ export const ERROR_CODE = Object.freeze({
   SCOUT_NO_AUDIO: 'scout-no-audio',
   AUDIO_SILENT: 'audio-silent',
   WHISPER_NO_TEXT: 'whisper-no-text',
+  WHISPER_SLOW: 'whisper-slow',
   WORKER_RESTARTED: 'worker-restarted',
   OTHER: 'other',
 });
@@ -68,6 +69,7 @@ const LOOKAHEAD_CODES = new Set([
   ERROR_CODE.SCOUT_NO_AUDIO,
   ERROR_CODE.AUDIO_SILENT,
   ERROR_CODE.WHISPER_NO_TEXT,
+  ERROR_CODE.WHISPER_SLOW,
   ERROR_CODE.WORKER_RESTARTED,
 ]);
 

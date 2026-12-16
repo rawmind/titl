@@ -392,6 +392,9 @@
   "noSpeechYet": {
     "message": "尚未检测到语音"
   },
+  "transcriptionSlow": {
+    "message": "此电脑上的转写速度慢于视频播放。换用较小的 Whisper 模型可能会有帮助。"
+  },
   "welcomeTitle": {
     "message": "两步即可开启字幕"
   },

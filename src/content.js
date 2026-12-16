@@ -34,6 +34,7 @@
   let statusText = '';
   let translationNotice = '';
   let lookaheadNotice = '';
+  let transcriptionSlow = false;
 
   let liveOriginal = '';
   let liveTranslation = '';
@@ -261,7 +262,12 @@
 
   function waitingText() {
     if (adInTitlTab()) return t('preparingDuringAd');
-    return statusText || lookaheadNotice || t('preparingSubtitles');
+    return statusText || lookaheadNotice || (waitsForSlowTranscription() ? t('transcriptionSlow') : t('preparingSubtitles'));
+  }
+
+  function waitsForSlowTranscription() {
+    const video = getVideo();
+    return transcriptionSlow && video !== null && transcribedAhead(video.currentTime) < options.minLeadSec;
   }
 
   function adInTitlTab() {
@@ -694,6 +700,7 @@
     scoutAd = false;
     scoutAdAt = 0;
     scoutSkippable = false;
+    transcriptionSlow = false;
     liveOriginal = liveTranslation = statusText = translationNotice = lookaheadNotice = '';
     liveHistory = [];
     resizeObserver?.disconnect();
@@ -730,6 +737,10 @@
         break;
       case 'notice':
         if (mode === MODE_LOOKAHEAD) showLookaheadNotice(msg.notice);
+        break;
+      case 'slow':
+        transcriptionSlow = mode === MODE_LOOKAHEAD && msg.slow;
+        updateBadge();
         break;
       case 'scout-ad':
         scoutAd = msg.ad;

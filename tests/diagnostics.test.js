@@ -38,6 +38,7 @@ test('errors become fixed codes, by where they came from first', () => {
     [SOURCE.LOOKAHEAD, ERROR_CODE.SCOUT_NO_AUDIO, ERROR_CODE.SCOUT_NO_AUDIO],
     [SOURCE.LOOKAHEAD, ERROR_CODE.AUDIO_SILENT, ERROR_CODE.AUDIO_SILENT],
     [SOURCE.LOOKAHEAD, ERROR_CODE.WHISPER_NO_TEXT, ERROR_CODE.WHISPER_NO_TEXT],
+    [SOURCE.LOOKAHEAD, ERROR_CODE.WHISPER_SLOW, ERROR_CODE.WHISPER_SLOW],
     [SOURCE.LOOKAHEAD, ERROR_CODE.WORKER_RESTARTED, ERROR_CODE.WORKER_RESTARTED],
     [SOURCE.LOOKAHEAD, 'My video title', ERROR_CODE.OTHER],
     ['background', 'Cannot read properties of undefined (reading \'id\') at capture.js', ERROR_CODE.OTHER],
@@ -125,4 +126,13 @@ test('writes are serialized and only a change is reported', async () => {
   await diagnosticsSettled();
   assert.equal(store.diagnostics.starts, 3);
   assert.deepEqual(reported, [1, 2, 3]);
+});
+
+test('a slow computer reported after the first subtitles stays until the first subtitles of the next session', () => {
+  const slow = changes.sessionError(SOURCE.LOOKAHEAD, ERROR_CODE.WHISPER_SLOW);
+  let d = {};
+  for (const change of [changes.firstSubtitles, slow, changes.sessionStarted, changes.running(MODE.LOOKAHEAD)]) d = mergeDiagnostics(d, change(d));
+  assert.equal(d.error, ERROR_CODE.WHISPER_SLOW);
+  d = mergeDiagnostics(d, changes.firstSubtitles(d));
+  assert.equal(d.error, ERROR_CODE.NONE);
 });

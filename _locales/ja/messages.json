@@ -392,6 +392,9 @@
   "noSpeechYet": {
     "message": "まだ話し声が検出されていません"
   },
+  "transcriptionSlow": {
+    "message": "このパソコンでの文字起こしは動画より遅れています。より小さい Whisper モデルで改善する場合があります。"
+  },
   "welcomeTitle": {
     "message": "2 つのステップで字幕を表示"
   },

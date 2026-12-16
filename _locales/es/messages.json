@@ -392,6 +392,9 @@
   "noSpeechYet": {
     "message": "Aún no se ha detectado voz"
   },
+  "transcriptionSlow": {
+    "message": "La transcripción en este ordenador va más lenta que el vídeo. Un modelo de Whisper más pequeño puede ayudar."
+  },
   "welcomeTitle": {
     "message": "Dos pasos para tener subtítulos"
   },
