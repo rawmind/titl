@@ -28,7 +28,11 @@
   const END_TOLERANCE_SEC = 1;
   const CATCH_UP_MIN_SEC = 0.1;
   const FAILURE_RESUME_MS = 5000;
-  const RELOAD_PLAY_MS = 1000;
+  const PRESS_PLAY_MS = 1000;
+  const PLAY_KEYS = new Set(['k', ' ', 'Enter', 'MediaPlayPause', 'MediaPlay']);
+  const POINTER_PRESS = 'pointerdown';
+  const KEY_PRESS = 'keydown';
+  const PRESS_EVENTS = [POINTER_PRESS, KEY_PRESS];
   const NOTICE_NO_SPEECH = 'noSpeechYet';
   const t = (key, ...subs) => chrome.i18n?.getMessage(key, subs.map(String)) || key;
 
@@ -65,7 +69,7 @@
   let playOnFrom = null;
   let holdUntil = 0;
   let resumingByUs = false;
-  let reloadedAt = null;
+  let pressedAt = null;
   let checkOnPlay = false;
   let scoutAd = false;
   let scoutAdAt = 0;
@@ -262,6 +266,19 @@
       e.preventDefault();
       e.stopPropagation();
     }
+  }
+
+  function ownControl(target) {
+    return (root?.contains(target) ?? false) || (toggleEl?.contains(target) ?? false);
+  }
+
+  function onPress(e) {
+    const mayPlay = e.type === KEY_PRESS ? PLAY_KEYS.has(e.key) : (findPlayer()?.contains(e.target) ?? false);
+    if (mayPlay && !ownControl(e.target)) pressedAt = Date.now();
+  }
+
+  function pressedPlay() {
+    return pressedAt !== null && Date.now() - pressedAt <= PRESS_PLAY_MS;
   }
 
   function updateBadge() {
@@ -691,9 +708,9 @@
     });
     video.addEventListener('play', () => {
       if (!active()) return;
-      if (resumingByUs) {
-        resumingByUs = false;
-      } else if (waiting) {
+      const ours = resumingByUs && !pressedPlay();
+      resumingByUs = false;
+      if (!ours && waiting) {
         waiting = false;
         ranOut = false;
         skipTranslationWait = true;
@@ -714,7 +731,7 @@
       if (!active()) return;
       if (!video.paused) waiting = false;
       resumingByUs = waiting;
-      reloadedAt = Date.now();
+      pressedAt = null;
       checkOnPlay = true;
       ranOut = false;
       playOnFrom = null;
@@ -750,11 +767,6 @@
       pauseUntilReady(video);
     }
 
-    if (reloadedAt !== null && Date.now() - reloadedAt >= RELOAD_PLAY_MS) {
-      reloadedAt = null;
-      if (video.paused) resumingByUs = false;
-    }
-
     updateBadge();
     const cue = isAd() ? null : cueAt(video.currentTime + options.showEarlySec);
     renderCue(cue);
@@ -768,6 +780,7 @@
         videoId,
         time: video.currentTime,
         paused: video.paused,
+        seeking: video.seeking,
         rate: video.playbackRate,
         duration: video.duration,
         ad: isAd(),
@@ -782,6 +795,7 @@
     revealed = false;
     hidden = false;
     window.addEventListener('keydown', onKeyDown, true);
+    for (const type of PRESS_EVENTS) window.addEventListener(type, onPress, true);
     ensureOverlay();
     setupTranslator().catch((err) => translationFailed(err.message));
     if (mode !== MODE_LOOKAHEAD) return;
@@ -791,6 +805,7 @@
 
   function stop() {
     window.removeEventListener('keydown', onKeyDown, true);
+    for (const type of PRESS_EVENTS) window.removeEventListener(type, onPress, true);
     clearInterval(timer);
     clearTimeout(liveClearTimer);
     removeGestureListeners?.();
@@ -804,7 +819,7 @@
     playOnFrom = null;
     holdUntil = 0;
     resumingByUs = false;
-    reloadedAt = null;
+    pressedAt = null;
     errorShown = false;
     stallShown = false;
     failedAt = null;

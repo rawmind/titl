@@ -139,6 +139,31 @@ test('a line that crosses the start or the end of covered video is kept for the 
   ]);
 });
 
+test('a line around transcribed video is kept for its longest part outside, and shown only once', async () => {
+  const w = await open();
+  await w.run(1);
+  const { session } = w;
+  session.emit([{ start: 658.72, end: 662.72, text: 'old' }], 658.72, 662.72, true);
+  session.emit([{ start: 670, end: 672, text: 'later' }], 670, 672, true);
+  session.emit(
+    [
+      { start: 655.22, end: 663.22, text: 'around the old line' },
+      { start: 669.5, end: 675, text: 'around the later line' },
+    ],
+    655,
+    676,
+    true,
+  );
+  await settle();
+  assert.deepEqual(w.cues.map(({ text, start, end }) => [text, start, end]), [
+    ['old', 658.72, 662.72],
+    ['later', 670, 672],
+    ['around the old line', 655.22, 658.72],
+    ['around the later line', 672, 675],
+  ]);
+  assertNoOverlap(w.cues);
+});
+
 test('lines in a part that was skipped without whisper are kept, also after a video change', async () => {
   const w = await open();
   await w.run(1);

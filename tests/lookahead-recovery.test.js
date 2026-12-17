@@ -240,6 +240,22 @@ test('a tab that is hidden during a hold goes on at the next tick', async () => 
   assert.equal(page.video.paused, false);
 });
 
+for (const delay of [0, 1.25, 5]) {
+  test(`a video change that YouTube starts ${delay} s later waits for its subtitles, then plays with them`, async () => {
+    const w = await open({ took: 3 });
+    await w.run(30);
+    w.openVideo(B, delay);
+    await w.run(delay + 1);
+    assert.equal(w.page.video.paused, true);
+    assert.ok(w.page.waitingForSubtitles());
+    const at = w.pageAt;
+    await w.run(60);
+    assert.ok(playedSince(w, at) > 0);
+    assert.equal(uncoveredSince(w, at), 0);
+    assert.ok(w.cues.some(({ videoId }) => videoId === B));
+  });
+}
+
 test('after a reload that stays paused, the first press on play starts the video for good', async () => {
   const { page, play } = await ranOutPage();
   page.navigate(B);

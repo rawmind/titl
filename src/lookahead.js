@@ -642,7 +642,7 @@ export class LookaheadSession {
 
   playsUncovered() {
     const { main } = this;
-    return main !== null && !main.paused && !main.ad && this.coverage.endAt(main.time) === null;
+    return main !== null && !main.paused && !main.seeking && !main.ad && this.coverage.endAt(main.time) === null;
   }
 
   playsBecauseOfFailure() {

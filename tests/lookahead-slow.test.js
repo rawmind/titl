@@ -13,6 +13,7 @@ const SLOW = 16;
 const VERY_SLOW = 29;
 const BLOCK_SEC = 1;
 const BUFFER_LIMIT_SEC = DEFAULTS.maxWindowSec * BUFFER_WINDOWS + BUFFER_PAUSE_MARGIN_SEC;
+const FIRST_REQUEST = /\bLine0x/;
 const open = (options) => openLookahead(LookaheadSession, options);
 const slowErrors = (w) => w.errors.filter(([, code]) => code === ERROR_CODE.WHISPER_SLOW);
 const throwing = () => {
@@ -149,7 +150,7 @@ for (const [name, change, from] of [
     await w.run(60);
     assert.ok(w.cues.length > 0);
     assert.ok(w.cues.every((cue) => cue.start >= from && cue.videoId === w.main.videoId));
-    assert.deepEqual(w.cues.map(({ text }) => text).filter((text) => text.startsWith('Line0x')), []);
+    assert.deepEqual(w.cues.map(({ text }) => text).filter((text) => FIRST_REQUEST.test(text)), []);
     assert.equal(w.coverage[0][0], from);
   });
 }
@@ -258,7 +259,7 @@ test('audio lost in the Titl tab is captured again without dropping what is buff
   assert.equal(w.coverage.length, 1);
   assert.equal(w.requests[1].first, 4);
   assert.equal(w.requests[1].seconds, DEFAULTS.maxWindowSec);
-  assert.ok(w.cues.some(({ text }) => text.startsWith('Line0x')));
+  assert.ok(w.cues.some(({ text }) => FIRST_REQUEST.test(text)));
 });
 
 test('a change of playback rate during a slow request keeps the buffered audio', async () => {
@@ -268,7 +269,7 @@ test('a change of playback rate during a slow request keeps the buffered audio',
   await w.run(FIVE_MINUTES);
   assert.equal(w.seeks.length, 0);
   assert.equal(w.coverage.length, 1);
-  assert.ok(w.cues.some(({ text }) => text.startsWith('Line0x')));
+  assert.ok(w.cues.some(({ text }) => FIRST_REQUEST.test(text)));
   assert.ok(w.coverage[0][1] > 100);
 });
 

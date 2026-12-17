@@ -15,6 +15,9 @@ const LEVEL_BASE = 2000;
 const LEVEL_STEP = 8;
 const HEARD_PER_SEC = 4;
 const SEGMENT_SEC = 4;
+const SEGMENTS_PER_REQUEST = 100;
+const LETTERS = 26;
+const FIRST_LETTER = 97;
 const TIMEOUT_SEC = DEFAULTS.requestTimeoutSec;
 
 let now = 1_000_000;
@@ -54,10 +57,14 @@ async function heard(form) {
   return { seconds: pcm.length / SR, first: second(0), last: second(pcm.length - 1), heard: heardSeconds };
 }
 
+function word(n) {
+  return [...n.toString(LETTERS)].map((digit) => String.fromCharCode(FIRST_LETTER + Number.parseInt(digit, LETTERS)).repeat(2)).join('');
+}
+
 function speech({ seconds }, id) {
   const segments = [];
-  for (let start = 0; start < seconds; start += SEGMENT_SEC) {
-    segments.push({ start, end: Math.min(start + SEGMENT_SEC, seconds), text: `Line${id}x${start} said${id}x${start}.` });
+  for (let start = 0, i = 0; start < seconds; start += SEGMENT_SEC, i++) {
+    segments.push({ start, end: Math.min(start + SEGMENT_SEC, seconds), text: `${word(id * SEGMENTS_PER_REQUEST + i)} Line${id}x${start}.` });
   }
   return segments;
 }
@@ -98,7 +105,7 @@ function fakeWorld({ took, origin, time, duration, rate, answer }) {
     spoken: 'english',
     languages: [],
     elapsed: 0,
-    main: { videoId: A, time, paused: origin !== ORIGIN.PAGE, rate, duration, ad: false },
+    main: { videoId: A, time, paused: origin !== ORIGIN.PAGE, seeking: false, rate, duration, ad: false },
     scout: { videoId: A, time, paused: false, ended: false, rate: 1, ad: false, skippable: false, capture: { error: null } },
     capturedFrom: time,
     coverage: [],
@@ -190,7 +197,7 @@ function movePage(world) {
   const { main, page } = world;
   const { video } = page;
   world.pageAt += PAGE_TICK_MS / 1000;
-  if (!video.paused) {
+  if (!video.paused && !video.seeking) {
     const from = video.currentTime;
     const to = Math.min(from + (PAGE_TICK_MS / 1000) * main.rate, main.duration);
     const end = world.coverage.find(([a, b]) => from >= a - 1 && from <= b)?.[1] ?? from;
@@ -209,7 +216,7 @@ function moveMain(world) {
   const { main, page, origin, session } = world;
   if (origin === ORIGIN.PAGE) {
     for (let ms = 0; ms < STEP_MS; ms += PAGE_TICK_MS) movePage(world);
-    Object.assign(main, { time: page.video.currentTime, paused: page.video.paused });
+    Object.assign(main, { time: page.video.currentTime, paused: page.video.paused, seeking: page.video.seeking });
   }
   if (origin === ORIGIN.WAITS && !main.ad) {
     const end = world.coverage.find(([a, b]) => main.time >= a - 1 && main.time <= b)?.[1] ?? main.time;
@@ -247,6 +254,13 @@ export async function openLookahead(LookaheadSession, { took = 1, origin = ORIGI
   globalThis.setTimeout = () => 0;
   await world.session.start({ videoId: A, time });
   globalThis.setTimeout = realSetTimeout;
+
+  world.seek = (to, takesSec = 0) => world.page.video.seekTo(to, takesSec * 1000);
+  world.openVideo = (videoId, autoplayAfterSec) => {
+    world.page.navigate(videoId);
+    world.main.videoId = videoId;
+    world.page.video.loadThenAutoplay(autoplayAfterSec * 1000);
+  };
 
   world.run = async (seconds) => {
     for (let ms = 0; ms < seconds * 1000; ms += STEP_MS) {

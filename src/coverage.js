@@ -20,9 +20,16 @@ export class Coverage {
   }
 
   outside(start, end) {
-    const from = this.ranges.find(([a, b]) => start >= a && start < b)?.[1] ?? start;
-    const to = this.ranges.find(([a, b]) => end > a && end <= b)?.[0] ?? end;
-    return [from, to];
+    const parts = [];
+    let from = start;
+    for (const [a, b] of this.ranges) {
+      if (b <= from || a >= end) continue;
+      if (a > from) parts.push([from, a]);
+      from = Math.max(from, b);
+    }
+    if (from < end) parts.push([from, end]);
+    if (!parts.length) return [from, end];
+    return parts.reduce((longest, part) => (part[1] - part[0] > longest[1] - longest[0] ? part : longest));
   }
 
   endAt(t, tolerance = JOIN_TOLERANCE_SEC) {
