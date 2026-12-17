@@ -1,5 +1,6 @@
 import { JOIN_TOLERANCE_SEC } from './coverage.js';
 import { CROATIAN, MODE, SERBIAN } from './settings.js';
+import { EVENT, EVENTS_SHOWN, EVENT_SRC, WAIT_END } from './events.js';
 
 const HAVE_FUTURE_DATA = 3;
 const MS_PER_SEC = 1000;
@@ -7,7 +8,7 @@ const MS_PER_SEC = 1000;
 export function formatDebugInfo(sections) {
   return sections
     .map(([title, rows]) => {
-      const lines = rows.filter(([, value]) => value != null && value !== '').map(([key, value]) => `${key}: ${value}`);
+      const lines = rows.filter(([, value]) => value != null && value !== '').map(([key, value]) => (key === null ? value : `${key}: ${value}`));
       return [`[${title}]`, ...(lines.length ? lines : ['-'])].join('\n');
     })
     .join('\n\n');
@@ -219,4 +220,97 @@ export function serbianOffer(helper, language) {
   if (helper.serbian_model) return { show: false, model: helper.serbian_model, reason: 'hidden: already downloaded' };
   if (!SERBIAN_MODEL_LANGUAGES.includes(language)) return { show: false, model: 'not downloaded', reason: `hidden: spoken language is ${language}, not sr or hr` };
   return { show: true, model: 'not downloaded', reason: 'shown' };
+}
+
+const SRC_WIDTH = Math.max(...Object.values(EVENT_SRC).map((src) => src.length));
+
+const WAIT_END_TEXT = Object.freeze({
+  [WAIT_END.LEAD]: 'covered ahead',
+  [WAIT_END.LAST_PART]: 'covered to the last part',
+  [WAIT_END.AT_END]: 'at the end',
+  [WAIT_END.USER]: 'user played',
+  [WAIT_END.FAILURE]: 'played on after a failure',
+  [WAIT_END.LOAD]: 'new video loaded',
+});
+
+function stamp(time) {
+  return Number.isFinite(time) ? `${time.toFixed(2)} s` : '?';
+}
+
+function span({ from, to }) {
+  return `${stamp(from)} to ${stamp(to)}`;
+}
+
+function took(e) {
+  return `${span(e)}, took ${clock(e.took)}`;
+}
+
+function cuesText(e) {
+  const parts = [`at ${stamp(e.time)}`, e.coveredTo == null ? 'not covered' : `covered to ${stamp(e.coveredTo)}`];
+  if (e.holdMs > 0) parts.push(`hold ${seconds(e.holdMs)}`);
+  return parts.join(', ');
+}
+
+const playbackEvent = (e) => `${stamp(e.time)}${e.paused ? ', paused' : ''}`;
+const timeEvent = (e) => `at ${stamp(e.time)}`;
+
+const EVENT_TEXT = Object.freeze({
+  [EVENT.SEEKING]: playbackEvent,
+  [EVENT.SEEKED]: playbackEvent,
+  [EVENT.PLAY]: playbackEvent,
+  [EVENT.PAUSE]: playbackEvent,
+  [EVENT.PLAYING]: playbackEvent,
+  [EVENT.ENDED]: playbackEvent,
+  [EVENT.LOADSTART]: playbackEvent,
+  [EVENT.RATECHANGE]: (e) => `${stamp(e.time)}, rate ${e.rate}×`,
+  [EVENT.PRESS]: () => '',
+  [EVENT.WAIT_START]: (e) => `at ${stamp(e.time)}${e.ranOut ? ', ran out' : ''}`,
+  [EVENT.WAIT_END]: (e) => `at ${stamp(e.time)}, ${WAIT_END_TEXT[e.why] ?? '?'}`,
+  [EVENT.RESUME]: timeEvent,
+  [EVENT.CUES]: cuesText,
+  [EVENT.HOLD]: (e) => `at ${stamp(e.time)}, ${seconds(e.holdLeftMs)} left`,
+  [EVENT.CMD_SEEK]: (e) => stamp(e.to),
+  [EVENT.CMD_PLAY]: () => '',
+  [EVENT.CMD_PAUSE]: () => '',
+  [EVENT.CMD_RATE]: (e) => `${e.rate}×`,
+  [EVENT.REQUEST]: span,
+  [EVENT.ANSWER]: took,
+  [EVENT.FAIL]: took,
+  [EVENT.COVERAGE]: span,
+  [EVENT.SKIP_GAP]: span,
+  [EVENT.ENDED_SEEN]: timeEvent,
+  [EVENT.STALL]: (e) => e.code,
+  [EVENT.VIDEO_CHANGE]: timeEvent,
+  [EVENT.PLAY_ON]: span,
+  [EVENT.WATCH]: (e) => e.code,
+  [EVENT.SCOUT_JUMP]: span,
+  [EVENT.SCOUT_PAUSED]: timeEvent,
+  [EVENT.SCOUT_PLAYING]: timeEvent,
+  [EVENT.SCOUT_ENDED]: timeEvent,
+  [EVENT.SCOUT_AD]: timeEvent,
+  [EVENT.SCOUT_AD_END]: timeEvent,
+  [EVENT.SCOUT_VIDEO]: (e) => (e.other ? 'other video' : 'this video'),
+});
+
+export function describeEvent(e) {
+  const details = EVENT_TEXT[e.type]?.(e) ?? '';
+  return [`+${(e.at / MS_PER_SEC).toFixed(1)} s `, e.src.padEnd(SRC_WIDTH), e.type, details].filter((part) => part !== '').join(' ');
+}
+
+function sessionEvents(state, info) {
+  if (state?.mode !== MODE.LOOKAHEAD || state.status !== 'running' || !Array.isArray(info?.events)) return [];
+  return info.events;
+}
+
+export function describeEvents(state, info) {
+  const events = sessionEvents(state, info);
+  const shown = events.slice(-EVENTS_SHOWN);
+  const earlier = events.length - shown.length;
+  const note = earlier > 0 ? [[null, `${earlier} earlier events are only in the JSON line below`]] : [];
+  return [...note, ...shown.map((e) => [null, describeEvent(e)])];
+}
+
+export function eventsJson(state, info) {
+  const events = sessionEvents(state, info);
+  return events.length ? [[null, JSON.stringify(events)]] : [];
 }

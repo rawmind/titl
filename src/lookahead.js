@@ -5,6 +5,7 @@ import { Transcript, applyScript, cleanText, splitCue, translationSource } from 
 import { LanguageLock } from './detect.js';
 import { SERBIAN, scriptFor } from './settings.js';
 import { ERROR_CODE, SOURCE } from './diagnostics.js';
+import { EVENT, EVENT_SRC, Episode, EventLog } from './events.js';
 
 const TAIL_SEC = 1;
 const RESUME_LEAD_MARGIN_SEC = 10;
@@ -17,7 +18,22 @@ const STALE_AUDIO_SLACK_SEC = 0.25;
 const ASSUMED_REQUEST_SEC = 5;
 const PLAY_ON_SETTLE_MS = 1000;
 const PLAY_ON_MARGIN_SEC = 5;
-const END_MARGIN_SEC = 1;
+export const END_MARGIN_SEC = 1;
+export const STUCK_WAIT_MS = 30000;
+export const STALLED_END_MS = 3000;
+export const SEEK_CHECK_MS = 5000;
+export const SEEK_SETTLE_MS = 1000;
+export const SEEK_REACHED_SEC = 2;
+export const SEEK_STORM_LIMIT = 5;
+export const SEEK_STORM_MS = 60000;
+export const MISMATCH_REPORTS = 2;
+export const WATCH_CODES = Object.freeze([
+  ERROR_CODE.WATCH_STUCK_WAIT,
+  ERROR_CODE.WATCH_SCOUT_STALLED_END,
+  ERROR_CODE.WATCH_SEEK_IGNORED,
+  ERROR_CODE.WATCH_SEEK_STORM,
+  ERROR_CODE.WATCH_COVERAGE_MISMATCH,
+]);
 
 export const NEXT_CUES_MARGIN_SEC = 1;
 export const REQUESTS_AHEAD = 2;
@@ -47,6 +63,8 @@ export const NOTICE = Object.freeze({
   SCOUT_NO_AUDIO: 'scoutNoSound',
   NO_SPEECH: 'noSpeechYet',
 });
+
+const WHISPER_ACTIVITY = new Set([EVENT.REQUEST, EVENT.ANSWER, EVENT.FAIL]);
 
 const STALL_NOTICES = Object.freeze({
   [ERROR_CODE.SCOUT_NOT_LOADED]: NOTICE.SCOUT_NOT_LOADED,
@@ -78,13 +96,14 @@ export class SpeedCheck {
 }
 
 export class LookaheadTranscriber {
-  constructor(config, { transcribe: request, onCues, onError, onLanguage = () => {}, onRequest = () => {}, neededFrom = () => null }) {
+  constructor(config, { transcribe: request, onCues, onError, onLanguage = () => {}, onRequest = () => {}, onEvent = () => {}, neededFrom = () => null }) {
     this.config = config;
     this.transcribe = request;
     this.onCues = onCues;
     this.onError = onError;
     this.onLanguage = onLanguage;
     this.onRequest = onRequest;
+    this.onEvent = onEvent;
     this.neededFrom = neededFrom;
     this.lock = new LanguageLock(config.language);
     this.tookSec = 0;
@@ -185,12 +204,15 @@ export class LookaheadTranscriber {
     let result;
     const startedAt = Date.now();
     this.stats.requests++;
+    this.onEvent(EVENT.REQUEST, { from: ws, to: we });
     try {
       result = await this.transcribe(samples, this.lock.request);
     } catch (err) {
+      this.onEvent(EVENT.FAIL, { from: ws, to: we, took: (Date.now() - startedAt) / 1000 });
       return this.failed(err, gen);
     }
     this.tookSec = (Date.now() - startedAt) / 1000;
+    this.onEvent(EVENT.ANSWER, { from: ws, to: we, took: this.tookSec });
     if (gen !== this.gen) return true;
     if (this.lock.observe(result)) this.onLanguage(this.lock.current);
     const language = this.lock.current;
@@ -372,6 +394,19 @@ export class LookaheadSession {
     this.restartAudioWait();
     this.resetSpeech();
     this.stats = { startedAt: Date.now(), scoutStates: 0, scoutAt: null, audioBlocks: 0, audioSec: 0, audioAt: null, otherVideoAudio: 0, seeks: 0, cues: 0, ads: 0, adAt: null, adMs: 0, scoutOpens: 0 };
+    this.log = new EventLog(this.stats.startedAt);
+    this.watches = new Map(WATCH_CODES.map((code) => [code, new Episode()]));
+    this.contentDuration = null;
+    this.waitingSince = null;
+    this.coverageAt = null;
+    this.whisperAt = null;
+    this.stalledEndSince = null;
+    this.seekCheck = null;
+    this.seekIgnored = false;
+    this.seekTimes = [];
+    this.mismatches = 0;
+    this.reportsSinceSend = 0;
+    this.sentFor = null;
     const pace = new Pace(onTiming);
     this.transcriber = new LookaheadTranscriber(config, {
       transcribe: (samples, language) => transcribe(config, samples, { verbose: true, language, pace }),
@@ -382,6 +417,7 @@ export class LookaheadSession {
         this.updateSlow();
       },
       neededFrom: () => this.neededFrom(),
+      onEvent: (type, fields) => this.onTranscriberEvent(type, fields),
       onError: (err) => {
         this.onError(SOURCE.WHISPER_REQUEST, err);
         this.failureShown = true;
@@ -409,6 +445,7 @@ export class LookaheadSession {
 
   stop() {
     this.stopped = true;
+    this.log.clear();
     this.transcriber.reset();
     if (this.scoutTabId != null) chrome.tabs.remove(this.scoutTabId).catch(() => {});
   }
@@ -515,7 +552,29 @@ export class LookaheadSession {
     this.tuckScout();
   }
 
+  logEvent(type, fields = {}, src = EVENT_SRC.SESSION) {
+    if (!this.stopped) this.log.add(src, type, fields);
+  }
+
+  onTranscriberEvent(type, fields) {
+    if (WHISPER_ACTIVITY.has(type)) this.whisperAt = Date.now();
+    this.logEvent(type, fields);
+  }
+
+  logCommand({ seek, play, pause, rate }) {
+    if (seek != null) this.logEvent(EVENT.CMD_SEEK, { to: seek });
+    else if (pause) this.logEvent(EVENT.CMD_PAUSE);
+    else if (play) this.logEvent(EVENT.CMD_PLAY);
+    if (rate) this.logEvent(EVENT.CMD_RATE, { rate });
+  }
+
+  navigateScout(videoId, time) {
+    this.seekCheck = null;
+    chrome.tabs.update(this.scoutTabId, { url: watchUrl(videoId, time) }).catch(() => {});
+  }
+
   command(cmd) {
+    this.logCommand(cmd);
     return chrome.tabs.sendMessage(this.scoutTabId, { type: 'scout-cmd', ...cmd }).catch(() => {});
   }
 
@@ -566,7 +625,10 @@ export class LookaheadSession {
   seekScout(time) {
     this.stats.seeks++;
     const { to, repeats } = this.lastSeek;
-    this.lastSeek = { to: time, at: Date.now(), repeats: to === time ? repeats + 1 : 0 };
+    const now = Date.now();
+    this.lastSeek = { to: time, at: now, repeats: to === time ? repeats + 1 : 0 };
+    this.seekCheck = { to: time, firstAt: this.seekCheck?.firstAt ?? now, lastAt: now };
+    this.seekTimes.push(now);
     this.pausedAt = null;
     this.endedAt = null;
     this.command({ seek: time, play: true });
@@ -579,6 +641,7 @@ export class LookaheadSession {
   }
 
   onScoutState(state) {
+    this.logScout(this.scout, state, Date.now() - (this.stats.scoutAt ?? Date.now()));
     this.scout = state;
     const captureError = state.capture?.error ?? null;
     if (captureError && captureError !== this.captureError) this.onError(SOURCE.SCOUT_CAPTURE, captureError);
@@ -604,6 +667,7 @@ export class LookaheadSession {
     this.stats.scoutAt = Date.now();
     if (!state.paused && !state.ad) this.returnFocus();
     if (state.ended && state.videoId === this.videoId) {
+      if (this.endedAt === null) this.logEvent(EVENT.ENDED_SEEN, { time: state.time });
       this.endedAt ??= now;
       this.transcriber.finish();
     } else {
@@ -612,10 +676,13 @@ export class LookaheadSession {
     if (!this.stopped) this.transcriber.retry();
     this.steer();
     this.watchAudio();
+    this.watchScout(state, now);
   }
 
   onMainState(state) {
     const now = Date.now();
+    if (!this.stopped) this.log.addPage(state.events, state.sentAt, now);
+    if (!state.ad && (!state.videoId || state.videoId === this.videoId)) this.contentDuration = state.duration;
     const jumped = this.main !== null && this.jumped(this.main, state, now - this.mainAt);
     if (jumped) this.restartAudioWait();
     if (jumped && !this.main.ad && !state.ad) this.forgetFailure();
@@ -630,6 +697,83 @@ export class LookaheadSession {
     this.updateSlow();
     this.steer();
     this.watchAudio();
+    this.watchPage(state, now);
+  }
+
+  logScout(before, after, elapsedMs) {
+    if (!before) return;
+    const { time } = after;
+    if (after.videoId !== before.videoId) {
+      this.logEvent(EVENT.SCOUT_VIDEO, { other: after.videoId !== this.videoId, time }, EVENT_SRC.SCOUT);
+      return;
+    }
+    if (after.ad !== before.ad) this.logEvent(after.ad ? EVENT.SCOUT_AD : EVENT.SCOUT_AD_END, { time }, EVENT_SRC.SCOUT);
+    if (after.ended && !before.ended) this.logEvent(EVENT.SCOUT_ENDED, { time }, EVENT_SRC.SCOUT);
+    else if (after.paused !== before.paused) this.logEvent(after.paused ? EVENT.SCOUT_PAUSED : EVENT.SCOUT_PLAYING, { time }, EVENT_SRC.SCOUT);
+    if (!after.ad && !before.ad && this.jumped(before, after, elapsedMs)) this.logEvent(EVENT.SCOUT_JUMP, { from: before.time, to: time }, EVENT_SRC.SCOUT);
+  }
+
+  watch(code, on, now) {
+    if (!this.watches.get(code).update(on, now) || this.stopped) return;
+    this.logEvent(EVENT.WATCH, { code });
+    this.onError(SOURCE.LOOKAHEAD, code);
+  }
+
+  watchSeekStorm(now) {
+    this.seekTimes = this.seekTimes.filter((at) => now - at < SEEK_STORM_MS);
+    this.watch(ERROR_CODE.WATCH_SEEK_STORM, this.seekTimes.length > SEEK_STORM_LIMIT, now);
+  }
+
+  watchPage(state, now) {
+    const wait = state.wait ?? null;
+    this.waitingSince = wait?.waiting ? (this.waitingSince ?? now) : null;
+    const quietSince = Math.max(this.waitingSince ?? now, this.coverageAt ?? -Infinity, this.whisperAt ?? -Infinity);
+    this.watch(ERROR_CODE.WATCH_STUCK_WAIT, this.waitingSince !== null && now - quietSince > STUCK_WAIT_MS, now);
+    this.reportsSinceSend++;
+    this.mismatches = this.pageMisses(state, wait) ? this.mismatches + 1 : 0;
+    this.watch(ERROR_CODE.WATCH_COVERAGE_MISMATCH, this.mismatches >= MISMATCH_REPORTS, now);
+    this.watchSeekStorm(now);
+  }
+
+  pageMisses(state, wait) {
+    const sent = this.sentToPage;
+    if (!wait || !sent || sent.mainTime === null || this.reportsSinceSend < 1) return false;
+    if (state.ad || wait.translationPending || this.sentFor !== this.videoId || (state.videoId && state.videoId !== this.videoId)) return false;
+    if (!Number.isFinite(wait.time) || Math.abs(wait.time - sent.mainTime) > JOIN_TOLERANCE_SEC) return false;
+    const page = wait.coveredTo ?? null;
+    const session = this.coverage.endAt(wait.time);
+    if (page === null || session === null) return page !== session;
+    return Math.abs(page - session) > JOIN_TOLERANCE_SEC;
+  }
+
+  watchScout(state, now) {
+    const duration = this.contentDuration;
+    const sameVideo = state.videoId === this.videoId;
+    const atEnd = sameVideo && Number.isFinite(duration) && !state.paused && !state.ended && !state.ad && Math.abs(duration - state.time) <= END_MARGIN_SEC;
+    this.stalledEndSince = atEnd ? (this.stalledEndSince ?? now) : null;
+    this.watch(ERROR_CODE.WATCH_SCOUT_STALLED_END, atEnd && now - this.stalledEndSince > STALLED_END_MS, now);
+    this.checkSeek(state, now, sameVideo, duration);
+    this.watch(ERROR_CODE.WATCH_SEEK_IGNORED, this.seekIgnored, now);
+    this.watchSeekStorm(now);
+  }
+
+  checkSeek(state, now, sameVideo, duration) {
+    const check = this.seekCheck;
+    if (check === null) return;
+    if (!sameVideo) {
+      this.seekCheck = null;
+      return;
+    }
+    if (state.ad) {
+      check.firstAt = now;
+      check.lastAt = now;
+      return;
+    }
+    if (now - check.firstAt < SEEK_CHECK_MS || now - check.lastAt < SEEK_SETTLE_MS) return;
+    const to = Number.isFinite(duration) ? Math.min(check.to, duration) : check.to;
+    const played = ((now - check.lastAt) / 1000) * Math.max(1, state.rate);
+    this.seekIgnored = state.time < to - SEEK_REACHED_SEC || state.time > to + played + SEEK_REACHED_SEC;
+    this.seekCheck = null;
   }
 
   jumped(before, after, elapsedMs) {
@@ -732,6 +876,7 @@ export class LookaheadSession {
   }
 
   reportStall(cause) {
+    this.logEvent(EVENT.STALL, { code: cause });
     this.stall = cause;
     if (cause === ERROR_CODE.CAPTURE_FAILED || this.reportedStalls.has(cause)) return;
     this.reportedStalls.add(cause);
@@ -824,6 +969,7 @@ export class LookaheadSession {
 
   moveAhead() {
     const time = this.main.time + this.playOnLeadSec();
+    this.logEvent(EVENT.PLAY_ON, { from: this.main.time, to: time });
     this.uselessJumps++;
     this.transcriber.reset();
     this.soughtTo = null;
@@ -879,6 +1025,7 @@ export class LookaheadSession {
       transcriber: { ...transcriber.stats, buffered: transcriber.buffered() },
       page: this.pageWait,
       sentToPage: this.sentToPage,
+      events: this.log.list(),
     };
   }
 
@@ -895,6 +1042,8 @@ export class LookaheadSession {
     const ranOut = this.pausedShort();
     const cues = this.newLines(answered);
     this.coverage.add(from, to);
+    this.logEvent(EVENT.COVERAGE, { from, to });
+    this.coverageAt = Date.now();
     if (asked) this.transcribed.add(from, to);
     this.soughtTo = null;
     this.soughtAgain = null;
@@ -913,6 +1062,8 @@ export class LookaheadSession {
     const holdMs = this.resumeHoldSec(ranOut) * 1000;
     const mainTime = this.main?.time ?? null;
     this.sentToPage = { mainTime, coveredTo: mainTime === null ? null : this.coverage.endAt(mainTime), holdMs, at: Date.now() };
+    this.sentFor = this.videoId;
+    this.reportsSinceSend = 0;
     this.toMain({ type: 'cues', videoId: this.videoId, cues, coverage: this.coverage.ranges, holdMs });
   }
 
@@ -943,6 +1094,8 @@ export class LookaheadSession {
     if (to === null) return false;
     const next = this.coverage.ranges.find(([start]) => start > target)?.[0] ?? to;
     this.coverage.add(target, Math.min(next, to));
+    this.logEvent(EVENT.SKIP_GAP, { from: target, to: Math.min(next, to) });
+    this.coverageAt = Date.now();
     this.sendCues([]);
     return true;
   }
@@ -956,6 +1109,7 @@ export class LookaheadSession {
     }
 
     if (main.videoId && main.videoId !== this.videoId) {
+      this.logEvent(EVENT.VIDEO_CHANGE, { time: main.time });
       this.videoId = main.videoId;
       this.coverage = new Coverage();
       this.transcribed = new Coverage();
@@ -970,7 +1124,7 @@ export class LookaheadSession {
       this.forgetFailure();
       this.restartAudioWait();
       this.resetSpeech();
-      chrome.tabs.update(this.scoutTabId, { url: watchUrl(main.videoId, main.time) }).catch(() => {});
+      this.navigateScout(main.videoId, main.time);
       this.hold(5000);
       return;
     }
@@ -980,7 +1134,7 @@ export class LookaheadSession {
 
     if (scout.videoId !== this.videoId) {
       if (!done) {
-        chrome.tabs.update(this.scoutTabId, { url: watchUrl(this.videoId, target) }).catch(() => {});
+        this.navigateScout(this.videoId, target);
         this.hold(5000);
       }
       return;

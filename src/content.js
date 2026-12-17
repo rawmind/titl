@@ -35,6 +35,17 @@
   const PRESS_EVENTS = [POINTER_PRESS, KEY_PRESS];
   const NOTICE_NO_SPEECH = 'noSpeechYet';
   const READY = Object.freeze({ AT_END: 'end', LAST_PART: 'lastPart', LEAD: 'lead' });
+  const PAGE_EVENT = Object.freeze({
+    PRESS: 'press',
+    WAIT_START: 'wait-start',
+    WAIT_END: 'wait-end',
+    RESUME: 'resume',
+    CUES: 'cues',
+    HOLD: 'hold',
+  });
+  const WAIT_END = Object.freeze({ USER: 'user', FAILURE: 'failure', LOAD: 'load' });
+  const VIDEO_EVENTS = ['seeking', 'seeked', 'play', 'pause', 'playing', 'ended', 'loadstart', 'ratechange'];
+  const PAGE_EVENTS_MAX = 300;
   const t = (key, ...subs) => chrome.i18n?.getMessage(key, subs.map(String)) || key;
 
   let root = null;
@@ -78,6 +89,8 @@
   let scoutAd = false;
   let scoutAdAt = 0;
   let scoutSkippable = false;
+  let pageEvents = [];
+  let notedHold = 0;
 
   let revealed = false;
   let hintEl = null;
@@ -278,7 +291,25 @@
 
   function onPress(e) {
     const mayPlay = e.type === KEY_PRESS ? PLAY_KEYS.has(e.key) : (findPlayer()?.contains(e.target) ?? false);
-    if (mayPlay && !ownControl(e.target)) pressedAt = Date.now();
+    if (!mayPlay || ownControl(e.target)) return;
+    pressedAt = Date.now();
+    noteEvent(PAGE_EVENT.PRESS);
+  }
+
+  function noteEvent(type, fields = {}) {
+    if (mode !== MODE_LOOKAHEAD) return;
+    pageEvents.push({ at: Date.now(), type, ...fields });
+    if (pageEvents.length > PAGE_EVENTS_MAX) pageEvents.shift();
+  }
+
+  function takeEvents() {
+    const taken = pageEvents;
+    pageEvents = [];
+    return taken;
+  }
+
+  function playbackFields(video) {
+    return { time: video.currentTime, paused: video.paused, rate: video.playbackRate };
   }
 
   function pressedPlay() {
@@ -637,7 +668,16 @@
     lastCuesAt = Date.now();
     cuesMessages++;
     lastHoldMs = msg.holdMs ?? null;
+    noteCues(msg.holdMs ?? 0);
     maybeResume();
+  }
+
+  function noteCues(holdMs) {
+    const video = getVideo();
+    if (!video) return;
+    const time = video.currentTime;
+    const end = coveredTo(time);
+    noteEvent(PAGE_EVENT.CUES, end === null ? { time, holdMs } : { time, coveredTo: end, holdMs });
   }
 
   function readyBy({ currentTime, duration }) {
@@ -703,11 +743,14 @@
     waiting = true;
     ranOut = duringPlayback;
     lastReport = 0;
+    noteEvent(PAGE_EVENT.WAIT_START, { time: video.currentTime, ranOut });
     video.pause();
     updateBadge();
   }
 
-  function resume(video) {
+  function resume(video, why) {
+    if (waiting) noteEvent(PAGE_EVENT.WAIT_END, { time: video.currentTime, why });
+    noteEvent(PAGE_EVENT.RESUME, { time: video.currentTime, paused: video.paused });
     waiting = false;
     ranOut = false;
     updateBadge();
@@ -719,7 +762,13 @@
 
   function maybeResume() {
     const video = getVideo();
-    if (waiting && video && isReady(video) && (document.hidden || Date.now() >= holdUntil)) resume(video);
+    if (!waiting || !video) return;
+    const reason = readyBy(video);
+    if (reason === null) return;
+    if (document.hidden || Date.now() >= holdUntil) return resume(video, reason);
+    if (notedHold === holdUntil) return;
+    notedHold = holdUntil;
+    noteEvent(PAGE_EVENT.HOLD, { time: video.currentTime, holdLeftMs: holdUntil - Date.now() });
   }
 
   function runOutLimit(video) {
@@ -743,7 +792,7 @@
   function watchWait(video) {
     maybeResume();
     if (!waiting || !ranOut || failedAt === null || Date.now() - failedAt < FAILURE_RESUME_MS) return;
-    if (transcriptionShort(video.currentTime)) resume(video);
+    if (transcriptionShort(video.currentTime)) resume(video, WAIT_END.FAILURE);
   }
 
   function watchCoverage(video, cue) {
@@ -759,6 +808,11 @@
   function attachVideo(video) {
     attachedVideo = video;
     const active = () => mode === MODE_LOOKAHEAD && video === attachedVideo;
+    for (const type of VIDEO_EVENTS) {
+      video.addEventListener(type, () => {
+        if (active()) noteEvent(type, playbackFields(video));
+      });
+    }
     video.addEventListener('seeked', () => {
       if (!active()) return;
       ranOut = false;
@@ -771,6 +825,7 @@
       const ours = resumingByUs && !pressedPlay();
       resumingByUs = false;
       if (!ours && waiting) {
+        noteEvent(PAGE_EVENT.WAIT_END, { time: video.currentTime, why: WAIT_END.USER });
         waiting = false;
         ranOut = false;
         skipTranslationWait = true;
@@ -789,6 +844,7 @@
     });
     video.addEventListener('loadstart', () => {
       if (!active()) return;
+      if (!video.paused && waiting) noteEvent(PAGE_EVENT.WAIT_END, { time: video.currentTime, why: WAIT_END.LOAD });
       if (!video.paused) waiting = false;
       resumingByUs = waiting;
       pressedAt = null;
@@ -845,6 +901,8 @@
         duration: video.duration,
         ad: isAd(),
         wait: waitState(video),
+        events: takeEvents(),
+        sentAt: Date.now(),
       });
     }
   }
@@ -890,6 +948,8 @@
     scoutAd = false;
     scoutAdAt = 0;
     scoutSkippable = false;
+    pageEvents = [];
+    notedHold = 0;
     transcriptionSlow = false;
     liveOriginal = liveTranslation = statusText = translationNotice = lookaheadNotice = '';
     liveHistory = [];

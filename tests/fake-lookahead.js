@@ -19,6 +19,7 @@ const SEGMENTS_PER_REQUEST = 100;
 const LETTERS = 26;
 const FIRST_LETTER = 97;
 const TIMEOUT_SEC = DEFAULTS.requestTimeoutSec;
+export const LAST_FRAME_SEC = 0.04;
 
 let now = 1_000_000;
 Date.now = () => now;
@@ -123,11 +124,19 @@ function fakeWorld({ took, origin, time, duration, rate, answer }) {
     played: [],
     toggles: [],
     pageAt: 0,
+    pageReports: false,
+    reported: 0,
+    ignoresSeeks: false,
+    ignoredSeeks: [],
+    stallsAtEnd: false,
+    dropCues: 0,
+    droppedCues: [],
   };
   world.obey = (msg) => {
     const { scout } = world;
     if (msg.rate) scout.rate = msg.rate;
-    if (msg.seek != null) {
+    if (msg.seek != null && world.ignoresSeeks) world.ignoredSeeks.push({ from: scout.time, to: msg.seek, at: world.elapsed });
+    else if (msg.seek != null) {
       world.seeks.push({ from: scout.time, to: msg.seek, at: world.elapsed });
       Object.assign(scout, { time: msg.seek, ended: false });
       world.capturedFrom = msg.seek + world.captureOffset;
@@ -138,7 +147,13 @@ function fakeWorld({ took, origin, time, duration, rate, answer }) {
     scout.paused = paused;
   };
   world.toOrigin = (msg) => {
-    world.page?.send(msg);
+    const dropped = msg.type === 'cues' && world.dropCues > 0;
+    if (dropped) {
+      world.dropCues--;
+      world.droppedCues.push({ at: world.elapsed, main: world.main.time });
+    } else {
+      world.page?.send(msg);
+    }
     if (msg.type === 'notice') world.notices.push(msg.notice);
     if (msg.type === 'status') world.statuses.push(msg.error);
     if (msg.type === 'slow') world.slow.push(msg.slow);
@@ -179,7 +194,9 @@ function moveScout(world) {
   const { scout, main, session } = world;
   if (scout.paused || scout.ended || scout.ad) return;
   if (world.startsAt !== null && world.elapsed <= world.startsAt) return;
-  scout.time = Math.min(scout.time + (STEP_MS / 1000) * scout.rate, main.duration);
+  const last = world.stallsAtEnd ? main.duration - LAST_FRAME_SEC : main.duration;
+  if (world.stallsAtEnd && scout.time >= last) return;
+  scout.time = Math.min(scout.time + (STEP_MS / 1000) * scout.rate, last);
   if (scout.time - world.capturedFrom >= scout.rate - 1e-6) {
     const t0 = world.capturedFrom;
     world.capturedFrom += scout.rate;
@@ -226,6 +243,12 @@ function moveMain(world) {
       if (!main.paused) main.time = next;
     }
   }
+  if (world.pageReports && origin === ORIGIN.PAGE) {
+    const reports = page.sent.slice(world.reported).filter(({ type }) => type === 'main-state');
+    world.reported = page.sent.length;
+    for (const report of reports) session.onMainState(overTheWire(report));
+    return;
+  }
   session.onMainState(overTheWire(main.ad ? { ...main, ...world.adState } : main));
 }
 
@@ -240,8 +263,9 @@ async function openPage(world, { pageOptions, translate }) {
   await flush();
 }
 
-export async function openLookahead(LookaheadSession, { took = 1, origin = ORIGIN.PAUSED, time = 0, duration = 3600, rate = 1, answer = speech, pageOptions = {}, translate, language = 'en' } = {}) {
+export async function openLookahead(LookaheadSession, { took = 1, origin = ORIGIN.PAUSED, time = 0, duration = 3600, rate = 1, answer = speech, pageOptions = {}, translate, language = 'en', pageReports = false } = {}) {
   const world = fakeWorld({ took, origin, time, duration, rate, answer });
+  world.pageReports = pageReports;
   world.origin = origin;
   globalThis.chrome = fakeChrome(world);
   serveWhisper(world);
