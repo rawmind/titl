@@ -392,6 +392,9 @@
   "noSpeechYet": {
     "message": "Chưa phát hiện lời nói"
   },
+  "transcriptionSlow": {
+    "message": "Việc chuyển giọng nói thành văn bản trên máy tính này chậm hơn video. Mô hình Whisper nhỏ hơn có thể giúp ích."
+  },
   "welcomeTitle": {
     "message": "Hai bước để có phụ đề"
   },

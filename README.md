@@ -34,7 +34,7 @@ Most live-caption tools show each line **after** it's spoken, upload your audio 
 ### ⏱️ On time, not late
 - **Lookahead mode:** a muted copy of the video plays a few seconds ahead in a collapsed tab, so each line appears **with** the speech, or a moment before
 - **Live mode** for live streams and any other tab: subtitles 3–5 s late
-- Follows seeks, speed changes, ads and video changes, and pauses briefly until subtitles are ready
+- Follows seeks, speed changes, ads and video changes, and pauses until subtitles are ready, also when they run out during playback
 
 </td>
 <td width="50%" valign="top">
@@ -347,7 +347,7 @@ A few parts are tuned for Serbian:
 | "Click the video once to download the translation model" | Click anywhere on the YouTube page, or use **Download translation model** in Options. |
 | "Translation unavailable: Cannot reach the model API" | The local model server isn't running, or the **Model API URL** is wrong. Use **Test connection** in Options. |
 | "Model API returned 403" with Ollama | Start Ollama with `OLLAMA_ORIGINS='chrome-extension://*'` so it accepts requests from the extension. |
-| Subtitles keep pausing the video, or "Preparing subtitles…" takes long | Open **Options → Debug info**. If **runs on** says CPU and **last request** is close to or above 1× real time, the computer is too slow for the model. Titl already switches to a faster mode on slow computers. On Windows with an NVIDIA card, run `titl install` again so it can pick the CUDA build. |
+| Subtitles keep pausing the video, or "Preparing subtitles…" takes long | Open **Options → Debug info**. If **runs on** says CPU and **last request** is close to or above 1× real time, the computer is too slow for the model; while the video waits, Titl then says that transcription is slower than the video. Titl already switches to a faster mode on slow computers. To use a smaller model, run `titl install --download-model base`, or `tiny`, the fastest and least accurate; `titl install --download-model small` is the CPU default. On Windows with an NVIDIA card, run `titl install` again so it can pick the CUDA build. |
 | Local LLM translation pauses the video often | The model is slower than the speech. Start llama-server with `--swa-full -c 2048 -np 1`, or pick a smaller model. |
 | "Chrome can't translate … on this device" | That language pair isn't offered by Chrome's translator. Pick another target. |
 | "Chrome downloaded the language pack but didn't finish installing it", or an older version stuck at "Downloading… 100%" | Restart Chrome and click **Download translation model** once more. If it happens again, check that the disk Chrome is installed on has free space. |
@@ -371,7 +371,7 @@ your tab ── main-state (time, paused, rate) ──▶ background ◀── s
 - The hidden tab's audio comes from `video.captureStream()` and is stamped with video time.
 - Audio is cut into 8 s windows that don't overlap. Each window starts where the last *complete* Whisper segment ended. A segment within 1 s of the window edge may be cut mid-word, so it is redone in the next window.
 - Segment timestamps place each cue at an exact video time. Your tab shows the cue at `currentTime + showEarlySec`.
-- The hidden tab follows seeks, video changes and playback rate. It pauses once it is 45 s ahead. When an ad there delays subtitles, the badge on your video says so and, once YouTube offers skipping, links to the Titl tab so you can press "Skip" yourself.
+- The hidden tab follows seeks, video changes and playback rate. It pauses once it is 45 s ahead, or when enough audio is waiting for a slow whisper-server. Your video pauses when its subtitles run out and goes on once the next ones are ready. If you press play instead of waiting, the hidden tab moves ahead of your video, so subtitles return while it plays. When an ad there delays subtitles, the badge on your video says so and, once YouTube offers skipping, links to the Titl tab so you can press "Skip" yourself.
 - Cost: the video streams twice.
 
 ### Live mode

@@ -392,6 +392,9 @@
   "noSpeechYet": {
     "message": "Henüz konuşma algılanmadı"
   },
+  "transcriptionSlow": {
+    "message": "Bu bilgisayarda yazıya dökme işlemi videodan yavaş. Daha küçük bir Whisper modeli yardımcı olabilir."
+  },
   "welcomeTitle": {
     "message": "Altyazılara iki adım"
   },

@@ -5,6 +5,7 @@
   const LIVE_CLEAR_AFTER_MS = 6000;
   const LIVE_MAX_CHARS = 220;
   const CUE_HOLD_SEC = 0.6;
+  const JOIN_TOLERANCE_SEC = 0.5;
   const TICK_MS = 100;
   const REPORT_MS = 500;
   const TRANSLATOR_SOURCE_FALLBACK = { sr: 'hr', bs: 'hr' };
@@ -22,6 +23,17 @@
   const MODE_LIVE = 'live';
   const SCOUT_AD_NOTE_LEAD_SEC = 15;
   const SCOUT_AD_EXPIRE_MS = 12000;
+  const RUN_OUT_SEC = 0.6;
+  const RUN_OUT_MAX_SHARE = 0.7;
+  const END_TOLERANCE_SEC = 1;
+  const CATCH_UP_MIN_SEC = 0.1;
+  const FAILURE_RESUME_MS = 5000;
+  const PRESS_PLAY_MS = 1000;
+  const PLAY_KEYS = new Set(['k', ' ', 'Enter', 'MediaPlayPause', 'MediaPlay']);
+  const POINTER_PRESS = 'pointerdown';
+  const KEY_PRESS = 'keydown';
+  const PRESS_EVENTS = [POINTER_PRESS, KEY_PRESS];
+  const NOTICE_NO_SPEECH = 'noSpeechYet';
   const t = (key, ...subs) => chrome.i18n?.getMessage(key, subs.map(String)) || key;
 
   let root = null;
@@ -34,6 +46,10 @@
   let statusText = '';
   let translationNotice = '';
   let lookaheadNotice = '';
+  let transcriptionSlow = false;
+  let errorShown = false;
+  let stallShown = false;
+  let failedAt = null;
 
   let liveOriginal = '';
   let liveTranslation = '';
@@ -49,7 +65,11 @@
   let lastReport = 0;
   let attachedVideo = null;
   let waiting = false;
+  let ranOut = false;
+  let playOnFrom = null;
+  let holdUntil = 0;
   let resumingByUs = false;
+  let pressedAt = null;
   let checkOnPlay = false;
   let scoutAd = false;
   let scoutAdAt = 0;
@@ -248,8 +268,21 @@
     }
   }
 
+  function ownControl(target) {
+    return (root?.contains(target) ?? false) || (toggleEl?.contains(target) ?? false);
+  }
+
+  function onPress(e) {
+    const mayPlay = e.type === KEY_PRESS ? PLAY_KEYS.has(e.key) : (findPlayer()?.contains(e.target) ?? false);
+    if (mayPlay && !ownControl(e.target)) pressedAt = Date.now();
+  }
+
+  function pressedPlay() {
+    return pressedAt !== null && Date.now() - pressedAt <= PRESS_PLAY_MS;
+  }
+
   function updateBadge() {
-    if (!ensureOverlay()) return;
+    if (mode === null || !ensureOverlay()) return;
     const text = waiting ? waitingText() : translationNotice || statusText || scoutAdNote() || lookaheadNotice;
     const aboutAd = waiting ? adInTitlTab() : text !== '' && text === scoutAdNote();
     const canSkip = aboutAd && scoutSkippable;
@@ -261,7 +294,12 @@
 
   function waitingText() {
     if (adInTitlTab()) return t('preparingDuringAd');
-    return statusText || lookaheadNotice || t('preparingSubtitles');
+    return statusText || lookaheadNotice || (waitsForSlowTranscription() ? t('transcriptionSlow') : t('preparingSubtitles'));
+  }
+
+  function waitsForSlowTranscription() {
+    const video = getVideo();
+    return transcriptionSlow && video !== null && transcribedAhead(video.currentTime) < options.minLeadSec;
   }
 
   function adInTitlTab() {
@@ -281,12 +319,21 @@
     if (error) statusText = `⚠ ${error}`;
     else if (delayed) statusText = t('delayed', Math.round(lag));
     else statusText = '';
+    errorShown = typeof error === 'string' && error !== '';
+    noteFailure();
     updateBadge();
   }
 
   function showLookaheadNotice(key) {
     lookaheadNotice = key ? t(key) : '';
+    stallShown = lookaheadNotice !== '' && key !== NOTICE_NO_SPEECH;
+    noteFailure();
     updateBadge();
+  }
+
+  function noteFailure() {
+    if (errorShown || stallShown) failedAt ??= Date.now();
+    else failedAt = null;
   }
 
   function setTranslationNotice(text) {
@@ -522,25 +569,37 @@
     cues = [];
     coverage = [];
     checkOnPlay = true;
+    ranOut = false;
+    playOnFrom = null;
+    holdUntil = 0;
     cueJob = null;
     skipTranslationWait = false;
     translateChain = Promise.resolve();
   }
 
+  function rangeAt(time) {
+    return coverage.find(([a, b]) => time >= a - JOIN_TOLERANCE_SEC && time <= b);
+  }
+
   function transcribedAhead(time) {
-    const range = coverage.find(([a, b]) => time >= a - 1 && time <= b);
+    const range = rangeAt(time);
     return range ? range[1] - time : -1;
   }
 
-  function coveredAhead(time) {
-    const range = coverage.find(([a, b]) => time >= a - 1 && time <= b);
-    if (!range) return -1;
+  function coveredTo(time) {
+    const range = rangeAt(time);
+    if (!range) return null;
     let end = range[1];
     if (translator && !skipTranslationWait) {
       const pending = cues.find((c) => c.end >= time && c.start < end && !translationReady(c));
       if (pending) end = Math.max(time, pending.start);
     }
-    return end - time;
+    return end;
+  }
+
+  function coveredAhead(time) {
+    const end = coveredTo(time);
+    return end === null ? -1 : end - time;
   }
 
   function cueAt(time) {
@@ -570,37 +629,95 @@
       translateCues();
     }
     coverage = msg.coverage;
+    holdUntil = Date.now() + (msg.holdMs ?? 0);
     maybeResume();
   }
 
-  function pauseUntilReady(video) {
-    if (!options.minLeadSec || video.paused || isAd()) return;
-    if (coveredAhead(video.currentTime) >= options.minLeadSec) return;
+  function isReady({ currentTime, duration }) {
+    const lastPart = duration - END_TOLERANCE_SEC;
+    return currentTime >= lastPart || coveredTo(currentTime) >= lastPart || coveredAhead(currentTime) >= options.minLeadSec;
+  }
+
+  function pauseUntilReady(video, duringPlayback = false) {
+    if (!options.minLeadSec || video.paused || isAd() || isReady(video)) return;
     waiting = true;
+    ranOut = duringPlayback;
+    lastReport = 0;
     video.pause();
     updateBadge();
   }
 
+  function resume(video) {
+    waiting = false;
+    ranOut = false;
+    updateBadge();
+    resumingByUs = video.paused;
+    video.play().catch(() => {
+      resumingByUs = false;
+    });
+  }
+
   function maybeResume() {
     const video = getVideo();
-    if (!waiting || !video || coveredAhead(video.currentTime) < options.minLeadSec) return;
-    waiting = false;
-    updateBadge();
-    resumingByUs = true;
-    video.play().catch(() => {});
+    if (waiting && video && isReady(video) && (document.hidden || Date.now() >= holdUntil)) resume(video);
+  }
+
+  function runOutLimit(video) {
+    return Math.min(RUN_OUT_SEC * video.playbackRate, RUN_OUT_MAX_SHARE * options.minLeadSec);
+  }
+
+  function transcriptionShort(time) {
+    return transcribedAhead(time) < options.minLeadSec;
+  }
+
+  function playOn({ currentTime }) {
+    if (!transcriptionShort(currentTime)) return;
+    playOnFrom = currentTime + Math.max(0, transcribedAhead(currentTime));
+  }
+
+  function caughtUp(video) {
+    const time = video.currentTime;
+    return time + transcribedAhead(time) > playOnFrom + CATCH_UP_MIN_SEC && coveredAhead(time) > runOutLimit(video);
+  }
+
+  function watchWait(video) {
+    maybeResume();
+    if (!waiting || !ranOut || failedAt === null || Date.now() - failedAt < FAILURE_RESUME_MS) return;
+    if (transcriptionShort(video.currentTime)) resume(video);
+  }
+
+  function watchCoverage(video, cue) {
+    if (!options.minLeadSec || isAd() || video.seeking) return;
+    if (waiting) return watchWait(video);
+    if (playOnFrom !== null && caughtUp(video)) playOnFrom = null;
+    if (playOnFrom !== null || video.paused || video.readyState < HTMLMediaElement.HAVE_FUTURE_DATA) return;
+    const untranslated = cue && translator && !skipTranslationWait && !translationReady(cue);
+    if (!untranslated && coveredAhead(video.currentTime) > runOutLimit(video)) return;
+    if (failedAt === null || !transcriptionShort(video.currentTime)) pauseUntilReady(video, true);
   }
 
   function attachVideo(video) {
     attachedVideo = video;
     const active = () => mode === MODE_LOOKAHEAD && video === attachedVideo;
-    video.addEventListener('seeked', () => active() && pauseUntilReady(video));
+    video.addEventListener('seeked', () => {
+      if (!active()) return;
+      ranOut = false;
+      playOnFrom = null;
+      holdUntil = 0;
+      pauseUntilReady(video);
+    });
     video.addEventListener('play', () => {
       if (!active()) return;
-      if (resumingByUs) {
-        resumingByUs = false;
-      } else if (waiting) {
+      const ours = resumingByUs && !pressedPlay();
+      resumingByUs = false;
+      if (!ours && waiting) {
         waiting = false;
+        ranOut = false;
         skipTranslationWait = true;
+        if (!isAd()) {
+          checkOnPlay = false;
+          playOn(video);
+        }
         updateBadge();
       }
     });
@@ -614,7 +731,11 @@
       if (!active()) return;
       if (!video.paused) waiting = false;
       resumingByUs = waiting;
+      pressedAt = null;
       checkOnPlay = true;
+      ranOut = false;
+      playOnFrom = null;
+      holdUntil = 0;
       skipTranslationWait = false;
       updateBadge();
     });
@@ -650,7 +771,7 @@
     const cue = isAd() ? null : cueAt(video.currentTime + options.showEarlySec);
     renderCue(cue);
     translateCues();
-    if (cue && translator && !skipTranslationWait && !waiting && !video.paused && !translationReady(cue)) pauseUntilReady(video);
+    watchCoverage(video, cue);
 
     if (Date.now() - lastReport >= REPORT_MS) {
       lastReport = Date.now();
@@ -659,6 +780,7 @@
         videoId,
         time: video.currentTime,
         paused: video.paused,
+        seeking: video.seeking,
         rate: video.playbackRate,
         duration: video.duration,
         ad: isAd(),
@@ -673,6 +795,7 @@
     revealed = false;
     hidden = false;
     window.addEventListener('keydown', onKeyDown, true);
+    for (const type of PRESS_EVENTS) window.addEventListener(type, onPress, true);
     ensureOverlay();
     setupTranslator().catch((err) => translationFailed(err.message));
     if (mode !== MODE_LOOKAHEAD) return;
@@ -682,6 +805,7 @@
 
   function stop() {
     window.removeEventListener('keydown', onKeyDown, true);
+    for (const type of PRESS_EVENTS) window.removeEventListener(type, onPress, true);
     clearInterval(timer);
     clearTimeout(liveClearTimer);
     removeGestureListeners?.();
@@ -691,9 +815,18 @@
     skipTranslationWait = false;
     translateChain = Promise.resolve();
     waiting = false;
+    ranOut = false;
+    playOnFrom = null;
+    holdUntil = 0;
+    resumingByUs = false;
+    pressedAt = null;
+    errorShown = false;
+    stallShown = false;
+    failedAt = null;
     scoutAd = false;
     scoutAdAt = 0;
     scoutSkippable = false;
+    transcriptionSlow = false;
     liveOriginal = liveTranslation = statusText = translationNotice = lookaheadNotice = '';
     liveHistory = [];
     resizeObserver?.disconnect();
@@ -730,6 +863,10 @@
         break;
       case 'notice':
         if (mode === MODE_LOOKAHEAD) showLookaheadNotice(msg.notice);
+        break;
+      case 'slow':
+        transcriptionSlow = mode === MODE_LOOKAHEAD && msg.slow;
+        updateBadge();
         break;
       case 'scout-ad':
         scoutAd = msg.ad;

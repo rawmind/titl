@@ -392,6 +392,9 @@
   "noSpeechYet": {
     "message": "Nenhuma fala detectada ainda"
   },
+  "transcriptionSlow": {
+    "message": "A transcrição neste computador está mais lenta que o vídeo. Um modelo menor do Whisper pode ajudar."
+  },
   "welcomeTitle": {
     "message": "Dois passos para ter legendas"
   },

@@ -392,6 +392,9 @@
   "noSpeechYet": {
     "message": "لم يُكتشف أي كلام بعد"
   },
+  "transcriptionSlow": {
+    "message": "نسخ الكلام على هذا الكمبيوتر أبطأ من الفيديو. قد يفيد نموذج Whisper أصغر."
+  },
   "welcomeTitle": {
     "message": "خطوتان للحصول على الترجمة النصية"
   },

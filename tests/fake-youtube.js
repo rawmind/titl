@@ -4,6 +4,19 @@ import vm from 'node:vm';
 const CONTENT = readFileSync(new URL('../src/content.js', import.meta.url), 'utf8');
 export const HAVE_METADATA = 1;
 export const HAVE_ENOUGH_DATA = 4;
+export const PRESS = Object.freeze({ POINTER: 'pointerdown', KEY: 'keydown' });
+
+class PressEvent extends Event {
+  constructor(type, origin, key) {
+    super(type);
+    this.origin = origin;
+    this.key = key;
+  }
+
+  get target() {
+    return this.origin;
+  }
+}
 
 class FakeElement extends EventTarget {
   constructor(tag) {
@@ -73,6 +86,13 @@ class FakeElement extends EventTarget {
     this.parentElement = null;
   }
 
+  contains(node) {
+    for (let at = node; at; at = at.parentElement) {
+      if (at === this) return true;
+    }
+    return false;
+  }
+
   matches(selector) {
     if (selector.startsWith('#')) return this.id === selector.slice(1);
     if (selector.startsWith('.')) return this.classes.has(selector.slice(1));
@@ -90,13 +110,17 @@ class FakeElement extends EventTarget {
 }
 
 export class FakeVideo extends FakeElement {
-  constructor() {
+  constructor({ schedule = () => {}, press = () => {} } = {}) {
     super('video');
+    this.schedule = schedule;
+    this.press = press;
+    this.seeking = false;
     this.paused = true;
     this.currentTime = 0;
     this.duration = 600;
     this.playbackRate = 1;
     this.readyState = HAVE_ENOUGH_DATA;
+    this.rejectsPlay = false;
   }
 
   fire(type) {
@@ -104,6 +128,7 @@ export class FakeVideo extends FakeElement {
   }
 
   play() {
+    if (this.rejectsPlay) return Promise.reject(new Error('NotAllowedError'));
     if (this.paused) {
       this.paused = false;
       this.fire('play');
@@ -119,6 +144,7 @@ export class FakeVideo extends FakeElement {
   }
 
   startPlaying() {
+    this.press(PRESS.POINTER, this);
     this.play();
     this.readyState = HAVE_ENOUGH_DATA;
     this.fire('playing');
@@ -134,6 +160,31 @@ export class FakeVideo extends FakeElement {
     this.fire('playing');
   }
 
+  seekTo(time, takesMs = 0) {
+    this.seeking = true;
+    this.currentTime = time;
+    this.fire('seeking');
+    const done = () => {
+      if (this.currentTime !== time || !this.seeking) return;
+      this.seeking = false;
+      this.fire('seeked');
+    };
+    if (takesMs > 0) this.schedule(takesMs, done);
+    else done();
+  }
+
+  loadThenAutoplay(afterMs) {
+    this.fire('emptied');
+    this.readyState = 0;
+    this.currentTime = 0;
+    this.fire('loadstart');
+    this.schedule(afterMs, () => {
+      this.play();
+      this.readyState = HAVE_ENOUGH_DATA;
+      this.fire('playing');
+    });
+  }
+
   loadNext({ autoplay = true } = {}) {
     this.fire('emptied');
     if (autoplay) this.play();
@@ -146,22 +197,28 @@ export class FakeVideo extends FakeElement {
   }
 }
 
-export function openYouTube(videoId) {
+export function openYouTube(videoId, { translate = () => new Promise(() => {}) } = {}) {
   const body = new FakeElement('body');
   const player = new FakeElement('div');
   player.id = 'movie_player';
   const controls = new FakeElement('div');
   controls.className = 'ytp-right-controls';
-  const video = new FakeVideo();
+  const window = new EventTarget();
+  const clock = { now: Date.now() };
+  const due = [];
+  const hooks = {
+    schedule: (ms, fn) => due.push({ at: clock.now + ms, fn }),
+    press: (type, target, key) => window.dispatchEvent(new PressEvent(type, target, key)),
+  };
+  const video = new FakeVideo(hooks);
   player.append(controls, video);
   body.append(player);
 
   let listener = null;
   const ticks = [];
   const sent = [];
-  const window = new EventTarget();
   const location = { href: `https://www.youtube.com/watch?v=${videoId}` };
-  const clock = { now: Date.now() };
+  const page = { hidden: false };
   const context = vm.createContext({
     window,
     self: window,
@@ -179,6 +236,9 @@ export function openYouTube(videoId) {
     },
     HTMLMediaElement: { HAVE_FUTURE_DATA: 3 },
     document: {
+      get hidden() {
+        return page.hidden;
+      },
       createElement: (tag) => new FakeElement(tag),
       createElementNS: (_ns, tag) => new FakeElement(tag),
       querySelector: (selector) => body.querySelector(selector),
@@ -189,14 +249,14 @@ export function openYouTube(videoId) {
         onMessage: { addListener: (fn) => (listener = fn) },
         sendMessage: (msg) => {
           sent.push(msg);
-          return msg.type === 'llm-translate' ? new Promise(() => {}) : Promise.resolve({ ok: true });
+          return msg.type === 'llm-translate' ? translate(msg) : Promise.resolve({ ok: true });
         },
       },
     },
   });
   vm.runInContext(CONTENT, context);
 
-  const page = {
+  Object.assign(page, {
     player,
     video,
     sent,
@@ -204,7 +264,13 @@ export function openYouTube(videoId) {
     tick: () => ticks.forEach((fn) => fn()),
     advance: (ms) => {
       clock.now += ms;
+      for (let next = due.findIndex(({ at }) => at <= clock.now); next >= 0; next = due.findIndex(({ at }) => at <= clock.now)) {
+        due.splice(next, 1)[0].fn();
+      }
     },
+    click: (target) => hooks.press(PRESS.POINTER, target),
+    key: (key, target = body) => hooks.press(PRESS.KEY, target, key),
+    toggle: () => controls.querySelector('.ct-toggle'),
     badge: () => player.querySelector('.ct-badge-text')?.textContent ?? '',
     skipLink: () => player.querySelector('.ct-badge-link'),
     badgeVisible: () => player.querySelector('.ct-badge').classList.contains('ct-visible'),
@@ -215,13 +281,13 @@ export function openYouTube(videoId) {
       page.tick();
     },
     replaceVideo() {
-      const next = new FakeVideo();
+      const next = new FakeVideo(hooks);
       video.remove();
       player.append(next);
       page.video = next;
       page.tick();
       return next;
     },
-  };
+  });
   return page;
 }

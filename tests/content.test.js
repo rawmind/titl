@@ -5,6 +5,9 @@ import { HAVE_METADATA, openYouTube } from './fake-youtube.js';
 
 const A = 'aaaaaaaaaaa';
 const B = 'bbbbbbbbbbb';
+const C = 'ccccccccccc';
+const TICK_MS = 250;
+const AUTOPLAY_DELAYS_SEC = [0, 0.5, 1.25, 2, 5];
 const OPTIONS = { showEarlySec: 0, minLeadSec: 5, language: 'auto', translateTo: '', translationEngine: 'chrome', showOriginal: true, blurTranslation: false, subtitleSize: 100 };
 const settle = () =>
   new Promise((resolve) => {
@@ -134,7 +137,7 @@ test('pressing play during the wait skips it and is not undone', async () => {
 test('a quality switch without a new source changes nothing', async () => {
   const page = await watchingA();
   cues(page, A, [[0, 60]]);
-  page.video.currentTime = 120;
+  page.video.currentTime = 58;
   page.video.fire('waiting');
   page.video.fire('playing');
   page.tick();
@@ -179,6 +182,84 @@ test('after a reload without autoplay you can still start the video yourself', a
   assert.equal(page.video.paused, false);
   assert.equal(page.waitingForSubtitles(), false);
 });
+
+function wait(page, seconds) {
+  for (let ms = 0; ms < seconds * 1000; ms += TICK_MS) {
+    page.advance(TICK_MS);
+    page.tick();
+  }
+}
+
+async function waitingForB() {
+  const page = await watchingA();
+  page.navigate(B);
+  page.video.loadNext();
+  page.tick();
+  assert.ok(page.waitingForSubtitles());
+  return page;
+}
+
+async function autoplayAfterChange(delaySec, press = () => {}) {
+  const page = await waitingForB();
+  page.navigate(C);
+  page.video.loadThenAutoplay(delaySec * 1000);
+  wait(page, Math.max(0, delaySec - TICK_MS / 1000));
+  press(page);
+  wait(page, 1);
+  return page;
+}
+
+for (const delay of AUTOPLAY_DELAYS_SEC) {
+  test(`a play that YouTube starts ${delay} s after a video change waits for subtitles`, async () => {
+    const page = await autoplayAfterChange(delay);
+    assert.equal(page.video.paused, true);
+    assert.ok(page.waitingForSubtitles());
+    cues(page, C);
+    assert.equal(page.video.paused, false);
+    assert.equal(page.waitingForSubtitles(), false);
+  });
+
+  test(`a click on the video just before a play ${delay} s after a video change starts it for good`, async () => {
+    const page = await autoplayAfterChange(delay, (p) => p.click(p.video));
+    assert.equal(page.video.paused, false);
+    assert.equal(page.badge(), '');
+    wait(page, 3);
+    assert.equal(page.video.paused, false);
+  });
+}
+
+for (const key of ['k', ' ']) {
+  test(`the key "${key}" just before a late play after a video change starts it for good`, async () => {
+    const page = await autoplayAfterChange(2, (p) => p.key(key));
+    assert.equal(page.video.paused, false);
+    assert.equal(page.badge(), '');
+  });
+}
+
+const LATE_AUTOPLAY_SEC = 3;
+const NOT_A_PRESS = [
+  ['a click on the Titl button', { press: (p) => p.click(p.toggle()) }],
+  ['a click on the subtitles', { press: (p) => p.click(p.player.querySelector('.ct-primary')) }],
+  ['the Titl key to hide subtitles', { press: (p) => p.key('h') }],
+  ['a key that does not play', { press: (p) => p.key('ArrowRight') }],
+  ['a click outside the player', { press: (p) => p.click(p.player.parentElement) }],
+  ['a click long before the play', { press: (p) => p.click(p.video), at: 0 }],
+  ['the click that opened the next video', { before: (p) => p.click(p.video) }],
+];
+
+for (const [name, { press = () => {}, before = () => {}, at = LATE_AUTOPLAY_SEC - TICK_MS / 1000 }] of NOT_A_PRESS) {
+  test(`${name} is not taken for a press on play after a video change`, async () => {
+    const page = await waitingForB();
+    before(page);
+    page.navigate(C);
+    page.video.loadThenAutoplay(LATE_AUTOPLAY_SEC * 1000);
+    wait(page, at);
+    press(page);
+    wait(page, LATE_AUTOPLAY_SEC + 1 - at);
+    assert.equal(page.video.paused, true);
+    assert.ok(page.waitingForSubtitles());
+  });
+}
 
 test('live mode never pauses the video', async () => {
   const page = await watchingA({}, MODE.LIVE);

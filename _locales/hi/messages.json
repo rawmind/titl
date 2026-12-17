@@ -392,6 +392,9 @@
   "noSpeechYet": {
     "message": "अभी तक कोई बोली नहीं मिली"
   },
+  "transcriptionSlow": {
+    "message": "इस कंप्यूटर पर ट्रांसक्रिप्शन वीडियो से धीमा है। छोटा Whisper मॉडल मदद कर सकता है।"
+  },
   "welcomeTitle": {
     "message": "उपशीर्षकों तक बस दो कदम"
   },

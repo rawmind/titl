@@ -392,6 +392,9 @@
   "noSpeechYet": {
     "message": "Belum ada ucapan yang terdeteksi"
   },
+  "transcriptionSlow": {
+    "message": "Transkripsi di komputer ini lebih lambat daripada video. Model Whisper yang lebih kecil mungkin membantu."
+  },
   "welcomeTitle": {
     "message": "Dua langkah menuju subtitel"
   },

@@ -392,6 +392,9 @@
   "noSpeechYet": {
     "message": "Govor još nije prepoznat"
   },
+  "transcriptionSlow": {
+    "message": "Transkripcija na ovom računaru je sporija od videa. Manji Whisper model može da pomogne."
+  },
   "welcomeTitle": {
     "message": "Dva koraka do titlova"
   },
