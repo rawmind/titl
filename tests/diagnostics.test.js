@@ -84,7 +84,7 @@ test('unknown stays out of the answer, and existing helper users start as reache
   assert.deepEqual(diagnosticParams(seedDiagnostics('0.1.33', null, {}), null), { since: '0.1.33', start: 'none', error: 'none' });
   assert.deepEqual(diagnosticParams(seedDiagnostics('0.1.33', { sessions: 4 }, { autoStartServer: true }), null), { since: '0.1.33', helper: 'yes', start: 'none', error: 'none' });
   assert.deepEqual(diagnosticParams(seedDiagnostics('0.1.33', { sessions: 4 }, { autoStartServer: false }), null), { since: '0.1.33', start: 'none', error: 'none' });
-  const full = { since: '0.1.33', helper: 'yes', starts: 5, shown: 2, startError: 'none', error: 'whisper-failed', translationError: 'model-api-failed', exit: '0x1', backend: BACKEND.CPU, mode: MODE.LIVE };
+  const full = { since: '0.1.33', helper: 'yes', starts: 5, shown: 2, startError: 'none', error: 'whisper-failed', translationError: 'model-api-failed', exit: '0x1', backend: BACKEND.CPU, mode: MODE.LIVE, watches: { [ERROR_CODE.WATCH_STUCK_WAIT]: 1 }, waits: { total: 2, long: 1, veryLong: 0 }, gaveUp: { user: 1, stop: 0 }, playedMs: 60_000, coveredMs: 45_000, speed: 0.031, watchedMs: 120_000, lastMs: 60_000, trfail: 0, cpu: 'x64.8', ram: '16', gpu: 'cuda', gpuv: 'nvidia', model: 'small', osv: '15' };
   assert.deepEqual(Object.keys(diagnosticParams(full, 'chrome-143')), DIAGNOSTIC_PARAMS);
   assert.deepEqual(PAGE_PARAMS, DIAGNOSTIC_PARAMS);
 });

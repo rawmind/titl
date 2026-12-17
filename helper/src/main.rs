@@ -1,6 +1,7 @@
 mod config;
 mod diagnostics;
 mod extension;
+mod hardware;
 mod host;
 mod install;
 mod migrate;

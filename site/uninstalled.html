@@ -45,7 +45,7 @@
     const failed = document.getElementById('failed');
     const button = form.querySelector('button');
     const params = new URLSearchParams(location.hash.slice(1));
-    const clean = (value) => value?.replace(/[^\w.-]/g, '').slice(0, 40);
+    const clean = (value) => value?.replace(/[^\w.,-]/g, '').slice(0, 120);
     for (const input of form.querySelectorAll('[data-param]')) {
       input.value = clean(params.get(input.dataset.param)) ?? input.value;
     }

@@ -352,3 +352,35 @@ test('a lookahead session lost with the worker is stopped and recorded with its 
   assert.equal(areas.local.diagnostics.error, 'worker-restarted');
   assert.deepEqual(areas.session.errors.map(({ source, message, count }) => [source, message, count]), [['lookahead', 'worker-restarted', 1]]);
 });
+
+test('a stop writes the session\'s counters at once, with translation failures, and refreshes the uninstall page', async () => {
+  serveWhisper();
+  areas.session.state = { tabId: null, status: 'idle' };
+  await send({ type: 'start', tabId: 1 });
+  await send({ type: 'report-error', source: 'translation', message: 'Unable to create translator' });
+  await send({ type: 'report-error', source: 'llm-translate', message: 'HTTP 500' });
+  await diagnosticsSettled();
+  assert.equal(areas.local.diagnostics.trfail, undefined);
+  const urls = await uninstallUrlsAfter(() => send({ type: 'stop' }));
+  assert.equal(areas.local.diagnostics.trfail, 2);
+  assert.ok(Number.isFinite(areas.local.diagnostics.watchedMs));
+  assert.ok(Number.isFinite(areas.local.diagnostics.lastMs));
+  assert.match(urls.at(-1), /&watched=0&last=0&trfail=2/);
+});
+
+test('the helper\'s hardware answer and the model in use are kept as short codes, never paths or device names', async () => {
+  areas.local = { settings: { autoStartServer: true }, diagnostics: { since: '1.2.3' } };
+  areas.session.state = { tabId: null, status: 'idle' };
+  const info = { status: 'info', gpu: true, ram_gb: 32, cpu_arch: 'x64', cpus: 16, gpu_backend: 'cuda', gpu_vendor: 'nvidia', log: 'C:\\Users\\Ana\\titl\\server.log' };
+  const helper = mockHelper((cmd) => (cmd === 'info' ? info : { status: 'ready', port: 12345, model: 'C:\\Users\\Ana\\titl\\models\\ggml-large-v3-turbo-q5_0.bin' }));
+  const { sendMessage } = chrome.runtime;
+  chrome.runtime.sendMessage = async () => ({ ok: true });
+  await send({ type: 'start', tabId: 1 });
+  for (let i = 0; i < 50 && !areas.local.diagnostics.gpuv; i++) await diagnosticsSettled().then(() => Promise.resolve());
+  const { cpu, ram, gpu, gpuv, model } = areas.local.diagnostics;
+  assert.deepEqual({ cpu, ram, gpu, gpuv, model }, { cpu: 'x64.16', ram: '32', gpu: 'cuda', gpuv: 'nvidia', model: 'large-v3-turbo' });
+  assert.doesNotMatch(JSON.stringify(areas.local.diagnostics), /Ana|Users/);
+  helper.close();
+  chrome.runtime.sendMessage = sendMessage;
+  await send({ type: 'stop' });
+});

@@ -265,7 +265,7 @@ async function openPage(world, { pageOptions, translate }) {
   await flush();
 }
 
-export async function openLookahead(LookaheadSession, { took = 1, origin = ORIGIN.PAUSED, time = 0, duration = 3600, rate = 1, answer = speech, pageOptions = {}, translate, language = 'en', pageReports = false } = {}) {
+export async function openLookahead(LookaheadSession, { took = 1, origin = ORIGIN.PAUSED, time = 0, duration = 3600, rate = 1, answer = speech, pageOptions = {}, translate, language = 'en', pageReports = false, quality } = {}) {
   const world = fakeWorld({ took, origin, time, duration, rate, answer });
   world.pageReports = pageReports;
   world.origin = origin;
@@ -274,6 +274,7 @@ export async function openLookahead(LookaheadSession, { took = 1, origin = ORIGI
   world.session = new LookaheadSession(MAIN_TAB, { ...DEFAULTS, language, minLeadSec: pageOptions.minLeadSec ?? DEFAULTS.minLeadSec }, {
     onError: (source, error) => world.errors.push([source, error?.message ?? error]),
     onLanguage: (detected) => world.languages.push(detected),
+    ...(quality ? { quality } : {}),
   });
   if (origin === ORIGIN.PAGE) await openPage(world, { pageOptions, translate });
   const { setTimeout: realSetTimeout } = globalThis;

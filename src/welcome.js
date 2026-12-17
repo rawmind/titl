@@ -3,6 +3,7 @@ import { localizePage, t, uiLocale } from './i18n.js';
 import { puzzleIcon } from './puzzle.js';
 import { HELPER, allowCommand, helperStatus } from './helper.js';
 import { WINDOWS, WINDOWS_HELPER_URL, installUrl } from './site.js';
+import { pickHelperHardware } from './hardware.js';
 
 const CHECK_EVERY_MS = 3000;
 
@@ -65,7 +66,7 @@ let reportedHelperState = null;
 function reportHelperStatus(state, error, info) {
   if (state === reportedHelperState) return;
   reportedHelperState = state;
-  chrome.runtime.sendMessage({ target: 'background', type: 'helper-status', state, error, gpu: info?.gpu }).catch(() => {});
+  chrome.runtime.sendMessage({ target: 'background', type: 'helper-status', state, error, gpu: info?.gpu, info: pickHelperHardware(info) }).catch(() => {});
 }
 
 async function showPin() {

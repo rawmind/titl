@@ -2,6 +2,7 @@ import { HELPER_MISSING, HELPER_STOPPED_PREFIX, START_FAILURES } from './server.
 import { HELPER } from './helper.js';
 import { CPU_MIN_RATIO, GPU_MAX_RATIO, browserFromBrands, browserName } from './debug.js';
 import { DIAGNOSTIC_PARAMS } from './diagnostic-params.js';
+import { GAVE_UP_KEYS, MINUTE_MS, PERCENT, WAIT_KEYS, addCounts, capped, count, speedParam } from './quality.js';
 
 export { DIAGNOSTIC_PARAMS };
 
@@ -52,12 +53,25 @@ export const SOURCE = Object.freeze({
   LOOKAHEAD: 'lookahead',
 });
 
+export const WATCH_CODES = Object.freeze([
+  ERROR_CODE.WATCH_STUCK_WAIT,
+  ERROR_CODE.WATCH_SCOUT_STALLED_END,
+  ERROR_CODE.WATCH_SEEK_IGNORED,
+  ERROR_CODE.WATCH_SEEK_STORM,
+  ERROR_CODE.WATCH_COVERAGE_MISMATCH,
+]);
+
+const WATCH_PREFIX = 'watch-';
+const HARDWARE_PARAMS = Object.freeze(['cpu', 'ram', 'gpu', 'gpuv', 'model', 'osv']);
+const HARDWARE_VALUE = /^[\w.-]{1,24}$/;
+
 export const BACKEND = Object.freeze({ GPU: 'gpu', CPU: 'cpu', UNCLEAR: 'unclear' });
 export const REACHED = Object.freeze({ YES: 'yes', NO: 'no' });
 export const NO_EXIT = ERROR_CODE.NONE;
 
 const START_SOURCES = new Set([SOURCE.START, SOURCE.RESTART]);
-const TRANSLATION_SOURCES = new Set([SOURCE.TRANSLATION, SOURCE.LLM]);
+export const TRANSLATION_SOURCE_LIST = Object.freeze([SOURCE.TRANSLATION, SOURCE.LLM]);
+const TRANSLATION_SOURCES = new Set(TRANSLATION_SOURCE_LIST);
 
 const HELPER_CODES = new Set([
   ERROR_CODE.HELPER_MISSING,
@@ -164,6 +178,26 @@ export function seedDiagnostics(version, rating, settings) {
 
 const present = (value) => value != null;
 
+const isCounts = (value) => value !== null && typeof value === 'object' && !Array.isArray(value);
+
+function watchParam(watches) {
+  if (!isCounts(watches)) return null;
+  const fired = WATCH_CODES.filter((code) => capped(watches[code]) > 0).map((code) => `${code.slice(WATCH_PREFIX.length)}.${capped(watches[code])}`);
+  return fired.length ? fired.join(',') : null;
+}
+
+const countsParam = (counts, keys) => (isCounts(counts) ? Object.values(keys).map((key) => capped(counts[key])).join('.') : null);
+
+const minutesParam = (ms) => (Number.isFinite(ms) ? String(capped(ms / MINUTE_MS)) : null);
+
+function coverParam(d) {
+  const played = count(d.playedMs);
+  if (played === 0) return null;
+  return String(Math.min(PERCENT, Math.round((PERCENT * count(d.coveredMs)) / played)));
+}
+
+const hardwareParam = (value) => (typeof value === 'string' && HARDWARE_VALUE.test(value) ? value : null);
+
 export function diagnosticParams(stored, browser) {
   const d = stored ?? {};
   const params = {
@@ -178,11 +212,23 @@ export function diagnosticParams(stored, browser) {
     backend: d.backend,
     mode: d.mode,
     browser,
+    watch: watchParam(d.watches),
+    waits: countsParam(d.waits, WAIT_KEYS),
+    gaveup: countsParam(d.gaveUp, GAVE_UP_KEYS),
+    cover: coverParam(d),
+    speed: speedParam(d.speed),
+    watched: minutesParam(d.watchedMs),
+    last: minutesParam(d.lastMs),
+    trfail: Number.isFinite(d.trfail) ? String(capped(d.trfail)) : null,
+    ...Object.fromEntries(HARDWARE_PARAMS.map((key) => [key, hardwareParam(d[key])])),
   };
   return Object.fromEntries(DIAGNOSTIC_PARAMS.filter((key) => present(params[key])).map((key) => [key, params[key]]));
 }
 
 export const isStartSource = (source) => START_SOURCES.has(source);
+export const isTranslationSource = (source) => TRANSLATION_SOURCES.has(source);
+
+const sum = (a, b) => count(a) + count(b);
 
 export const changes = Object.freeze({
   started: (d) => ({ starts: (d.starts ?? 0) + 1 }),
@@ -198,6 +244,22 @@ export const changes = Object.freeze({
   sessionError: (source, code) => () => (TRANSLATION_SOURCES.has(source) ? { translationError: code } : { error: code }),
   firstSubtitles: (d) => ({ shown: (d.shown ?? 0) + 1, error: ERROR_CODE.NONE }),
   backend: (backend, exact) => (d) => (d.backendExact && !exact ? {} : { backend, backendExact: exact }),
+  quality: (delta) => (d) => ({
+    watches: addCounts(d.watches, delta.watches),
+    waits: addCounts(d.waits, delta.waits),
+    gaveUp: addCounts(d.gaveUp, delta.gaveUp),
+    playedMs: sum(d.playedMs, delta.playedMs),
+    coveredMs: sum(d.coveredMs, delta.coveredMs),
+    watchedMs: sum(d.watchedMs, delta.watchedMs),
+    trfail: sum(d.trfail, delta.trfail),
+    speed: delta.speed,
+    lastMs: delta.lastMs,
+  }),
+  hardware: (fields) => () => ({ ...fields }),
+  browserHardware: ({ osv, ...fallback }) => (d) => ({
+    osv,
+    ...Object.fromEntries(Object.entries(fallback).filter(([key]) => d[key] == null)),
+  }),
 });
 
 export function mergeDiagnostics(stored, patch) {

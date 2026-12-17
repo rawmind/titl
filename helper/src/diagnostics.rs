@@ -13,6 +13,28 @@ const THREADS_PREFIX: &str = "system_info: n_threads = ";
 const MODEL_PREFIX: &str = "=== model ";
 const INSTALL_MARKER: &str = "=== installed ";
 const LOG_CHUNK: u64 = 64 << 10;
+const DEVICE_PREFIX: &str = "whisper_backend_init_gpu: device ";
+const CPU_DEVICE_TYPE: &str = "(type: 0)";
+const VULKAN_PREFIX: &str = "ggml_vulkan: ";
+const CUDA_DEVICE_PREFIX: &str = "Device ";
+const METAL_PREFIXES: &[&str] = &["ggml_metal_init: found device:", "ggml_metal_device_init: GPU name:", "ggml_metal_init: GPU name:"];
+const CPU_BACKEND: &str = "CPU";
+const NONE: &str = "none";
+const OTHER: &str = "other";
+const BACKEND_KINDS: &[(&str, &str)] = &[("MTL", "metal"), ("Metal", "metal"), ("CUDA", "cuda"), ("Vulkan", "vulkan")];
+const VENDOR_WORDS: &[(&str, &str)] = &[
+    ("nvidia", "nvidia"),
+    ("geforce", "nvidia"),
+    ("quadro", "nvidia"),
+    ("tesla", "nvidia"),
+    ("radeon", "amd"),
+    ("amd", "amd"),
+    ("radv", "amd"),
+    ("intel", "intel"),
+    ("iris", "intel"),
+    ("apple", "apple"),
+];
+const BACKEND_VENDORS: &[(&str, &str)] = &[("metal", "apple"), ("cuda", "nvidia")];
 
 #[derive(Debug, PartialEq)]
 pub struct ServerRun {
@@ -30,6 +52,66 @@ fn backend_of(run: &str) -> Option<String> {
             rest.strip_prefix("using ").and_then(|r| r.strip_suffix(" backend")).map(|name| format!("GPU ({name})"))
         }
     })
+}
+
+fn gpu_name(backend: &str) -> Option<&str> {
+    backend.strip_prefix("GPU (").and_then(|r| r.strip_suffix(')'))
+}
+
+pub fn gpu_backend(backend: Option<&str>) -> Option<&'static str> {
+    let backend = backend?;
+    if backend == CPU_BACKEND {
+        return Some(NONE);
+    }
+    let name = gpu_name(backend)?;
+    Some(BACKEND_KINDS.iter().find(|(prefix, _)| name.starts_with(prefix)).map_or(OTHER, |(_, kind)| *kind))
+}
+
+pub fn vendor_of(device: &str) -> &'static str {
+    let lower = device.to_lowercase();
+    VENDOR_WORDS.iter().find(|(word, _)| lower.contains(word)).map_or(OTHER, |(_, vendor)| *vendor)
+}
+
+fn device_index(backend: &str) -> Option<&str> {
+    let name = gpu_name(backend)?;
+    let digits = name.trim_start_matches(|c: char| !c.is_ascii_digit());
+    (!digits.is_empty() && digits.chars().all(|c| c.is_ascii_digit())).then_some(digits)
+}
+
+fn vulkan_device<'a>(run: &'a str, index: &str) -> Option<&'a str> {
+    run.lines().filter_map(|l| l.strip_prefix(VULKAN_PREFIX)).find_map(|rest| {
+        let (number, name) = rest.split_once(" = ")?;
+        (number.trim() == index).then(|| name.split(['|', '(']).next().unwrap_or(name).trim())
+    })
+}
+
+fn gpu_devices(run: &str) -> impl Iterator<Item = &str> {
+    run.lines().filter_map(|line| {
+        let line = line.trim();
+        if let Some(rest) = line.strip_prefix(DEVICE_PREFIX) {
+            let (_, device) = rest.split_once(": ")?;
+            return (!device.ends_with(CPU_DEVICE_TYPE)).then(|| device.rsplit_once(" (type:").map_or(device, |(name, _)| name));
+        }
+        if let Some(rest) = line.strip_prefix(CUDA_DEVICE_PREFIX) {
+            let (_, device) = rest.split_once(": ")?;
+            return device.split(',').next();
+        }
+        METAL_PREFIXES.iter().find_map(|prefix| line.strip_prefix(prefix)).map(str::trim)
+    })
+}
+
+pub fn gpu_vendor(run: &str) -> Option<&'static str> {
+    let backend = backend_of(run);
+    let kind = gpu_backend(backend.as_deref())?;
+    if kind == NONE {
+        return Some(NONE);
+    }
+    if let Some(vendor) = BACKEND_VENDORS.iter().find(|(k, _)| *k == kind).map(|(_, v)| *v) {
+        return Some(vendor);
+    }
+    let index = backend.as_deref().and_then(device_index);
+    let device = index.and_then(|i| vulkan_device(run, i)).or_else(|| gpu_devices(run).next());
+    Some(device.map_or(OTHER, vendor_of))
 }
 
 pub fn last_backend(log: &str) -> Option<String> {
@@ -78,8 +160,16 @@ pub fn last_run(log: &str) -> Option<ServerRun> {
     Some(ServerRun { backend, threads, model })
 }
 
+fn server_log() -> Option<String> {
+    read_back(&paths::log_path(), LOG_CHUNK, |t| t.contains(START_MARKER))
+}
+
 pub fn server_run() -> Option<ServerRun> {
-    last_run(&read_back(&paths::log_path(), LOG_CHUNK, |t| t.contains(START_MARKER))?)
+    last_run(&server_log()?)
+}
+
+fn run_text(log: &str) -> Option<&str> {
+    log.rfind(START_MARKER).map(|start| &log[start..])
 }
 
 fn speech_detection(config: &Config) -> &'static str {
@@ -105,7 +195,9 @@ pub fn server_flags(config: &Config) -> Vec<String> {
 }
 
 pub fn info_reply() -> Value {
-    let run = server_run();
+    let log = server_log();
+    let text = log.as_deref().and_then(run_text);
+    let run = log.as_deref().and_then(last_run);
     let mut reply = json!({
         "status": "info",
         "version": env!("CARGO_PKG_VERSION"),
@@ -116,6 +208,11 @@ pub fn info_reply() -> Value {
         "backend": run.as_ref().and_then(|r| r.backend.clone()),
         "threads": run.as_ref().and_then(|r| r.threads.clone()),
         "server_model": run.as_ref().and_then(|r| r.model.clone()),
+        "ram_gb": crate::hardware::ram_gb(),
+        "cpu_arch": crate::hardware::cpu_arch(crate::whisper_cpp::native_arch()),
+        "cpus": crate::hardware::cpus(),
+        "gpu_backend": gpu_backend(run.as_ref().and_then(|r| r.backend.as_deref())),
+        "gpu_vendor": text.and_then(gpu_vendor),
     });
     match Config::load() {
         Ok(c) => {
@@ -190,6 +287,71 @@ mod tests {
         assert_eq!(last_backend(log), None);
         let after = format!("{log}=== starting a on port 2\nwhisper_backend_init_gpu: no GPU found\n");
         assert_eq!(last_backend(&after).as_deref(), Some("CPU"));
+    }
+
+    #[test]
+    fn the_backend_kind_is_a_fixed_code() {
+        assert_eq!(gpu_backend(Some("CPU")), Some("none"));
+        assert_eq!(gpu_backend(Some("GPU (MTL0)")), Some("metal"));
+        assert_eq!(gpu_backend(Some("GPU (CUDA0)")), Some("cuda"));
+        assert_eq!(gpu_backend(Some("GPU (Vulkan1)")), Some("vulkan"));
+        assert_eq!(gpu_backend(Some("GPU (ROCm0)")), Some("other"));
+        assert_eq!(gpu_backend(None), None);
+        assert_eq!(gpu_backend(Some("something else")), None);
+    }
+
+    #[test]
+    fn device_names_map_to_vendors_only() {
+        assert_eq!(vendor_of("NVIDIA GeForce RTX 3060"), "nvidia");
+        assert_eq!(vendor_of("AMD Radeon RX 6800 (RADV NAVI21)"), "amd");
+        assert_eq!(vendor_of("Intel(R) UHD Graphics 620"), "intel");
+        assert_eq!(vendor_of("Apple M2 Pro"), "apple");
+        assert_eq!(vendor_of("llvmpipe (LLVM 15.0.7, 256 bits)"), "other");
+    }
+
+    #[test]
+    fn the_vendor_comes_from_the_device_the_run_used() {
+        assert_eq!(gpu_vendor(CPU_RUN), Some("none"));
+        let metal = "=== starting x on port 1
+whisper_backend_init_gpu: using MTL0 backend
+";
+        assert_eq!(gpu_vendor(metal), Some("apple"));
+        let cuda = "=== starting x on port 1
+ggml_cuda_init: found 1 CUDA devices:
+  Device 0: NVIDIA GeForce RTX 4070, compute capability 8.9, VMM: yes
+whisper_backend_init_gpu: using CUDA0 backend
+";
+        assert_eq!(gpu_vendor(cuda), Some("nvidia"));
+        let vulkan = "=== starting x on port 1
+ggml_vulkan: Found 2 Vulkan devices:
+ggml_vulkan: 0 = Intel(R) UHD Graphics 770 (Intel Corporation) | uma: 1 | fp16: 1
+ggml_vulkan: 1 = AMD Radeon RX 7900 XTX (AMD proprietary driver) | uma: 0 | fp16: 1
+whisper_backend_init_gpu: using Vulkan1 backend
+";
+        assert_eq!(gpu_vendor(vulkan), Some("amd"));
+        let listed = "=== starting x on port 1
+whisper_backend_init_gpu: device 0: CPU (type: 0)
+whisper_backend_init_gpu: device 1: Intel(R) Arc(TM) A770 Graphics (type: 1)
+whisper_backend_init_gpu: using SYCL0 backend
+";
+        assert_eq!(gpu_vendor(listed), Some("intel"));
+        let unnamed = "=== starting x on port 1
+whisper_backend_init_gpu: using ROCm0 backend
+";
+        assert_eq!(gpu_vendor(unnamed), Some("other"));
+        assert_eq!(gpu_vendor("=== starting x on port 1
+"), None);
+    }
+
+    #[test]
+    fn the_info_reply_has_hardware_codes_and_no_device_names() {
+        let reply = info_reply();
+        let codes = ["x64", "arm64", "x86", "arm", "other"];
+        assert!(codes.contains(&reply["cpu_arch"].as_str().unwrap()));
+        assert!(reply["cpus"].as_u64().is_some_and(|n| n > 0));
+        assert!(reply["ram_gb"].as_u64().is_some_and(|n| n > 0));
+        assert!(reply.get("gpu_backend").is_some());
+        assert!(reply.get("gpu_vendor").is_some());
     }
 
     #[test]
