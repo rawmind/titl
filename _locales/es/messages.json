@@ -384,10 +384,10 @@
     "message": "⚠ La pestaña de Titl no se ha cargado. Ábrela y compruébala."
   },
   "scoutNotPlaying": {
-    "message": "⚠ YouTube no se está reproduciendo en la pestaña de Titl. Ábrela: puede que haya que iniciar sesión o hacer clic."
+    "message": "⚠ YouTube no se está reproduciendo en la pestaña de Titl. Ábrela: puede que haya que iniciar sesión o poner allí el vídeo."
   },
   "scoutAutoplayBlocked": {
-    "message": "⚠ El navegador bloqueó la reproducción automática en la pestaña de Titl. Ábrela y haz clic en reproducir allí."
+    "message": "⚠ El navegador bloqueó la reproducción automática en la pestaña de Titl. Ábrela y pon allí el vídeo."
   },
   "scoutNoSound": {
     "message": "⚠ No llega sonido de la pestaña de Titl. Ábrela y compruébala."
