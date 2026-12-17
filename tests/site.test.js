@@ -1,10 +1,11 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { FAQ, FEEDBACK_FORM, INDEXNOW_KEY, LANGUAGES, LLM_POST, UNINSTALL_REASONS, blogConfig, blogLanguages, blogUrl, build, loadBlogStrings, loadPosts, loadStrings, postUrl, render, renderUninstalled, siteUrls } from '../site/build.mjs';
+import { FAQ, FEEDBACK_FORM, INDEXNOW_KEY, LANGUAGES, LLM_POST, UNINSTALL_REASONS, blogConfig, blogLanguages, blogUrl, build, lastModified, loadBlogStrings, loadPosts, loadStrings, postUrl, render, renderUninstalled, siteUrls } from '../site/build.mjs';
 import { uninstallUrl } from '../src/site.js';
 import { submission } from '../site/indexnow.mjs';
 
@@ -207,6 +208,18 @@ test('IndexNow key file is served and every language page is submitted', () => {
     for (const url of body.urlList) assert.ok(url.startsWith(SITE), url);
   } finally {
     rmSync(out, { recursive: true, force: true });
+  }
+});
+
+test('lastmod is the commit day in UTC, whatever the local time zone', () => {
+  const committed = execFileSync('git', ['log', '-1', '--format=%cI', '--', 'manifest.json'], { encoding: 'utf8', env: { ...process.env, TZ: 'Pacific/Kiritimati' } }).trim();
+  const before = process.env.TZ;
+  process.env.TZ = 'Pacific/Kiritimati';
+  try {
+    assert.equal(lastModified(['manifest.json']), new Date(committed).toISOString().slice(0, 10));
+  } finally {
+    if (before === undefined) delete process.env.TZ;
+    else process.env.TZ = before;
   }
 });
 
