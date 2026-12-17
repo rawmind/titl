@@ -5,7 +5,7 @@ import { localizePage, t, uiLocale } from './i18n.js';
 import { translateWithLlm } from './llm.js';
 import { HOST_NAME, isHelperMissing, isServerUp } from './server.js';
 import { CLIPBOARD_NOTE, FEEDBACK_EMAIL, RATING_KEY, RATING_REPORTED, REPORT_HASH, emailUrl, feedbackUrl, reportFits, reported } from './rating.js';
-import { browserFromBrands, browserName, describeLookahead, describeTiming, estimateBackend, fileName, shortArgs, formatDebugInfo, modelInUse, modelName, SERBIAN_MODEL_LANGUAGES, serbianOffer } from './debug.js';
+import { browserFromBrands, browserName, describeEvents, describeLookahead, eventsJson, describeTiming, estimateBackend, fileName, shortArgs, formatDebugInfo, modelInUse, modelName, SERBIAN_MODEL_LANGUAGES, serbianOffer } from './debug.js';
 
 const $ = (id) => document.getElementById(id);
 const INSTALL_TIMEOUT_MS = 60_000;
@@ -360,6 +360,8 @@ async function collectDebugInfo() {
     ['Helper', helperRows(helper, state)],
     ['Session', sessionRows(settings, state, answers)],
     ['Lookahead', describeLookahead(state, lookahead)],
+    ['Events', describeEvents(state, lookahead)],
+    ['Events (JSON)', eventsJson(state, lookahead)],
     ["Chrome's translator", [['availability', translator]]],
     ['Last errors', describeErrors(errors)],
   ]);

@@ -33,6 +33,11 @@ export const ERROR_CODE = Object.freeze({
   WHISPER_NO_TEXT: 'whisper-no-text',
   WHISPER_SLOW: 'whisper-slow',
   WORKER_RESTARTED: 'worker-restarted',
+  WATCH_STUCK_WAIT: 'watch-stuck-wait',
+  WATCH_SCOUT_STALLED_END: 'watch-scout-stalled-end',
+  WATCH_SEEK_IGNORED: 'watch-seek-ignored',
+  WATCH_SEEK_STORM: 'watch-seek-storm',
+  WATCH_COVERAGE_MISMATCH: 'watch-coverage-mismatch',
   OTHER: 'other',
 });
 
@@ -71,6 +76,11 @@ const LOOKAHEAD_CODES = new Set([
   ERROR_CODE.WHISPER_NO_TEXT,
   ERROR_CODE.WHISPER_SLOW,
   ERROR_CODE.WORKER_RESTARTED,
+  ERROR_CODE.WATCH_STUCK_WAIT,
+  ERROR_CODE.WATCH_SCOUT_STALLED_END,
+  ERROR_CODE.WATCH_SEEK_IGNORED,
+  ERROR_CODE.WATCH_SEEK_STORM,
+  ERROR_CODE.WATCH_COVERAGE_MISMATCH,
 ]);
 
 const SOURCE_CODES = {

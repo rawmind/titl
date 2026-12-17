@@ -126,11 +126,18 @@ function fakeWorld({ took, origin, time, duration, rate, answer }) {
     played: [],
     toggles: [],
     pageAt: 0,
+    pageReports: false,
+    reported: 0,
+    ignoresSeeks: false,
+    ignoredSeeks: [],
+    dropCues: 0,
+    droppedCues: [],
   };
   world.obey = (msg) => {
     const { scout } = world;
     if (msg.rate) scout.rate = msg.rate;
-    if (msg.seek != null) {
+    if (msg.seek != null && world.ignoresSeeks) world.ignoredSeeks.push({ from: scout.time, to: msg.seek, at: world.elapsed });
+    else if (msg.seek != null) {
       world.seeks.push({ from: scout.time, to: msg.seek, at: world.elapsed });
       Object.assign(scout, { time: msg.seek, ended: false });
       world.capturedFrom = msg.seek + world.captureOffset;
@@ -141,7 +148,13 @@ function fakeWorld({ took, origin, time, duration, rate, answer }) {
     scout.paused = paused;
   };
   world.toOrigin = (msg) => {
-    world.page?.send(msg);
+    const dropped = msg.type === 'cues' && world.dropCues > 0;
+    if (dropped) {
+      world.dropCues--;
+      world.droppedCues.push({ at: world.elapsed, main: world.main.time });
+    } else {
+      world.page?.send(msg);
+    }
     if (msg.type === 'notice') world.notices.push(msg.notice);
     if (msg.type === 'status') world.statuses.push(msg.error);
     if (msg.type === 'slow') world.slow.push(msg.slow);
@@ -232,6 +245,12 @@ function moveMain(world) {
       if (!main.paused) main.time = next;
     }
   }
+  if (world.pageReports && origin === ORIGIN.PAGE) {
+    const reports = page.sent.slice(world.reported).filter(({ type }) => type === 'main-state');
+    world.reported = page.sent.length;
+    for (const report of reports) session.onMainState(overTheWire(report));
+    return;
+  }
   session.onMainState(overTheWire(main.ad ? { ...main, ...world.adState } : main));
 }
 
@@ -246,8 +265,9 @@ async function openPage(world, { pageOptions, translate }) {
   await flush();
 }
 
-export async function openLookahead(LookaheadSession, { took = 1, origin = ORIGIN.PAUSED, time = 0, duration = 3600, rate = 1, answer = speech, pageOptions = {}, translate, language = 'en' } = {}) {
+export async function openLookahead(LookaheadSession, { took = 1, origin = ORIGIN.PAUSED, time = 0, duration = 3600, rate = 1, answer = speech, pageOptions = {}, translate, language = 'en', pageReports = false } = {}) {
   const world = fakeWorld({ took, origin, time, duration, rate, answer });
+  world.pageReports = pageReports;
   world.origin = origin;
   globalThis.chrome = fakeChrome(world);
   serveWhisper(world);
