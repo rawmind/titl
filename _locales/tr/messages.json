@@ -384,10 +384,10 @@
     "message": "⚠ Titl sekmesi yüklenmedi. Sekmeyi açıp kontrol edin."
   },
   "scoutNotPlaying": {
-    "message": "⚠ YouTube, Titl sekmesinde oynatılmıyor. Sekmeyi açın: oturum açmanız veya tıklamanız gerekebilir."
+    "message": "⚠ YouTube, Titl sekmesinde oynatılmıyor. Sekmeyi açın: oturum açmanız veya videoyu orada başlatmanız gerekebilir."
   },
   "scoutAutoplayBlocked": {
-    "message": "⚠ Tarayıcı, Titl sekmesinde otomatik oynatmayı engelledi. Sekmeyi açın ve orada oynat düğmesine tıklayın."
+    "message": "⚠ Tarayıcı, Titl sekmesinde otomatik oynatmayı engelledi. Sekmeyi açın ve videoyu orada başlatın."
   },
   "scoutNoSound": {
     "message": "⚠ Titl sekmesinden ses gelmiyor. Sekmeyi açıp kontrol edin."

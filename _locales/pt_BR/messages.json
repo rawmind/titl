@@ -384,10 +384,10 @@
     "message": "⚠ A aba do Titl não carregou. Abra-a e verifique."
   },
   "scoutNotPlaying": {
-    "message": "⚠ O YouTube não está tocando na aba do Titl. Abra-a: pode ser preciso fazer login ou clicar."
+    "message": "⚠ O YouTube não está tocando na aba do Titl. Abra-a: pode ser preciso fazer login ou iniciar o vídeo lá."
   },
   "scoutAutoplayBlocked": {
-    "message": "⚠ O navegador bloqueou a reprodução automática na aba do Titl. Abra-a e clique em reproduzir lá."
+    "message": "⚠ O navegador bloqueou a reprodução automática na aba do Titl. Abra-a e inicie o vídeo lá."
   },
   "scoutNoSound": {
     "message": "⚠ Nenhum som está vindo da aba do Titl. Abra-a e verifique."

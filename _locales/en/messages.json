@@ -384,10 +384,10 @@
     "message": "⚠ The Titl tab did not load. Open it and check."
   },
   "scoutNotPlaying": {
-    "message": "⚠ YouTube is not playing in the Titl tab. Open it: it may need a sign-in or a click."
+    "message": "⚠ YouTube is not playing in the Titl tab. Open it: you may need to sign in or start the video there."
   },
   "scoutAutoplayBlocked": {
-    "message": "⚠ The browser blocked autoplay in the Titl tab. Open it and click play there."
+    "message": "⚠ The browser blocked autoplay in the Titl tab. Open it and start the video there."
   },
   "scoutNoSound": {
     "message": "⚠ No sound is coming from the Titl tab. Open it and check."

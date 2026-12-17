@@ -384,10 +384,10 @@
     "message": "⚠ Titl kartica se nije učitala. Otvorite je i proverite."
   },
   "scoutNotPlaying": {
-    "message": "⚠ YouTube se ne reprodukuje u Titl kartici. Otvorite je: možda je potrebna prijava ili klik."
+    "message": "⚠ YouTube se ne reprodukuje u Titl kartici. Otvorite je: možda treba da se prijavite ili da tamo pokrenete video."
   },
   "scoutAutoplayBlocked": {
-    "message": "⚠ Pregledač je blokirao automatsku reprodukciju u Titl kartici. Otvorite je i tamo kliknite na reprodukciju."
+    "message": "⚠ Pregledač je blokirao automatsku reprodukciju u Titl kartici. Otvorite je i tamo pokrenite video."
   },
   "scoutNoSound": {
     "message": "⚠ Iz Titl kartice ne dolazi zvuk. Otvorite je i proverite."

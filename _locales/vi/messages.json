@@ -384,10 +384,10 @@
     "message": "⚠ Tab Titl chưa tải được. Hãy mở tab đó để kiểm tra."
   },
   "scoutNotPlaying": {
-    "message": "⚠ YouTube không phát trong tab Titl. Hãy mở tab đó: có thể cần đăng nhập hoặc nhấp chuột."
+    "message": "⚠ YouTube không phát trong tab Titl. Hãy mở tab đó: có thể cần đăng nhập hoặc phát video ở đó."
   },
   "scoutAutoplayBlocked": {
-    "message": "⚠ Trình duyệt đã chặn tự động phát trong tab Titl. Hãy mở tab đó và nhấp phát ở đó."
+    "message": "⚠ Trình duyệt đã chặn tự động phát trong tab Titl. Hãy mở tab đó và phát video ở đó."
   },
   "scoutNoSound": {
     "message": "⚠ Không có âm thanh từ tab Titl. Hãy mở tab đó để kiểm tra."
