@@ -968,20 +968,27 @@ export class LookaheadSession {
     return (this.config.lookaheadWindowSec + this.transcriber.requestSec() + margin) * Math.max(1, this.playbackRate());
   }
 
+  playOnTarget() {
+    const ahead = this.main.time + this.playOnLeadSec();
+    const coveredTo = this.coverage.endAt(ahead);
+    return { to: coveredTo ?? ahead, covered: coveredTo !== null };
+  }
+
   cannotCatchUp() {
     const { main, scout, transcriber, config } = this;
-    if (this.nearEnd(main.time + this.playOnLeadSec())) return false;
+    const { to } = this.playOnTarget();
+    if (this.nearEnd(to)) return false;
     const enough = (config.lookaheadWindowSec + transcriber.requestSec()) * Math.max(1, this.playbackRate());
     if (scout.time < main.time + enough) return true;
-    return (transcriber.commitT ?? scout.time) > main.time + this.playOnLeadSec() + SCOUT_AHEAD_MARGIN_SEC;
+    return (transcriber.commitT ?? scout.time) > to + SCOUT_AHEAD_MARGIN_SEC;
   }
 
   moveAhead() {
-    const time = this.main.time + this.playOnLeadSec();
+    const { to: time, covered } = this.playOnTarget();
     this.logEvent(EVENT.PLAY_ON, { from: this.main.time, to: time });
-    this.uselessJumps++;
+    if (!covered) this.uselessJumps++;
     this.transcriber.reset();
-    this.soughtTo = null;
+    this.soughtTo = covered ? time : null;
     this.seekScout(time);
   }
 

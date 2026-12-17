@@ -13,6 +13,7 @@ const DURATION_SEC = 600;
 const NEAR_END_SEC = 597.5;
 const MID_SEC = 300;
 const STARTED_AT = 1000;
+const LOADING_SEC = 11;
 
 const watches = (w) => w.errors.filter(([, code]) => WATCH_CODES.includes(code));
 const fired = (w, code) => watches(w).filter(([, c]) => c === code).length;
@@ -350,4 +351,80 @@ test('watchdogs only report: what the pages and the Titl tab are told is the sam
   assert.ok(on.watched > 0);
   assert.equal(off.watched, 0);
   assert.deepEqual({ ...on, watched: 0 }, off);
+});
+
+test('a repeated command is counted on the first one until another session or Titl tab event comes', () => {
+  const log = new EventLog(STARTED_AT);
+  const at = (ms) => STARTED_AT + ms;
+  log.add(EVENT_SRC.SESSION, EVENT.CMD_PLAY, {}, at(100));
+  log.add(EVENT_SRC.SESSION, EVENT.CMD_PLAY, {}, at(200));
+  log.addPage([{ at: 250, type: EVENT.PAUSE, time: 1, paused: true }], 250, at(250));
+  log.add(EVENT_SRC.SESSION, EVENT.CMD_PLAY, {}, at(300));
+  log.add(EVENT_SRC.SESSION, EVENT.CMD_SEEK, { to: 5 }, at(400));
+  log.add(EVENT_SRC.SESSION, EVENT.CMD_SEEK, { to: 5.001 }, at(500));
+  log.add(EVENT_SRC.SESSION, EVENT.CMD_SEEK, { to: 6 }, at(600));
+  log.add(EVENT_SRC.SCOUT, EVENT.SCOUT_PAUSED, { time: 6 }, at(700));
+  log.add(EVENT_SRC.SESSION, EVENT.CMD_SEEK, { to: 6 }, at(800));
+  log.add(EVENT_SRC.SESSION, EVENT.REQUEST, { from: 0, to: 8 }, at(900));
+  log.add(EVENT_SRC.SESSION, EVENT.REQUEST, { from: 0, to: 8 }, at(1000));
+  assert.deepEqual(log.list(), [
+    { at: 100, src: EVENT_SRC.SESSION, type: EVENT.CMD_PLAY, count: 3 },
+    { at: 250, src: EVENT_SRC.PAGE, type: EVENT.PAUSE, time: 1, paused: true },
+    { at: 400, src: EVENT_SRC.SESSION, type: EVENT.CMD_SEEK, to: 5, count: 2 },
+    { at: 600, src: EVENT_SRC.SESSION, type: EVENT.CMD_SEEK, to: 6 },
+    { at: 700, src: EVENT_SRC.SCOUT, type: EVENT.SCOUT_PAUSED, time: 6 },
+    { at: 800, src: EVENT_SRC.SESSION, type: EVENT.CMD_SEEK, to: 6 },
+    { at: 900, src: EVENT_SRC.SESSION, type: EVENT.REQUEST, from: 0, to: 8 },
+    { at: 1000, src: EVENT_SRC.SESSION, type: EVENT.REQUEST, from: 0, to: 8 },
+  ]);
+  assert.equal(describeEvent(log.list()[0]), '+0.1 s  session cmd-play ×3');
+  assert.equal(describeEvent(log.list()[2]), '+0.4 s  session cmd-seek 5.00 s ×2');
+  log.clear(at(2000));
+  log.add(EVENT_SRC.SESSION, EVENT.CMD_PLAY, {}, at(2100));
+  assert.deepEqual(log.list(), [{ at: 100, src: EVENT_SRC.SESSION, type: EVENT.CMD_PLAY }]);
+});
+
+test('times are kept to hundredths of a second, request times to milliseconds, hold times to whole milliseconds', () => {
+  const log = new EventLog(STARTED_AT);
+  log.add(EVENT_SRC.SESSION, EVENT.ANSWER, { from: 702.9986930453515, to: 714.2249999, took: 1.23456789 }, STARTED_AT + 10);
+  log.add(EVENT_SRC.SESSION, EVENT.CMD_RATE, { rate: 1.123456 }, STARTED_AT + 20);
+  log.add(EVENT_SRC.SCOUT, EVENT.SCOUT_JUMP, { from: 1.005001, to: 2.333333 }, STARTED_AT + 30);
+  log.addPage(
+    [
+      { at: 40, type: EVENT.CUES, time: 700.123456, coveredTo: 734.5867, holdMs: 1639.270422902511 },
+      { at: 50, type: EVENT.HOLD, time: 700.5, holdLeftMs: 99.5 },
+      { at: 60, type: EVENT.RATECHANGE, time: 701, paused: false, rate: 1.75 },
+    ],
+    60,
+    STARTED_AT + 60,
+  );
+  assert.deepEqual(log.list(), [
+    { at: 10, src: EVENT_SRC.SESSION, type: EVENT.ANSWER, from: 703, to: 714.22, took: 1.235 },
+    { at: 20, src: EVENT_SRC.SESSION, type: EVENT.CMD_RATE, rate: 1.123456 },
+    { at: 30, src: EVENT_SRC.SCOUT, type: EVENT.SCOUT_JUMP, from: 1.01, to: 2.33 },
+    { at: 40, src: EVENT_SRC.PAGE, type: EVENT.CUES, time: 700.12, coveredTo: 734.59, holdMs: 1639 },
+    { at: 50, src: EVENT_SRC.PAGE, type: EVENT.HOLD, time: 700.5, holdLeftMs: 100 },
+    { at: 60, src: EVENT_SRC.PAGE, type: EVENT.RATECHANGE, time: 701, paused: false, rate: 1.75 },
+  ]);
+});
+
+test('a Titl tab that takes long to load is told to play again and again, logged as one command with a count', async () => {
+  const w = await openLookahead(LookaheadSession, { origin: ORIGIN.PAGE, duration: DURATION_SEC, took: 2, pageReports: true });
+  Object.assign(w.scout, { paused: true });
+  w.plays = false;
+  let sent = 0;
+  const { command } = w.session;
+  w.session.command = (cmd) => {
+    if (cmd.play && cmd.seek == null) sent++;
+    return command.call(w.session, cmd);
+  };
+  await w.run(LOADING_SEC);
+  w.plays = true;
+  await w.run(LOADING_SEC);
+  const plays = w.session.log.list().filter((e) => e.type === EVENT.CMD_PLAY);
+  assert.ok(sent > LOADING_SEC * 2);
+  assert.deepEqual(plays.map(({ count }) => count), [sent]);
+  assert.equal(w.scout.paused, false);
+  const lines = describeEvents(RUNNING, w.session.debugInfo()).map(([, line]) => line);
+  assert.ok(lines.includes(`+0.5 s  session cmd-play ×${sent}`), lines.join('\n'));
 });
