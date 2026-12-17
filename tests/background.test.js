@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { RATING_KEY, RATING_MIN_SESSION_MS } from '../src/rating.js';
 import { MODE } from '../src/settings.js';
+import { MINUTE_MS } from '../src/quality.js';
 
 const listeners = { message: [], removed: [], installed: [], startup: [] };
 const uninstallUrls = [];
@@ -383,4 +384,98 @@ test('the helper\'s hardware answer and the model in use are kept as short codes
   helper.close();
   chrome.runtime.sendMessage = sendMessage;
   await send({ type: 'stop' });
+});
+
+async function withClock(fn) {
+  const realNow = Date.now;
+  const clock = { at: realNow() };
+  Date.now = () => clock.at;
+  try {
+    await fn(clock);
+  } finally {
+    Date.now = realNow;
+  }
+}
+
+async function freshQualitySession(clock) {
+  areas.session.state = { tabId: null, status: 'idle' };
+  await send({ type: 'stop' });
+  await diagnosticsSettled();
+  serveWhisper();
+  await send({ type: 'start', tabId: 1 });
+  await diagnosticsSettled();
+  return clock.at;
+}
+
+const TEN_MINUTES_MS = 10 * MINUTE_MS;
+const FIVE_MINUTES_MS = 5 * MINUTE_MS;
+
+async function laterStopCounts(clock) {
+  clock.at += FIVE_MINUTES_MS;
+  await send({ type: 'stop' });
+  await diagnosticsSettled();
+  return [areas.local.diagnostics.watchedMs, areas.local.diagnostics.lastMs];
+}
+
+test('a viewer stop that joins a restart\'s stop ends the running-time count at once', async () => {
+  await withClock(async (clock) => {
+    await freshQualitySession(clock);
+    clock.at += TEN_MINUTES_MS;
+    const { sendMessage } = chrome.tabs;
+    chrome.tabs.sendMessage = async (_tabId, { type }) => {
+      if (type === 'overlay-stop') await sleep(30);
+    };
+    const restarted = send({ type: 'restart' });
+    await sleep(10);
+    await send({ type: 'stop' });
+    chrome.tabs.sendMessage = sendMessage;
+    assert.deepEqual(await restarted, { ok: true, restarted: false });
+    await diagnosticsSettled();
+    assert.equal(areas.session.state.status, 'idle');
+    assert.deepEqual([areas.local.diagnostics.watchedMs, areas.local.diagnostics.lastMs], [TEN_MINUTES_MS, TEN_MINUTES_MS]);
+    assert.deepEqual(await laterStopCounts(clock), [TEN_MINUTES_MS, TEN_MINUTES_MS]);
+  });
+});
+
+test('a restart whose start fails on its settings ends the running-time count', async () => {
+  await withClock(async (clock) => {
+    await freshQualitySession(clock);
+    clock.at += TEN_MINUTES_MS;
+    areas.local.settings.subtitleSize = 1;
+    const restarted = await send({ type: 'restart' });
+    assert.equal(restarted.ok, false);
+    await diagnosticsSettled();
+    assert.equal(areas.session.state.status, 'idle');
+    assert.deepEqual([areas.local.diagnostics.watchedMs, areas.local.diagnostics.lastMs], [TEN_MINUTES_MS, TEN_MINUTES_MS]);
+    assert.deepEqual(await laterStopCounts(clock), [TEN_MINUTES_MS, TEN_MINUTES_MS]);
+  });
+});
+
+test('a plain restart keeps counting the same session, from its first start', async () => {
+  await withClock(async (clock) => {
+    await freshQualitySession(clock);
+    clock.at += TEN_MINUTES_MS;
+    assert.deepEqual(await send({ type: 'restart' }), { ok: true, restarted: true });
+    await diagnosticsSettled();
+    assert.equal(areas.session.state.status, 'running');
+    assert.deepEqual(await laterStopCounts(clock), [TEN_MINUTES_MS + FIVE_MINUTES_MS, TEN_MINUTES_MS + FIVE_MINUTES_MS]);
+  });
+});
+
+test('a start without the helper removes the model a helper start stored', async () => {
+  serveWhisper();
+  areas.local.diagnostics = { since: '1.2.3', model: 'large-v3-turbo' };
+  areas.session.state = { tabId: null, status: 'idle' };
+  await send({ type: 'start', tabId: 1 });
+  await diagnosticsSettled();
+  assert.equal('model' in areas.local.diagnostics, false);
+  await send({ type: 'stop' });
+});
+
+test('a later helper answer through the welcome page drops GPU memory it no longer reports', async () => {
+  areas.local = { diagnostics: { since: '1.2.3', gpu: 'cuda', gpuv: 'nvidia', vram: '12', ram: '32', cpu: 'x64.16' } };
+  await uninstallUrlsAfter(() => send({ type: 'helper-status', state: HELPER.CONNECTED, gpu: true, info: { ram_gb: 32, cpu_arch: 'x64', cpus: 16, gpu_backend: 'vulkan', vram_gb: null } }));
+  const { gpu, gpuv, vram, ram, cpu } = areas.local.diagnostics;
+  assert.deepEqual({ gpu, gpuv, vram, ram, cpu }, { gpu: 'vulkan', gpuv: undefined, vram: undefined, ram: '32', cpu: 'x64.16' });
+  assert.doesNotMatch(uninstallUrls.at(-1), /vram=|gpuv=/);
 });

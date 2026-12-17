@@ -2,7 +2,7 @@ import { HELPER_MISSING, HELPER_STOPPED_PREFIX, START_FAILURES } from './server.
 import { HELPER } from './helper.js';
 import { CPU_MIN_RATIO, GPU_MAX_RATIO, browserFromBrands, browserName } from './debug.js';
 import { DIAGNOSTIC_PARAMS } from './diagnostic-params.js';
-import { GPU_BACKEND } from './hardware.js';
+import { GPU_BACKEND, HELPER_FIELDS, browserMemory } from './hardware.js';
 import { GAVE_UP_KEYS, MINUTE_MS, PERCENT, WAIT_KEYS, addCounts, capped, count, speedParam } from './quality.js';
 
 export { DIAGNOSTIC_PARAMS };
@@ -65,6 +65,8 @@ export const WATCH_CODES = Object.freeze([
 const WATCH_PREFIX = 'watch-';
 const HARDWARE_PARAMS = Object.freeze(['cpu', 'ram', 'gpu', 'gpuv', 'vram', 'model', 'osv']);
 const HARDWARE_VALUE = /^[\w.-]{1,24}$/;
+
+export const CLEARED = Symbol('cleared');
 
 export const BACKEND = Object.freeze({ GPU: 'gpu', CPU: 'cpu', UNCLEAR: 'unclear' });
 export const REACHED = Object.freeze({ YES: 'yes', NO: 'no' });
@@ -257,7 +259,11 @@ export const changes = Object.freeze({
     speed: delta.speed,
     lastMs: delta.lastMs,
   }),
-  hardware: (fields) => () => ({ ...fields }),
+  helperHardware: (fields, fallback = {}) => (d) => {
+    const kept = { ram: browserMemory(d.ram) };
+    return Object.fromEntries(HELPER_FIELDS.map((key) => [key, fields[key] ?? fallback[key] ?? kept[key] ?? CLEARED]));
+  },
+  model: (name) => () => ({ model: name ?? CLEARED }),
   browserHardware: ({ osv, ...fallback }) => (d) => ({
     osv,
     ...Object.fromEntries(Object.entries(fallback).filter(([key]) => d[key] == null)),
@@ -267,7 +273,8 @@ export const changes = Object.freeze({
 export function mergeDiagnostics(stored, patch) {
   const next = { ...stored };
   for (const [key, value] of Object.entries(patch)) {
-    if (value != null) next[key] = value;
+    if (value === CLEARED) delete next[key];
+    else if (value != null) next[key] = value;
   }
   return next;
 }

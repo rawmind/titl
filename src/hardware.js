@@ -117,3 +117,11 @@ export function modelName(path) {
   const match = file.match(MODEL_FILE);
   return match ? `${match[1]}${match[2] ?? ''}${match[3] ?? ''}` : OTHER_MODEL;
 }
+
+export const HELPER_FIELDS = Object.freeze(['cpu', 'ram', 'gpu', 'gpuv', 'vram']);
+
+const BROWSER_MEMORY = new RegExp(`^\\d+(?:\\.\\d+)?${DEVICE_MEMORY_MARK}$`);
+
+export const answeredHardware = (fields) => HELPER_FIELDS.some((key) => fields?.[key] != null);
+
+export const browserMemory = (value) => (typeof value === 'string' && BROWSER_MEMORY.test(value) ? value : null);

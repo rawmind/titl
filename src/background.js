@@ -9,7 +9,7 @@ import { RATING_KEY, countSession, sessionCounts } from './rating.js';
 import { HELPER } from './helper.js';
 import { ERROR_CODE, SOURCE, backendFrom, browserVersion, changes, diagnosticParams, errorCode, exitCode, helperBackend, helperStatusCode, isStartSource, isTranslationSource, loadDiagnostics, recordDiagnostics, seedDiagnostics } from './diagnostics.js';
 import { FlushTimer, QualityCounter } from './quality.js';
-import { PLATFORM_HINTS, browserHardware, helperHardware, modelName } from './hardware.js';
+import { PLATFORM_HINTS, answeredHardware, browserHardware, helperHardware, modelName } from './hardware.js';
 
 const OFFSCREEN_URL = 'src/offscreen.html';
 
@@ -185,16 +185,26 @@ async function noteHelperBackend() {
   const info = await helperInfo();
   const backend = helperBackend(info);
   if (backend) await note(changes.backend(backend, true));
-  await note(changes.hardware(helperHardware(info)));
+  await noteHelperHardware(info);
 }
 
-async function noteBrowserHardware() {
+async function readBrowserHardware() {
   const nav = self.navigator;
   const { arch } = await chrome.runtime.getPlatformInfo();
   const agent = nav?.userAgentData;
   const high = typeof agent?.getHighEntropyValues === 'function' ? await agent.getHighEntropyValues([...PLATFORM_HINTS]).catch(() => null) : null;
-  const fields = browserHardware({ arch, threads: nav?.hardwareConcurrency, deviceMemory: nav?.deviceMemory, platformVersion: high?.platformVersion });
-  return note(changes.browserHardware(fields));
+  return browserHardware({ arch, threads: nav?.hardwareConcurrency, deviceMemory: nav?.deviceMemory, platformVersion: high?.platformVersion });
+}
+
+async function noteBrowserHardware() {
+  return note(changes.browserHardware(await readBrowserHardware()));
+}
+
+async function noteHelperHardware(info) {
+  const fields = helperHardware(info);
+  if (!answeredHardware(fields)) return;
+  const fallback = await readBrowserHardware().catch(() => ({}));
+  await note(changes.helperHardware(fields, fallback));
 }
 
 async function startOn(tabId, config, startedAt = Date.now(), fresh = false) {
@@ -254,7 +264,7 @@ async function startOn(tabId, config, startedAt = Date.now(), fresh = false) {
     error: null,
   });
   note(changes.running(mode));
-  if (viaHelper) note(changes.hardware({ model: modelName(serverModel) }));
+  note(changes.model(viaHelper ? modelName(serverModel) : null));
   noteBrowserHardware().catch(() => {});
   quality.run(startedAt);
   flusher.poke();
@@ -315,8 +325,16 @@ async function restart() {
   if (status !== 'running' || tabId == null) return { restarted: false };
   const stopsBefore = stopRequests;
   await stop(false);
-  if (stopRequests !== stopsBefore) return { restarted: false };
-  await start(tabId, startedAt);
+  if (stopRequests !== stopsBefore) {
+    await endQuality();
+    return { restarted: false };
+  }
+  try {
+    await start(tabId, startedAt);
+  } catch (err) {
+    await endQuality();
+    throw err;
+  }
   return { restarted: true };
 }
 
@@ -388,7 +406,7 @@ async function handle(msg, sender) {
     case 'helper-status': {
       if (msg.state !== HELPER.CONNECTED) return note(changes.helperFailed(helperStatusCode(msg.state, msg.error)));
       const backend = helperBackend(msg);
-      return Promise.all([note(changes.helperReplied), backend && note(changes.backend(backend, false)), note(changes.hardware(helperHardware(msg.info)))]);
+      return Promise.all([note(changes.helperReplied), backend && note(changes.backend(backend, false)), noteHelperHardware(msg.info)]);
     }
     case 'report-error':
       recordError(msg.source, msg.message);

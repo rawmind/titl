@@ -5,7 +5,7 @@ import vm from 'node:vm';
 import { EVENT, WAIT_END } from '../src/events.js';
 import { COUNT_MAX, DIAGNOSTICS_FLUSH_MS, FlushTimer, MINUTE_MS, PLAY_GAP_MAX_MS, QualityCounter, SPEED_WINDOW, WAIT_LONG_MS, WAIT_VERY_LONG_MS, speedParam, speedRatio } from '../src/quality.js';
 import { BACKEND, ERROR_CODE, WATCH_CODES, changes, diagnosticParams, mergeDiagnostics } from '../src/diagnostics.js';
-import { DEVICE_MEMORY_MARK, SHARED_MEMORY_MARK, GPU_BACKEND, GPU_VENDOR, browserHardware, cpuParam, helperHardware, modelName, osMajor, pickHelperHardware } from '../src/hardware.js';
+import { DEVICE_MEMORY_MARK, SHARED_MEMORY_MARK, GPU_BACKEND, GPU_VENDOR, answeredHardware, browserHardware, cpuParam, helperHardware, modelName, osMajor, pickHelperHardware } from '../src/hardware.js';
 import { uninstallUrl } from '../src/site.js';
 import { MODE } from '../src/settings.js';
 import { DIAGNOSTIC_PARAMS } from '../src/diagnostic-params.js';
@@ -191,8 +191,8 @@ test('GPU memory is whole gigabytes, marked when shared, and left out on the CPU
   assert.equal(vram({ vram_gb: 12, vram_shared: 'yes' }), '12');
   assert.equal(vram({ gpu_backend: GPU_BACKEND.NONE, vram_gb: 12 }), null);
   assert.equal(vram({}), null);
-  assert.equal(diagnosticParams(step({}, changes.hardware(helperHardware({ gpu_backend: GPU_BACKEND.METAL, vram_gb: 28, vram_shared: true })))).vram, `28${SHARED_MEMORY_MARK}`);
-  assert.equal(diagnosticParams(step({ vram: '12' }, changes.hardware(helperHardware({ gpu_backend: GPU_BACKEND.NONE, vram_gb: 12 })))).vram, undefined);
+  assert.equal(diagnosticParams(step({}, changes.helperHardware(helperHardware({ gpu_backend: GPU_BACKEND.METAL, vram_gb: 28, vram_shared: true })))).vram, `28${SHARED_MEMORY_MARK}`);
+  assert.equal(diagnosticParams(step({ vram: '12' }, changes.helperHardware(helperHardware({ gpu_backend: GPU_BACKEND.NONE, vram_gb: 12 })))).vram, undefined);
   assert.equal(diagnosticParams({ vram: '12 GB' }).vram, undefined);
 });
 
@@ -201,11 +201,48 @@ test('without the helper, the browser fills in architecture, threads and capped 
   assert.deepEqual(browser, { cpu: 'x64.8', ram: `8${DEVICE_MEMORY_MARK}`, osv: '15' });
   let d = step({}, changes.browserHardware(browser));
   assert.deepEqual(diagnosticParams(d), { start: 'none', error: 'none', cpu: 'x64.8', ram: '8b', osv: '15' });
-  d = step(d, changes.hardware(helperHardware({ ram_gb: 32, cpu_arch: 'x64', cpus: 16 })));
+  d = step(d, changes.helperHardware(helperHardware({ ram_gb: 32, cpu_arch: 'x64', cpus: 16 })));
   d = step(d, changes.browserHardware(browserHardware({ arch: 'x86-64', threads: 8, deviceMemory: 8, platformVersion: '16.0.0' })));
   assert.deepEqual([d.cpu, d.ram, d.osv], ['x64.16', '32', '16']);
   assert.equal(cpuParam('mips64el', 2), 'other.2');
   assert.equal(cpuParam(undefined, 2), null);
+});
+
+test('a newer helper answer replaces the stored GPU fields as a set, so a Vulkan run after a CUDA run drops the old memory and vendor', () => {
+  let d = step({}, changes.helperHardware(helperHardware({ ram_gb: 32, cpu_arch: 'x64', cpus: 16, gpu_backend: GPU_BACKEND.CUDA, gpu_vendor: GPU_VENDOR.NVIDIA, vram_gb: 12 })));
+  assert.deepEqual([d.gpu, d.gpuv, d.vram], [GPU_BACKEND.CUDA, GPU_VENDOR.NVIDIA, '12']);
+  d = step(d, changes.helperHardware(helperHardware({ ram_gb: 32, cpu_arch: 'x64', cpus: 16, gpu_backend: GPU_BACKEND.VULKAN, vram_gb: null })));
+  assert.deepEqual(diagnosticParams(d), { start: 'none', error: 'none', cpu: 'x64.16', ram: '32', gpu: GPU_BACKEND.VULKAN });
+  assert.equal('vram' in d, false);
+  assert.equal('gpuv' in d, false);
+  d = step(d, changes.helperHardware(helperHardware({ cpu_arch: 'x64', cpus: 16, gpu_backend: GPU_BACKEND.VULKAN })));
+  assert.equal('ram' in d, false);
+});
+
+test('an older helper without memory keeps the browser\'s memory guess, and only a real answer replaces it', () => {
+  const oldHelper = { status: 'info', arch: 'x86_64', threads: '4 / 16', backend: 'GPU (CUDA0)' };
+  let d = step({}, changes.browserHardware(browserHardware({ arch: 'x86-64', threads: 8, deviceMemory: 8, platformVersion: '15.0.0' })));
+  d = step(d, changes.helperHardware(helperHardware(oldHelper)));
+  assert.deepEqual([d.cpu, d.ram, d.gpu, d.osv], ['x64.16', `8${DEVICE_MEMORY_MARK}`, GPU_BACKEND.CUDA, '15']);
+  assert.equal(step({ ram: '32' }, changes.helperHardware(helperHardware(oldHelper), { ram: `8${DEVICE_MEMORY_MARK}` })).ram, `8${DEVICE_MEMORY_MARK}`);
+  assert.equal(step({ ram: '32' }, changes.helperHardware(helperHardware(oldHelper))).ram, undefined);
+  d = step(d, changes.helperHardware(helperHardware({ ...oldHelper, ram_gb: 32 })));
+  assert.equal(d.ram, '32');
+  assert.equal(step({ cpu: 'x64.8' }, changes.helperHardware(helperHardware({ status: 'info', backend: 'CPU' }), { cpu: 'x64.8' })).cpu, 'x64.8');
+});
+
+test('a helper that cannot tell any hardware is not a hardware answer and leaves what is stored', () => {
+  assert.equal(answeredHardware(helperHardware(null)), false);
+  assert.equal(answeredHardware(helperHardware({ error: 'unknown command' })), false);
+  assert.equal(answeredHardware(helperHardware({ status: 'info', backend: 'CPU' })), true);
+});
+
+test('the model is set by a start through the helper and removed by a start without it', () => {
+  let d = step({}, changes.model(modelName('/m/ggml-small.bin')));
+  assert.equal(diagnosticParams(d).model, 'small');
+  d = step(d, changes.model(null));
+  assert.equal('model' in d, false);
+  assert.equal(diagnosticParams(d).model, undefined);
 });
 
 test('the OS version is left out when the browser does not give it', () => {

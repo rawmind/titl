@@ -42,6 +42,7 @@ const MEGABYTES: &str = "MB";
 const METAL: &str = "metal";
 const CUDA: &str = "cuda";
 const INTEL: &str = "intel";
+const AMD: &str = "amd";
 const LINUX: &str = "linux";
 const VRAM_CACHE_FILE: &str = "vram-cache.json";
 const VRAM_CACHE_TEMP: &str = "tmp";
@@ -159,9 +160,10 @@ pub fn gpu_memory(
             let index = backend.as_deref().and_then(device_index)?.parse::<usize>().ok()?;
             nvidia_gb(index).map(|gb| Vram { gb: Some(gb), shared: false })
         }
-        _ if os == LINUX => match drm_bytes() {
-            Some(bytes) => crate::hardware::whole_gb(bytes).map(|gb| Vram { gb: Some(gb), shared: false }),
-            None => (gpu_vendor(run) == Some(INTEL)).then_some(Vram { gb: None, shared: true }),
+        _ if os == LINUX => match gpu_vendor(run) {
+            Some(AMD) => drm_bytes().and_then(crate::hardware::whole_gb).map(|gb| Vram { gb: Some(gb), shared: false }),
+            Some(INTEL) => Some(Vram { gb: None, shared: true }),
+            _ => None,
         },
         _ => None,
     }
@@ -262,12 +264,42 @@ pub fn server_run() -> Option<ServerRun> {
     last_run(&server_log()?.0)
 }
 
-fn run_vram(log: &str, base: u64) -> Option<Vram> {
+fn run_vram(
+    log: &str,
+    base: u64,
+    cache: &Path,
+    os: &str,
+    nvidia_gb: impl FnOnce(usize) -> Option<u64>,
+    drm_bytes: impl FnOnce() -> Option<u64>,
+) -> Option<Vram> {
     let run = run_text(log)?;
     let key = run_key(log, base)?;
-    let cache = paths::log_path().with_file_name(VRAM_CACHE_FILE);
-    let nvidia = |index| file_cached(&cache, key, || crate::hardware::nvidia_vram_gb(index));
-    gpu_memory(run, std::env::consts::OS, nvidia, crate::hardware::drm_vram_bytes)
+    let nvidia = |index| file_cached(cache, key, || nvidia_gb(index));
+    gpu_memory(run, os, nvidia, drm_bytes)
+}
+
+fn hardware_reply(
+    log: Option<&(String, u64)>,
+    cache: &Path,
+    os: &str,
+    nvidia_gb: impl FnOnce(usize) -> Option<u64>,
+    drm_bytes: impl FnOnce() -> Option<u64>,
+) -> Value {
+    let text = log.and_then(|(l, _)| run_text(l));
+    let run = log.and_then(|(l, _)| last_run(l));
+    let vram = log.and_then(|(l, base)| run_vram(l, *base, cache, os, nvidia_gb, drm_bytes));
+    json!({
+        "backend": run.as_ref().and_then(|r| r.backend.clone()),
+        "threads": run.as_ref().and_then(|r| r.threads.clone()),
+        "server_model": run.as_ref().and_then(|r| r.model.clone()),
+        "ram_gb": crate::hardware::ram_gb(),
+        "cpu_arch": crate::hardware::cpu_arch(crate::whisper_cpp::native_arch()),
+        "cpus": crate::hardware::cpus(),
+        "gpu_backend": gpu_backend(run.as_ref().and_then(|r| r.backend.as_deref())),
+        "gpu_vendor": text.and_then(gpu_vendor),
+        "vram_gb": vram.and_then(|v| v.gb),
+        "vram_shared": vram.map(|v| v.shared),
+    })
 }
 
 fn run_text(log: &str) -> Option<&str> {
@@ -297,28 +329,26 @@ pub fn server_flags(config: &Config) -> Vec<String> {
 }
 
 pub fn info_reply() -> Value {
-    let log = server_log();
-    let text = log.as_ref().and_then(|(l, _)| run_text(l));
-    let run = log.as_ref().and_then(|(l, _)| last_run(l));
-    let vram = log.as_ref().and_then(|(l, base)| run_vram(l, *base));
+    let log_path = paths::log_path();
+    let cache = log_path.with_file_name(VRAM_CACHE_FILE);
+    let hardware = hardware_reply(
+        server_log().as_ref(),
+        &cache,
+        std::env::consts::OS,
+        crate::hardware::nvidia_vram_gb,
+        crate::hardware::drm_vram_bytes,
+    );
     let mut reply = json!({
         "status": "info",
         "version": env!("CARGO_PKG_VERSION"),
         "os": std::env::consts::OS,
         "arch": crate::whisper_cpp::native_arch(),
         "helper_arch": std::env::consts::ARCH,
-        "log": paths::log_path().display().to_string(),
-        "backend": run.as_ref().and_then(|r| r.backend.clone()),
-        "threads": run.as_ref().and_then(|r| r.threads.clone()),
-        "server_model": run.as_ref().and_then(|r| r.model.clone()),
-        "ram_gb": crate::hardware::ram_gb(),
-        "cpu_arch": crate::hardware::cpu_arch(crate::whisper_cpp::native_arch()),
-        "cpus": crate::hardware::cpus(),
-        "gpu_backend": gpu_backend(run.as_ref().and_then(|r| r.backend.as_deref())),
-        "gpu_vendor": text.and_then(gpu_vendor),
-        "vram_gb": vram.and_then(|v| v.gb),
-        "vram_shared": vram.map(|v| v.shared),
+        "log": log_path.display().to_string(),
     });
+    if let (Some(reply), Value::Object(hardware)) = (reply.as_object_mut(), hardware) {
+        reply.extend(hardware);
+    }
     match Config::load() {
         Ok(c) => {
             reply["model"] = json!(c.model.display().to_string());
@@ -502,13 +532,45 @@ whisper_backend_init_gpu: using Vulkan0 backend
     }
 
     #[test]
-    fn other_linux_backends_read_sysfs_and_intel_without_it_is_shared() {
+    fn amd_runs_on_linux_read_sysfs_and_intel_runs_are_shared() {
         let amd = gpu_memory(VULKAN_AMD_RUN, "linux", never_nvidia, || Some(25_753_026_560));
         assert_eq!(amd, Some(Vram { gb: Some(24), shared: false }));
         assert_eq!(gpu_memory(VULKAN_AMD_RUN, "linux", never_nvidia, || None), None);
-        assert_eq!(gpu_memory(VULKAN_INTEL_RUN, "linux", never_nvidia, || None), Some(Vram { gb: None, shared: true }));
+        assert_eq!(gpu_memory(VULKAN_INTEL_RUN, "linux", never_nvidia, never_drm), Some(Vram { gb: None, shared: true }));
         assert_eq!(gpu_memory(VULKAN_AMD_RUN, "windows", never_nvidia, never_drm), None);
         assert_eq!(gpu_memory(VULKAN_INTEL_RUN, "windows", never_nvidia, never_drm), None);
+    }
+
+    #[test]
+    fn an_intel_run_never_reports_the_memory_of_another_card() {
+        let both = "=== starting x on port 1
+ggml_vulkan: Found 2 Vulkan devices:
+ggml_vulkan: 0 = Intel(R) UHD Graphics 770 (Intel Corporation) | uma: 1 | fp16: 1
+ggml_vulkan: 1 = AMD Radeon RX 7900 XTX (RADV NAVI31) | uma: 0 | fp16: 1
+whisper_backend_init_gpu: using Vulkan0 backend
+";
+        assert_eq!(gpu_vendor(both), Some("intel"));
+        assert_eq!(gpu_memory(both, "linux", never_nvidia, never_drm), Some(Vram { gb: None, shared: true }));
+        let amd = both.replace("using Vulkan0", "using Vulkan1");
+        assert_eq!(gpu_memory(&amd, "linux", never_nvidia, || Some(25_753_026_560)), Some(Vram { gb: Some(24), shared: false }));
+    }
+
+    #[test]
+    fn other_vendors_on_linux_have_no_gpu_memory() {
+        let llvmpipe = "=== starting x on port 1
+ggml_vulkan: 0 = llvmpipe (LLVM 15.0.7, 256 bits) | uma: 0 | fp16: 1
+whisper_backend_init_gpu: using Vulkan0 backend
+";
+        assert_eq!(gpu_memory(llvmpipe, "linux", never_nvidia, never_drm), None);
+        let nvidia_vulkan = "=== starting x on port 1
+ggml_vulkan: 0 = NVIDIA GeForce RTX 3060 (NVIDIA) | uma: 0 | fp16: 1
+whisper_backend_init_gpu: using Vulkan0 backend
+";
+        assert_eq!(gpu_memory(nvidia_vulkan, "linux", never_nvidia, never_drm), None);
+        let unnamed = "=== starting x on port 1
+whisper_backend_init_gpu: using ROCm0 backend
+";
+        assert_eq!(gpu_memory(unnamed, "linux", never_nvidia, never_drm), None);
     }
 
     #[test]
@@ -613,15 +675,35 @@ whisper_backend_init_gpu: using Vulkan0 backend
 
     #[test]
     fn the_info_reply_has_hardware_codes_and_no_device_names() {
-        let reply = info_reply();
+        let dir = cache_dir("reply");
+        let cache = dir.join(VRAM_CACHE_FILE);
+        let log = (CUDA_RUN.to_string(), 100);
+        let reply = hardware_reply(Some(&log), &cache, "linux", |_| Some(12), never_drm);
         let codes = ["x64", "arm64", "x86", "arm", "other"];
         assert!(codes.contains(&reply["cpu_arch"].as_str().unwrap()));
         assert!(reply["cpus"].as_u64().is_some_and(|n| n > 0));
         assert!(reply["ram_gb"].as_u64().is_some_and(|n| n > 0));
-        assert!(reply.get("gpu_backend").is_some());
-        assert!(reply.get("gpu_vendor").is_some());
-        assert!(reply.get("vram_gb").is_some());
-        assert!(reply.get("vram_shared").is_some());
+        assert_eq!(reply["gpu_backend"], json!("cuda"));
+        assert_eq!(reply["gpu_vendor"], json!("nvidia"));
+        assert_eq!(reply["vram_gb"], json!(12));
+        assert_eq!(reply["vram_shared"], json!(false));
+        let text = reply.to_string();
+        assert!(!text.contains("GeForce") && !text.contains("RTX"));
+        assert_eq!(fs::read_dir(&dir).unwrap().count(), 1);
+        assert!(cache.is_file());
+        let _ = fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn an_info_reply_without_a_server_log_has_no_gpu_details() {
+        let dir = cache_dir("no-log");
+        let cache = dir.join(VRAM_CACHE_FILE);
+        let reply = hardware_reply(None, &cache, "linux", never_nvidia, never_drm);
+        for key in ["backend", "gpu_backend", "gpu_vendor", "vram_gb", "vram_shared"] {
+            assert_eq!(reply[key], Value::Null, "{key}");
+        }
+        assert!(!cache.exists());
+        let _ = fs::remove_dir_all(&dir);
     }
 
     #[test]
