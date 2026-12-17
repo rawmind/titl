@@ -427,7 +427,7 @@ fn parse_version_output(output: &str) -> Option<String> {
     update::parse_version(version).map(|(major, minor, patch)| format!("{major}.{minor}.{patch}"))
 }
 
-fn output_within(mut command: Command, timeout: Duration) -> Option<String> {
+pub(crate) fn output_within(mut command: Command, timeout: Duration) -> Option<String> {
     let deadline = Instant::now() + timeout;
     let mut child =
         command.stdin(Stdio::null()).stdout(Stdio::piped()).stderr(Stdio::null()).spawn().ok()?;

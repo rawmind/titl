@@ -5,7 +5,7 @@ import vm from 'node:vm';
 import { EVENT, WAIT_END } from '../src/events.js';
 import { COUNT_MAX, DIAGNOSTICS_FLUSH_MS, FlushTimer, MINUTE_MS, PLAY_GAP_MAX_MS, QualityCounter, SPEED_WINDOW, WAIT_LONG_MS, WAIT_VERY_LONG_MS, speedParam, speedRatio } from '../src/quality.js';
 import { BACKEND, ERROR_CODE, WATCH_CODES, changes, diagnosticParams, mergeDiagnostics } from '../src/diagnostics.js';
-import { DEVICE_MEMORY_MARK, GPU_BACKEND, GPU_VENDOR, browserHardware, cpuParam, helperHardware, modelName, osMajor, pickHelperHardware } from '../src/hardware.js';
+import { DEVICE_MEMORY_MARK, SHARED_MEMORY_MARK, GPU_BACKEND, GPU_VENDOR, browserHardware, cpuParam, helperHardware, modelName, osMajor, pickHelperHardware } from '../src/hardware.js';
 import { uninstallUrl } from '../src/site.js';
 import { MODE } from '../src/settings.js';
 import { DIAGNOSTIC_PARAMS } from '../src/diagnostic-params.js';
@@ -164,19 +164,36 @@ test('diagnostics are flushed at most once a minute, and at once when asked', ()
 });
 
 test('hardware from a new helper is kept as fixed codes', () => {
-  const info = { status: 'info', ram_gb: 16, cpu_arch: 'arm64', cpus: 14, gpu_backend: 'metal', gpu_vendor: 'apple', arch: 'aarch64', threads: '4 / 14', backend: 'GPU (MTL0)', log: '/Users/ana/titl/server.log', model: '/Users/ana/m/ggml-small.bin' };
-  assert.deepEqual(helperHardware(info), { cpu: 'arm64.14', ram: '16', gpu: GPU_BACKEND.METAL, gpuv: GPU_VENDOR.APPLE });
-  assert.deepEqual(pickHelperHardware(info), { ram_gb: 16, cpu_arch: 'arm64', cpus: 14, gpu_backend: 'metal', gpu_vendor: 'apple', arch: 'aarch64', threads: '4 / 14', backend: 'GPU (MTL0)' });
-  assert.deepEqual(helperHardware({ ...info, gpu_vendor: 'NVIDIA GeForce', ram_gb: 'lots', gpu_backend: 'opencl' }), { cpu: 'arm64.14', ram: null, gpu: GPU_BACKEND.METAL, gpuv: null });
+  const info = { status: 'info', ram_gb: 16, cpu_arch: 'arm64', cpus: 14, gpu_backend: 'metal', gpu_vendor: 'apple', vram_gb: 29, vram_shared: true, arch: 'aarch64', threads: '4 / 14', backend: 'GPU (MTL0)', log: '/Users/ana/titl/server.log', model: '/Users/ana/m/ggml-small.bin' };
+  assert.deepEqual(helperHardware(info), { cpu: 'arm64.14', ram: '16', gpu: GPU_BACKEND.METAL, gpuv: GPU_VENDOR.APPLE, vram: `29${SHARED_MEMORY_MARK}` });
+  assert.deepEqual(pickHelperHardware(info), { ram_gb: 16, cpu_arch: 'arm64', cpus: 14, gpu_backend: 'metal', gpu_vendor: 'apple', vram_gb: 29, vram_shared: true, arch: 'aarch64', threads: '4 / 14', backend: 'GPU (MTL0)' });
+  assert.deepEqual(helperHardware({ ...info, gpu_vendor: 'NVIDIA GeForce', ram_gb: 'lots', gpu_backend: 'opencl', vram_gb: '29 GB' }), { cpu: 'arm64.14', ram: null, gpu: GPU_BACKEND.METAL, gpuv: null, vram: null });
 });
 
 test('an older helper without the new fields still gives the architecture, threads and backend kind', () => {
-  assert.deepEqual(helperHardware({ status: 'info', arch: 'x86_64', threads: '4 / 16', backend: 'GPU (CUDA0)', gpu: true }), { cpu: 'x64.16', ram: null, gpu: GPU_BACKEND.CUDA, gpuv: null });
-  assert.deepEqual(helperHardware({ status: 'info', arch: 'aarch64', backend: 'CPU' }), { cpu: 'arm64', ram: null, gpu: GPU_BACKEND.NONE, gpuv: GPU_VENDOR.NONE });
+  assert.deepEqual(helperHardware({ status: 'info', arch: 'x86_64', threads: '4 / 16', backend: 'GPU (CUDA0)', gpu: true }), { cpu: 'x64.16', ram: null, gpu: GPU_BACKEND.CUDA, gpuv: null, vram: null });
+  assert.deepEqual(helperHardware({ status: 'info', arch: 'aarch64', backend: 'CPU' }), { cpu: 'arm64', ram: null, gpu: GPU_BACKEND.NONE, gpuv: GPU_VENDOR.NONE, vram: null });
   assert.deepEqual(helperHardware({ status: 'info', backend: 'GPU (Vulkan0)' }).gpu, GPU_BACKEND.VULKAN);
   assert.deepEqual(helperHardware({ status: 'info', backend: 'GPU (SYCL0)' }).gpu, GPU_BACKEND.OTHER);
-  assert.deepEqual(helperHardware({ error: 'unknown command' }), { cpu: null, ram: null, gpu: null, gpuv: null });
+  assert.deepEqual(helperHardware({ error: 'unknown command' }), { cpu: null, ram: null, gpu: null, gpuv: null, vram: null });
   assert.deepEqual(helperHardware(null), {});
+});
+
+test('GPU memory is whole gigabytes, marked when shared, and left out on the CPU or when unknown', () => {
+  const vram = (fields) => helperHardware({ status: 'info', gpu_backend: GPU_BACKEND.CUDA, ...fields }).vram;
+  assert.equal(vram({ vram_gb: 12, vram_shared: false }), '12');
+  assert.equal(vram({ vram_gb: 28, vram_shared: true }), `28${SHARED_MEMORY_MARK}`);
+  assert.equal(vram({ vram_gb: 24 }), '24');
+  assert.equal(vram({ vram_gb: null, vram_shared: true }), null);
+  assert.equal(vram({ vram_gb: 0, vram_shared: false }), null);
+  assert.equal(vram({ vram_gb: 11.5 }), null);
+  assert.equal(vram({ vram_gb: 1e9 }), null);
+  assert.equal(vram({ vram_gb: 12, vram_shared: 'yes' }), '12');
+  assert.equal(vram({ gpu_backend: GPU_BACKEND.NONE, vram_gb: 12 }), null);
+  assert.equal(vram({}), null);
+  assert.equal(diagnosticParams(step({}, changes.hardware(helperHardware({ gpu_backend: GPU_BACKEND.METAL, vram_gb: 28, vram_shared: true })))).vram, `28${SHARED_MEMORY_MARK}`);
+  assert.equal(diagnosticParams(step({ vram: '12' }, changes.hardware(helperHardware({ gpu_backend: GPU_BACKEND.NONE, vram_gb: 12 })))).vram, undefined);
+  assert.equal(diagnosticParams({ vram: '12 GB' }).vram, undefined);
 });
 
 test('without the helper, the browser fills in architecture, threads and capped memory, and never replaces the helper\'s answer', () => {
@@ -243,6 +260,7 @@ test('the worst-case uninstall address stays well under Chrome\'s limit', () => 
     ram: hardware,
     gpu: hardware,
     gpuv: hardware,
+    vram: hardware,
     model: hardware,
     osv: hardware,
   };
@@ -262,5 +280,6 @@ test('the uninstall page shows and sends every new detail whole, commas included
   assert.equal(clean(worst), worst);
   assert.equal(clean('stuck-wait.2,seek-ignored.1'), 'stuck-wait.2,seek-ignored.1');
   assert.equal(clean('0.5b'), '0.5b');
-  for (const key of ['watch', 'waits', 'gaveup', 'cover', 'speed', 'watched', 'last', 'trfail', 'cpu', 'ram', 'gpu', 'gpuv', 'model', 'osv']) assert.ok(DIAGNOSTIC_PARAMS.includes(key), key);
+  assert.equal(clean('28u'), '28u');
+  for (const key of ['watch', 'waits', 'gaveup', 'cover', 'speed', 'watched', 'last', 'trfail', 'cpu', 'ram', 'gpu', 'gpuv', 'vram', 'model', 'osv']) assert.ok(DIAGNOSTIC_PARAMS.includes(key), key);
 });

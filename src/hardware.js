@@ -3,11 +3,13 @@ export const GPU_BACKEND = Object.freeze({ METAL: 'metal', CUDA: 'cuda', VULKAN:
 export const GPU_VENDOR = Object.freeze({ APPLE: 'apple', NVIDIA: 'nvidia', AMD: 'amd', INTEL: 'intel', OTHER: 'other', NONE: 'none' });
 export const OTHER_MODEL = 'other';
 export const DEVICE_MEMORY_MARK = 'b';
+export const SHARED_MEMORY_MARK = 'u';
 export const PLATFORM_HINTS = Object.freeze(['platformVersion']);
-export const HELPER_HARDWARE_KEYS = Object.freeze(['ram_gb', 'cpu_arch', 'cpus', 'gpu_backend', 'gpu_vendor', 'arch', 'threads', 'backend']);
+export const HELPER_HARDWARE_KEYS = Object.freeze(['ram_gb', 'cpu_arch', 'cpus', 'gpu_backend', 'gpu_vendor', 'vram_gb', 'vram_shared', 'arch', 'threads', 'backend']);
 
 const THREADS_MAX = 4096;
 const RAM_GB_MAX = 65_536;
+const VRAM_GB_MAX = 65_536;
 const CPU_BACKEND = 'CPU';
 
 const ARCH_CODES = Object.freeze({
@@ -70,6 +72,13 @@ function vendorCode(info, gpu) {
   return gpu === GPU_BACKEND.NONE ? GPU_VENDOR.NONE : null;
 }
 
+function vramParam(info, gpu) {
+  if (gpu === GPU_BACKEND.NONE) return null;
+  const gb = wholeIn(info.vram_gb, VRAM_GB_MAX);
+  if (gb === null) return null;
+  return info.vram_shared === true ? `${gb}${SHARED_MEMORY_MARK}` : String(gb);
+}
+
 export function helperHardware(info) {
   if (info === null || typeof info !== 'object') return {};
   const ram = wholeIn(info.ram_gb, RAM_GB_MAX);
@@ -79,6 +88,7 @@ export function helperHardware(info) {
     ram: ram === null ? null : String(ram),
     gpu,
     gpuv: vendorCode(info, gpu),
+    vram: vramParam(info, gpu),
   };
 }
 

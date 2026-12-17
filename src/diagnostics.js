@@ -2,6 +2,7 @@ import { HELPER_MISSING, HELPER_STOPPED_PREFIX, START_FAILURES } from './server.
 import { HELPER } from './helper.js';
 import { CPU_MIN_RATIO, GPU_MAX_RATIO, browserFromBrands, browserName } from './debug.js';
 import { DIAGNOSTIC_PARAMS } from './diagnostic-params.js';
+import { GPU_BACKEND } from './hardware.js';
 import { GAVE_UP_KEYS, MINUTE_MS, PERCENT, WAIT_KEYS, addCounts, capped, count, speedParam } from './quality.js';
 
 export { DIAGNOSTIC_PARAMS };
@@ -62,7 +63,7 @@ export const WATCH_CODES = Object.freeze([
 ]);
 
 const WATCH_PREFIX = 'watch-';
-const HARDWARE_PARAMS = Object.freeze(['cpu', 'ram', 'gpu', 'gpuv', 'model', 'osv']);
+const HARDWARE_PARAMS = Object.freeze(['cpu', 'ram', 'gpu', 'gpuv', 'vram', 'model', 'osv']);
 const HARDWARE_VALUE = /^[\w.-]{1,24}$/;
 
 export const BACKEND = Object.freeze({ GPU: 'gpu', CPU: 'cpu', UNCLEAR: 'unclear' });
@@ -221,6 +222,7 @@ export function diagnosticParams(stored, browser) {
     last: minutesParam(d.lastMs),
     trfail: Number.isFinite(d.trfail) ? String(capped(d.trfail)) : null,
     ...Object.fromEntries(HARDWARE_PARAMS.map((key) => [key, hardwareParam(d[key])])),
+    vram: d.gpu === GPU_BACKEND.NONE ? null : hardwareParam(d.vram),
   };
   return Object.fromEntries(DIAGNOSTIC_PARAMS.filter((key) => present(params[key])).map((key) => [key, params[key]]));
 }

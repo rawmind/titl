@@ -1,4 +1,21 @@
+use std::process::Command;
+use std::time::Duration;
+
 const GIB: u64 = 1 << 30;
+const MIB: u64 = 1 << 20;
+const NVIDIA_SMI: &str = "nvidia-smi";
+const NVIDIA_SMI_ARGS: &[&str] = &["--query-gpu=memory.total", "--format=csv,noheader,nounits"];
+const NVIDIA_SMI_TIMEOUT: Duration = Duration::from_secs(2);
+#[cfg(windows)]
+const NVIDIA_SMI_SYSTEM: &str = r"C:\Windows\System32\nvidia-smi.exe";
+#[cfg(windows)]
+const CREATE_NO_WINDOW: u32 = 0x0800_0000;
+#[cfg(target_os = "linux")]
+const DRM_DIR: &str = "/sys/class/drm";
+#[cfg(any(target_os = "linux", test))]
+const CARD_PREFIX: &str = "card";
+#[cfg(target_os = "linux")]
+const VRAM_TOTAL_FILE: &str = "device/mem_info_vram_total";
 
 pub fn cpu_arch(arch: &str) -> &'static str {
     match arch {
@@ -21,6 +38,64 @@ pub fn whole_gb(bytes: u64) -> Option<u64> {
 
 pub fn ram_gb() -> Option<u64> {
     total_ram_bytes().and_then(whole_gb)
+}
+
+pub fn mib_gb(mib: f64) -> Option<u64> {
+    (mib.is_finite() && mib > 0.0).then_some((mib * MIB as f64) as u64).and_then(whole_gb)
+}
+
+pub fn nvidia_smi_mib(output: &str, index: usize) -> Option<u64> {
+    output.lines().nth(index)?.trim().parse::<u64>().ok()
+}
+
+fn nvidia_smi_program() -> &'static str {
+    #[cfg(windows)]
+    {
+        if std::path::Path::new(NVIDIA_SMI_SYSTEM).is_file() {
+            return NVIDIA_SMI_SYSTEM;
+        }
+    }
+    NVIDIA_SMI
+}
+
+fn nvidia_smi_output() -> Option<String> {
+    let mut command = Command::new(nvidia_smi_program());
+    command.args(NVIDIA_SMI_ARGS);
+    #[cfg(windows)]
+    {
+        use std::os::windows::process::CommandExt;
+        command.creation_flags(CREATE_NO_WINDOW);
+    }
+    crate::install::output_within(command, NVIDIA_SMI_TIMEOUT)
+}
+
+pub fn nvidia_vram_gb(index: usize) -> Option<u64> {
+    nvidia_smi_mib(&nvidia_smi_output()?, index).and_then(|mib| mib.checked_mul(MIB)).and_then(whole_gb)
+}
+
+#[cfg(any(target_os = "linux", test))]
+pub fn is_card(name: &str) -> bool {
+    name.strip_prefix(CARD_PREFIX).is_some_and(|n| !n.is_empty() && n.chars().all(|c| c.is_ascii_digit()))
+}
+
+#[cfg(any(target_os = "linux", test))]
+pub fn largest_vram<S: AsRef<str>>(totals: impl IntoIterator<Item = S>) -> Option<u64> {
+    totals.into_iter().filter_map(|t| t.as_ref().trim().parse::<u64>().ok()).filter(|bytes| *bytes > 0).max()
+}
+
+#[cfg(target_os = "linux")]
+pub fn drm_vram_bytes() -> Option<u64> {
+    let entries = std::fs::read_dir(DRM_DIR).ok()?;
+    let totals = entries
+        .flatten()
+        .filter(|e| e.file_name().to_str().is_some_and(is_card))
+        .filter_map(|e| std::fs::read_to_string(e.path().join(VRAM_TOTAL_FILE)).ok());
+    largest_vram(totals)
+}
+
+#[cfg(not(target_os = "linux"))]
+pub fn drm_vram_bytes() -> Option<u64> {
+    None
 }
 
 #[cfg(any(target_os = "linux", test))]
@@ -109,6 +184,44 @@ mod tests {
     fn this_computer_reports_its_memory_and_threads() {
         assert!(ram_gb().is_some_and(|gb| gb > 0));
         assert!(cpus().is_some_and(|n| n > 0));
+    }
+
+    #[test]
+    fn mebibytes_are_rounded_to_whole_gigabytes() {
+        assert_eq!(mib_gb(30150.67), Some(29));
+        assert_eq!(mib_gb(12288.0), Some(12));
+        assert_eq!(mib_gb(8191.5), Some(8));
+        assert_eq!(mib_gb(100.0), None);
+        assert_eq!(mib_gb(0.0), None);
+        assert_eq!(mib_gb(-5.0), None);
+        assert_eq!(mib_gb(f64::NAN), None);
+    }
+
+    #[test]
+    fn nvidia_smi_output_gives_the_memory_of_the_chosen_gpu() {
+        assert_eq!(nvidia_smi_mib("12288\n", 0), Some(12288));
+        let two = "24564\r\n8192\r\n";
+        assert_eq!(nvidia_smi_mib(two, 0), Some(24564));
+        assert_eq!(nvidia_smi_mib(two, 1), Some(8192));
+        assert_eq!(nvidia_smi_mib(two, 2), None);
+        assert_eq!(nvidia_smi_mib("", 0), None);
+        assert_eq!(nvidia_smi_mib("[N/A]\n", 0), None);
+        assert_eq!(nvidia_smi_mib("NVIDIA-SMI has failed because it couldn't communicate with the NVIDIA driver.\n", 0), None);
+        assert_eq!(nvidia_smi_mib("12288 MiB\n", 0), None);
+    }
+
+    #[test]
+    fn the_largest_card_memory_is_chosen_from_sysfs() {
+        assert_eq!(largest_vram(["17163091968\n", "536870912\n"]), Some(17_163_091_968));
+        assert_eq!(largest_vram(["garbage", "0\n", "4294967296"]), Some(4_294_967_296));
+        assert_eq!(largest_vram(Vec::<String>::new()), None);
+        assert_eq!(largest_vram(["", "n/a"]), None);
+        assert_eq!(largest_vram(["17163091968\n"]).and_then(whole_gb), Some(16));
+        assert!(is_card("card0"));
+        assert!(is_card("card12"));
+        assert!(!is_card("card0-DP-1"));
+        assert!(!is_card("card"));
+        assert!(!is_card("renderD128"));
     }
 
     #[test]
