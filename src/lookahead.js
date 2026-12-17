@@ -361,6 +361,8 @@ export class LookaheadSession {
     this.rejoinedAt = null;
     this.lastSeek = { to: null, at: null, repeats: 0 };
     this.uncoveredSince = null;
+    this.pageWait = null;
+    this.sentToPage = null;
     this.uselessJumps = 0;
     this.failureShown = false;
     this.endedAt = null;
@@ -619,6 +621,7 @@ export class LookaheadSession {
     if (jumped && !this.main.ad && !state.ad) this.forgetFailure();
     this.main = state;
     this.mainAt = now;
+    if (state.wait) this.pageWait = { ...state.wait, at: now };
     if (!state.ad) this.contentTime = state.time;
     if (jumped) this.uselessJumps = 0;
     if (jumped || !this.playsUncovered()) this.uncoveredSince = null;
@@ -874,6 +877,8 @@ export class LookaheadSession {
       ad: { playing: this.scoutAd, skippable: this.scoutSkippable, shown: this.scoutShown, noAdStates: this.noAdStates },
       coveredTo: main ? (coverage.endAt(main.time) ?? null) : null,
       transcriber: { ...transcriber.stats, buffered: transcriber.buffered() },
+      page: this.pageWait,
+      sentToPage: this.sentToPage,
     };
   }
 
@@ -905,7 +910,10 @@ export class LookaheadSession {
   }
 
   sendCues(cues, ranOut = false) {
-    this.toMain({ type: 'cues', videoId: this.videoId, cues, coverage: this.coverage.ranges, holdMs: this.resumeHoldSec(ranOut) * 1000 });
+    const holdMs = this.resumeHoldSec(ranOut) * 1000;
+    const mainTime = this.main?.time ?? null;
+    this.sentToPage = { mainTime, coveredTo: mainTime === null ? null : this.coverage.endAt(mainTime), holdMs, at: Date.now() };
+    this.toMain({ type: 'cues', videoId: this.videoId, cues, coverage: this.coverage.ranges, holdMs });
   }
 
   pausedShort() {

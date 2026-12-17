@@ -34,6 +34,7 @@
   const KEY_PRESS = 'keydown';
   const PRESS_EVENTS = [POINTER_PRESS, KEY_PRESS];
   const NOTICE_NO_SPEECH = 'noSpeechYet';
+  const READY = Object.freeze({ AT_END: 'end', LAST_PART: 'lastPart', LEAD: 'lead' });
   const t = (key, ...subs) => chrome.i18n?.getMessage(key, subs.map(String)) || key;
 
   let root = null;
@@ -71,6 +72,9 @@
   let resumingByUs = false;
   let pressedAt = null;
   let checkOnPlay = false;
+  let lastCuesAt = null;
+  let cuesMessages = 0;
+  let lastHoldMs = null;
   let scoutAd = false;
   let scoutAdAt = 0;
   let scoutSkippable = false;
@@ -630,12 +634,68 @@
     }
     coverage = msg.coverage;
     holdUntil = Date.now() + (msg.holdMs ?? 0);
+    lastCuesAt = Date.now();
+    cuesMessages++;
+    lastHoldMs = msg.holdMs ?? null;
     maybeResume();
   }
 
-  function isReady({ currentTime, duration }) {
+  function readyBy({ currentTime, duration }) {
     const lastPart = duration - END_TOLERANCE_SEC;
-    return currentTime >= lastPart || coveredTo(currentTime) >= lastPart || coveredAhead(currentTime) >= options.minLeadSec;
+    if (currentTime >= lastPart) return READY.AT_END;
+    if (coveredTo(currentTime) >= lastPart) return READY.LAST_PART;
+    if (coveredAhead(currentTime) >= options.minLeadSec) return READY.LEAD;
+    return null;
+  }
+
+  function isReady(video) {
+    return readyBy(video) !== null;
+  }
+
+  function translationPending(time) {
+    const range = rangeAt(time);
+    if (!range || translator === null || skipTranslationWait) return false;
+    return cues.some((c) => c.end >= time && c.start < range[1] && !translationReady(c));
+  }
+
+  function msSince(at, now) {
+    return at === null ? null : now - at;
+  }
+
+  function waitState(video) {
+    const now = Date.now();
+    const time = video.currentTime;
+    const range = rangeAt(time);
+    const reason = readyBy(video);
+    return {
+      waiting,
+      ranOut,
+      skipTranslationWait,
+      resumingByUs,
+      checkOnPlay,
+      ready: reason !== null,
+      readyBy: reason,
+      time,
+      coveredTo: coveredTo(time),
+      transcribedAhead: transcribedAhead(time),
+      range: range ? [...range] : null,
+      ranges: coverage.length,
+      holdLeftMs: Math.max(0, holdUntil - now),
+      holdMs: lastHoldMs,
+      lastCuesAgoMs: msSince(lastCuesAt, now),
+      cuesMessages,
+      playOnFrom,
+      failedAgoMs: msSince(failedAt, now),
+      errorShown,
+      stallShown,
+      pressedAgoMs: msSince(pressedAt, now),
+      minLeadSec: options.minLeadSec,
+      duration: video.duration,
+      seeking: video.seeking,
+      readyState: video.readyState,
+      hidden: document.hidden,
+      translationPending: translationPending(time),
+    };
   }
 
   function pauseUntilReady(video, duringPlayback = false) {
@@ -784,6 +844,7 @@
         rate: video.playbackRate,
         duration: video.duration,
         ad: isAd(),
+        wait: waitState(video),
       });
     }
   }
@@ -823,6 +884,9 @@
     errorShown = false;
     stallShown = false;
     failedAt = null;
+    lastCuesAt = null;
+    cuesMessages = 0;
+    lastHoldMs = null;
     scoutAd = false;
     scoutAdAt = 0;
     scoutSkippable = false;

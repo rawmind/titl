@@ -165,3 +165,88 @@ test('debug info never includes the video id', () => {
   assert.doesNotMatch(text, /secret/);
   assert.match(text, /other video/);
 });
+
+const PAGE_NOW = 100_000;
+const SESSION = {
+  startedAt: PAGE_NOW - 60_000,
+  videoId: 'abc',
+  main: { time: 901.77, paused: true, ad: false },
+  scout: { videoId: 'abc', time: 904.2, paused: true, ad: false },
+  scoutStates: 1,
+  scoutAt: PAGE_NOW,
+  audioBlocks: 1,
+  audioSec: 1,
+  audioAt: PAGE_NOW,
+  transcriber: {},
+  coveredTo: 903.8,
+  cues: 120,
+  seeks: 1,
+  sentToPage: { mainTime: 901.77, coveredTo: 903.8, holdMs: 0, at: PAGE_NOW - 4500 },
+};
+const PAGE = {
+  waiting: false,
+  ranOut: false,
+  skipTranslationWait: false,
+  resumingByUs: false,
+  checkOnPlay: false,
+  ready: true,
+  readyBy: 'lastPart',
+  time: 901.77,
+  coveredTo: 903.8,
+  transcribedAhead: 2.03,
+  range: [880, 903.8],
+  ranges: 2,
+  holdLeftMs: 0,
+  holdMs: 0,
+  lastCuesAgoMs: 4200,
+  cuesMessages: 37,
+  playOnFrom: null,
+  failedAgoMs: null,
+  errorShown: false,
+  stallShown: false,
+  pressedAgoMs: null,
+  minLeadSec: 5,
+  duration: 904.24,
+  seeking: false,
+  readyState: 4,
+  hidden: false,
+  translationPending: false,
+  at: PAGE_NOW - 300,
+};
+const pageRows = (page, info = {}) => Object.fromEntries(describeLookahead({ status: 'running', mode: MODE.LOOKAHEAD }, { ...SESSION, page, ...info }, PAGE_NOW));
+
+test('lookahead debug info shows the page wait next to what the session sent', () => {
+  const rows = pageRows(PAGE);
+  assert.equal(rows['subtitles ready ahead'], '2.0 s');
+  assert.equal(rows['subtitles last sent to page'], 'covered to 903.8 s at 901.8 s, hold 0.0 s, 4.5 s ago');
+  assert.equal(rows['page wait'], 'not waiting, ready: covered to the last part (reported 0.3 s ago)');
+  assert.equal(rows['page covered to'], '903.8 s (2.0 s ahead), range 880.0 s to 903.8 s, 2 ranges, video ends at 904.2 s');
+  assert.equal(rows['page hold'], null);
+  assert.equal(rows['page cues'], '37 messages, last 4.5 s ago');
+  assert.equal(rows['page notes'], '');
+  assert.equal(pageRows({ ...PAGE, readyBy: 'end' })['page wait'], 'not waiting, ready: at the end of the video (reported 0.3 s ago)');
+  assert.equal(pageRows({ ...PAGE, readyBy: 'lead' })['page wait'], 'not waiting, ready: covered at least 5 s ahead (reported 0.3 s ago)');
+  assert.doesNotMatch(formatDebugInfo([['Lookahead', describeLookahead({ status: 'running', mode: MODE.LOOKAHEAD }, { ...SESSION, page: PAGE }, PAGE_NOW)]]), /page notes|page hold/);
+});
+
+test('a page stuck waiting that sees less than the session says so', () => {
+  const stuck = { ...PAGE, waiting: true, ready: false, readyBy: null, coveredTo: 901.77, translationPending: true, pressedAgoMs: 4600, hidden: true };
+  const rows = pageRows(stuck);
+  assert.equal(rows['page wait'], 'waiting for subtitles, ready: no, needs 5 s ahead or cover to the last part (reported 0.3 s ago)');
+  assert.equal(rows['page covered to'], '901.8 s (0.0 s ahead), transcribed 2.0 s ahead, range 880.0 s to 903.8 s, 2 ranges, video ends at 904.2 s, differs from the session (903.8 s)');
+  assert.equal(rows['page notes'], 'translation pending, last press 4.9 s ago, tab hidden');
+  const held = pageRows({ ...stuck, ranOut: true, translationPending: false, coveredTo: null, range: null, transcribedAhead: -1, holdLeftMs: 1500, holdMs: 2000, skipTranslationWait: true, playOnFrom: 900, failedAgoMs: 6000, stallShown: true, readyState: 1, pressedAgoMs: null, hidden: false });
+  assert.equal(held['page wait'], 'waiting, ran out, ready: no, needs 5 s ahead or cover to the last part (reported 0.3 s ago)');
+  assert.equal(held['page covered to'], 'none, no range at this time, 2 ranges, video ends at 904.2 s, differs from the session (903.8 s)');
+  assert.equal(held['page hold'], '1.5 s left when reported, last asked 2.0 s');
+  assert.equal(held['page notes'], 'translation wait skipped, playing on from 900.0 s, stall notice shown, failure 6.3 s ago, video not loaded (readyState 1)');
+  assert.match(pageRows({ ...PAGE, coveredTo: 903.4 })['page covered to'], /2 ranges, video ends at 904\.2 s$/);
+  assert.match(pageRows(PAGE, { coveredTo: null })['page covered to'], /differs from the session \(none\)$/);
+});
+
+test('an older page that sends no wait is reported as such', () => {
+  const rows = pageRows(undefined, { page: null, sentToPage: null });
+  assert.equal(rows['page wait'], 'not reported (old page script?)');
+  assert.equal(rows['subtitles last sent to page'], null);
+  for (const key of ['page covered to', 'page hold', 'page cues', 'page notes']) assert.equal(rows[key], null);
+});
