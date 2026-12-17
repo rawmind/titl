@@ -148,8 +148,8 @@ test('a click near the end shows the page seek, the command to the Titl tab and 
     [EVENT_SRC.PAGE, EVENT.PAUSE],
     [EVENT_SRC.SESSION, EVENT.CMD_SEEK],
     [EVENT_SRC.SCOUT, EVENT.SCOUT_JUMP],
-    [EVENT_SRC.SCOUT, EVENT.SCOUT_ENDED],
     [EVENT_SRC.SESSION, EVENT.ENDED_SEEN],
+    [EVENT_SRC.SCOUT, EVENT.SCOUT_ENDED],
     [EVENT_SRC.SESSION, EVENT.REQUEST],
     [EVENT_SRC.PAGE, EVENT.CUES],
     [EVENT_SRC.PAGE, EVENT.WAIT_END],
@@ -262,17 +262,20 @@ test('a page left waiting with nothing happening is reported once', async () => 
   assert.equal(fired(w, ERROR_CODE.WATCH_STUCK_WAIT), 1);
 });
 
-test('a Titl tab that stops on the last frame without ending is reported once', async () => {
+test('a Titl tab that stops on the last frame without ending is logged once, not reported as an error', async () => {
   const w = await playing();
   w.stallsAtEnd = true;
   w.seek(NEAR_END_SEC);
+  const logged = () => w.session.log.list().filter((e) => e.type === EVENT.WATCH && e.code === ERROR_CODE.WATCH_SCOUT_STALLED_END).length;
   await w.run(4);
-  assert.equal(fired(w, ERROR_CODE.WATCH_SCOUT_STALLED_END), 0);
+  assert.equal(logged(), 0);
   await w.run(4);
-  assert.equal(fired(w, ERROR_CODE.WATCH_SCOUT_STALLED_END), 1);
+  assert.equal(logged(), 1);
   assert.equal(w.scout.ended, false);
   await w.run(60);
-  assert.equal(fired(w, ERROR_CODE.WATCH_SCOUT_STALLED_END), 1);
+  assert.equal(logged(), 1);
+  assert.equal(fired(w, ERROR_CODE.WATCH_SCOUT_STALLED_END), 0);
+  assert.ok(w.ended);
 });
 
 test('a Titl tab that ignores a seek is reported once, however many seeks it ignores', async () => {

@@ -64,6 +64,7 @@ export const NOTICE = Object.freeze({
   NO_SPEECH: 'noSpeechYet',
 });
 
+const WATCH_LOG_ONLY = new Set([ERROR_CODE.WATCH_SCOUT_STALLED_END]);
 const WHISPER_ACTIVITY = new Set([EVENT.REQUEST, EVENT.ANSWER, EVENT.FAIL]);
 
 const STALL_NOTICES = Object.freeze({
@@ -666,7 +667,7 @@ export class LookaheadSession {
     this.stats.scoutStates++;
     this.stats.scoutAt = Date.now();
     if (!state.paused && !state.ad) this.returnFocus();
-    if (state.ended && state.videoId === this.videoId) {
+    if (this.scoutAtEnd(state)) {
       if (this.endedAt === null) this.logEvent(EVENT.ENDED_SEEN, { time: state.time });
       this.endedAt ??= now;
       this.transcriber.finish();
@@ -716,7 +717,7 @@ export class LookaheadSession {
   watch(code, on, now) {
     if (!this.watches.get(code).update(on, now) || this.stopped) return;
     this.logEvent(EVENT.WATCH, { code });
-    this.onError(SOURCE.LOOKAHEAD, code);
+    if (!WATCH_LOG_ONLY.has(code)) this.onError(SOURCE.LOOKAHEAD, code);
   }
 
   watchSeekStorm(now) {
@@ -840,6 +841,14 @@ export class LookaheadSession {
     return Number.isFinite(duration) && time >= duration - END_MARGIN_SEC;
   }
 
+  scoutAtEnd(state) {
+    const { main } = this;
+    if (state.videoId !== this.videoId) return false;
+    if (state.ended) return true;
+    if (!main || main.ad || state.ad || (main.videoId && main.videoId !== this.videoId)) return false;
+    return main.duration > END_MARGIN_SEC && this.nearEnd(state.time);
+  }
+
   scoutSilent(now) {
     return this.stats.scoutAt === null || now - this.stats.scoutAt >= SCOUT_SILENT_MS;
   }
@@ -851,7 +860,7 @@ export class LookaheadSession {
     const { target, lead, done } = this.progress();
     if (done || lead > config.maxLeadSec) return false;
     if (scout?.videoId !== this.videoId) return true;
-    return !scout.ended && !(scout.paused && (lead >= config.maxLeadSec - RESUME_LEAD_MARGIN_SEC || this.bufferFull(target)));
+    return !this.scoutAtEnd(scout) && !(scout.paused && (lead >= config.maxLeadSec - RESUME_LEAD_MARGIN_SEC || this.bufferFull(target)));
   }
 
   findStallCause(now) {
@@ -1000,7 +1009,7 @@ export class LookaheadSession {
     const { scout, config } = this;
     const full = this.bufferFull(target);
     if (!scout.paused && (done || lead > config.maxLeadSec || full)) this.pauseScout();
-    else if (scout.paused && !scout.ended && !done && !full && lead < config.maxLeadSec - RESUME_LEAD_MARGIN_SEC) this.playScout();
+    else if (scout.paused && !this.scoutAtEnd(scout) && !done && !full && lead < config.maxLeadSec - RESUME_LEAD_MARGIN_SEC) this.playScout();
   }
 
   steerDuringMainAd() {

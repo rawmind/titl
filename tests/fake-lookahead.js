@@ -19,7 +19,6 @@ const SEGMENTS_PER_REQUEST = 100;
 const LETTERS = 26;
 const FIRST_LETTER = 97;
 const TIMEOUT_SEC = DEFAULTS.requestTimeoutSec;
-export const LAST_FRAME_SEC = 0.04;
 
 let now = 1_000_000;
 Date.now = () => now;
@@ -95,6 +94,9 @@ function fakeWorld({ took, origin, time, duration, rate, answer }) {
     took,
     answer,
     plays: true,
+    stallsAtEnd: false,
+    lateAudio: false,
+    late: [],
     silent: false,
     skipAudio: 0,
     lost: null,
@@ -128,7 +130,6 @@ function fakeWorld({ took, origin, time, duration, rate, answer }) {
     reported: 0,
     ignoresSeeks: false,
     ignoredSeeks: [],
-    stallsAtEnd: false,
     dropCues: 0,
     droppedCues: [],
   };
@@ -192,11 +193,10 @@ function serveWhisper(world) {
 
 function moveScout(world) {
   const { scout, main, session } = world;
+  for (const audio of world.late.splice(0)) session.onScoutAudio(audio);
   if (scout.paused || scout.ended || scout.ad) return;
   if (world.startsAt !== null && world.elapsed <= world.startsAt) return;
-  const last = world.stallsAtEnd ? main.duration - LAST_FRAME_SEC : main.duration;
-  if (world.stallsAtEnd && scout.time >= last) return;
-  scout.time = Math.min(scout.time + (STEP_MS / 1000) * scout.rate, last);
+  scout.time = Math.min(scout.time + (STEP_MS / 1000) * scout.rate, main.duration);
   if (scout.time - world.capturedFrom >= scout.rate - 1e-6) {
     const t0 = world.capturedFrom;
     world.capturedFrom += scout.rate;
@@ -204,10 +204,12 @@ function moveScout(world) {
     else if (world.lost && t0 >= world.lost[0] && t0 < world.lost[1]) world.lostBlocks = (world.lostBlocks ?? 0) + 1;
     else {
       world.captured.push({ t0, at: world.elapsed });
-      session.onScoutAudio({ videoId: scout.videoId, t0, rate: scout.rate, data: block(t0, world.silent) });
+      const audio = { videoId: scout.videoId, t0, rate: scout.rate, data: block(t0, world.silent) };
+      if (world.lateAudio) world.late.push(audio);
+      else session.onScoutAudio(audio);
     }
   }
-  if (scout.time >= main.duration) Object.assign(scout, { ended: true, paused: true });
+  if (scout.time >= main.duration && !world.stallsAtEnd) Object.assign(scout, { ended: true, paused: true });
 }
 
 function movePage(world) {
