@@ -94,6 +94,9 @@ function fakeWorld({ took, origin, time, duration, rate, answer }) {
     took,
     answer,
     plays: true,
+    stallsAtEnd: false,
+    lateAudio: false,
+    late: [],
     silent: false,
     skipAudio: 0,
     lost: null,
@@ -177,6 +180,7 @@ function serveWhisper(world) {
 
 function moveScout(world) {
   const { scout, main, session } = world;
+  for (const audio of world.late.splice(0)) session.onScoutAudio(audio);
   if (scout.paused || scout.ended || scout.ad) return;
   if (world.startsAt !== null && world.elapsed <= world.startsAt) return;
   scout.time = Math.min(scout.time + (STEP_MS / 1000) * scout.rate, main.duration);
@@ -187,10 +191,12 @@ function moveScout(world) {
     else if (world.lost && t0 >= world.lost[0] && t0 < world.lost[1]) world.lostBlocks = (world.lostBlocks ?? 0) + 1;
     else {
       world.captured.push({ t0, at: world.elapsed });
-      session.onScoutAudio({ videoId: scout.videoId, t0, rate: scout.rate, data: block(t0, world.silent) });
+      const audio = { videoId: scout.videoId, t0, rate: scout.rate, data: block(t0, world.silent) };
+      if (world.lateAudio) world.late.push(audio);
+      else session.onScoutAudio(audio);
     }
   }
-  if (scout.time >= main.duration) Object.assign(scout, { ended: true, paused: true });
+  if (scout.time >= main.duration && !world.stallsAtEnd) Object.assign(scout, { ended: true, paused: true });
 }
 
 function movePage(world) {
