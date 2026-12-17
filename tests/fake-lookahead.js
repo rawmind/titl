@@ -13,11 +13,14 @@ const SR = 16000;
 const WAV_HEADER_BYTES = 44;
 const LEVEL_BASE = 2000;
 const LEVEL_STEP = 8;
+const HEARD_PER_SEC = 4;
 const SEGMENT_SEC = 4;
 const TIMEOUT_SEC = DEFAULTS.requestTimeoutSec;
 
 let now = 1_000_000;
 Date.now = () => now;
+
+const overTheWire = (msg) => JSON.parse(JSON.stringify(msg));
 
 const flush = async () => {
   for (let i = 0; i < 5; i++) {
@@ -27,8 +30,15 @@ const flush = async () => {
   }
 };
 
+const blocks = new Map();
+
 function block(second, silent) {
   const level = silent ? 0 : LEVEL_BASE + Math.round(second) * LEVEL_STEP;
+  if (!blocks.has(level)) blocks.set(level, encodeBlock(level));
+  return blocks.get(level);
+}
+
+function encodeBlock(level) {
   const pcm = new Int16Array(SR).fill(level);
   for (let i = 0; i < SR; i += 2) pcm[i] = -level;
   return Buffer.from(pcm.buffer).toString('base64');
@@ -37,7 +47,11 @@ function block(second, silent) {
 async function heard(form) {
   const pcm = new Int16Array((await form.get('file').arrayBuffer()).slice(WAV_HEADER_BYTES));
   const second = (i) => Math.round((Math.abs(pcm[i]) - LEVEL_BASE) / LEVEL_STEP);
-  return { seconds: pcm.length / SR, first: second(0), last: second(pcm.length - 1) };
+  const heardSeconds = new Set();
+  for (let i = SR / HEARD_PER_SEC / 2; i < pcm.length; i += SR / HEARD_PER_SEC) {
+    if (pcm[i] !== 0) heardSeconds.add(second(i));
+  }
+  return { seconds: pcm.length / SR, first: second(0), last: second(pcm.length - 1), heard: heardSeconds };
 }
 
 function speech({ seconds }, id) {
@@ -62,7 +76,7 @@ function fakeChrome(world) {
       },
       remove: async () => {},
       group: async () => 7,
-      sendMessage: async (id, msg) => (id === SCOUT_TAB ? world.obey(msg) : world.toOrigin(msg)),
+      sendMessage: async (id, msg) => (id === SCOUT_TAB ? world.obey(overTheWire(msg)) : world.toOrigin(overTheWire(msg))),
     },
     tabGroups: { update: async () => {} },
   };
@@ -76,6 +90,13 @@ function fakeWorld({ took, origin, time, duration, rate, answer }) {
     silent: false,
     skipAudio: 0,
     lost: null,
+    seekDelay: 0,
+    captureOffset: 0,
+    startsAt: null,
+    captured: [],
+    adState: {},
+    spoken: 'english',
+    languages: [],
     elapsed: 0,
     main: { videoId: A, time, paused: origin !== ORIGIN.PAGE, rate, duration, ad: false },
     scout: { videoId: A, time, paused: false, ended: false, rate: 1, ad: false, skippable: false, capture: { error: null } },
@@ -102,7 +123,8 @@ function fakeWorld({ took, origin, time, duration, rate, answer }) {
     if (msg.seek != null) {
       world.seeks.push({ from: scout.time, to: msg.seek, at: world.elapsed });
       Object.assign(scout, { time: msg.seek, ended: false });
-      world.capturedFrom = msg.seek;
+      world.capturedFrom = msg.seek + world.captureOffset;
+      world.startsAt = world.seekDelay > 0 ? world.elapsed + world.seekDelay : null;
     }
     const paused = msg.pause ? true : scout.paused && !(msg.play && world.plays);
     if (paused !== scout.paused) world.flips.push({ at: world.elapsed, paused });
@@ -136,7 +158,7 @@ function serveWhisper(world) {
           if (timedOut) return reject(Object.assign(new Error('timeout'), { name: 'TimeoutError' }));
           try {
             const segments = world.answer(request, id);
-            return resolve({ ok: true, json: async () => ({ language: 'english', segments }) });
+            return resolve({ ok: true, json: async () => ({ language: world.spoken, segments }) });
           } catch (err) {
             return reject(err);
           }
@@ -149,13 +171,17 @@ function serveWhisper(world) {
 function moveScout(world) {
   const { scout, main, session } = world;
   if (scout.paused || scout.ended || scout.ad) return;
+  if (world.startsAt !== null && world.elapsed <= world.startsAt) return;
   scout.time = Math.min(scout.time + (STEP_MS / 1000) * scout.rate, main.duration);
   if (scout.time - world.capturedFrom >= scout.rate - 1e-6) {
     const t0 = world.capturedFrom;
     world.capturedFrom += scout.rate;
     if (world.skipAudio > 0) world.skipAudio--;
     else if (world.lost && t0 >= world.lost[0] && t0 < world.lost[1]) world.lostBlocks = (world.lostBlocks ?? 0) + 1;
-    else session.onScoutAudio({ videoId: scout.videoId, t0, rate: scout.rate, data: block(t0, world.silent) });
+    else {
+      world.captured.push({ t0, at: world.elapsed });
+      session.onScoutAudio({ videoId: scout.videoId, t0, rate: scout.rate, data: block(t0, world.silent) });
+    }
   }
   if (scout.time >= main.duration) Object.assign(scout, { ended: true, paused: true });
 }
@@ -185,7 +211,7 @@ function moveMain(world) {
     for (let ms = 0; ms < STEP_MS; ms += PAGE_TICK_MS) movePage(world);
     Object.assign(main, { time: page.video.currentTime, paused: page.video.paused });
   }
-  if (origin === ORIGIN.WAITS) {
+  if (origin === ORIGIN.WAITS && !main.ad) {
     const end = world.coverage.find(([a, b]) => main.time >= a - 1 && main.time <= b)?.[1] ?? main.time;
     if (!main.paused || end - main.time >= DEFAULTS.minLeadSec || end >= main.duration - 1) {
       const next = main.time + (STEP_MS / 1000) * main.rate;
@@ -193,7 +219,7 @@ function moveMain(world) {
       if (!main.paused) main.time = next;
     }
   }
-  session.onMainState({ ...main });
+  session.onMainState(overTheWire(main.ad ? { ...main, ...world.adState } : main));
 }
 
 async function openPage(world, { pageOptions, translate }) {
@@ -207,12 +233,15 @@ async function openPage(world, { pageOptions, translate }) {
   await flush();
 }
 
-export async function openLookahead(LookaheadSession, { took = 1, origin = ORIGIN.PAUSED, time = 0, duration = 3600, rate = 1, answer = speech, pageOptions = {}, translate } = {}) {
+export async function openLookahead(LookaheadSession, { took = 1, origin = ORIGIN.PAUSED, time = 0, duration = 3600, rate = 1, answer = speech, pageOptions = {}, translate, language = 'en' } = {}) {
   const world = fakeWorld({ took, origin, time, duration, rate, answer });
   world.origin = origin;
   globalThis.chrome = fakeChrome(world);
   serveWhisper(world);
-  world.session = new LookaheadSession(MAIN_TAB, { ...DEFAULTS, language: 'en' }, { onError: (source, error) => world.errors.push([source, error?.message ?? error]) });
+  world.session = new LookaheadSession(MAIN_TAB, { ...DEFAULTS, language, minLeadSec: pageOptions.minLeadSec ?? DEFAULTS.minLeadSec }, {
+    onError: (source, error) => world.errors.push([source, error?.message ?? error]),
+    onLanguage: (detected) => world.languages.push(detected),
+  });
   if (origin === ORIGIN.PAGE) await openPage(world, { pageOptions, translate });
   const { setTimeout: realSetTimeout } = globalThis;
   globalThis.setTimeout = () => 0;
@@ -228,7 +257,7 @@ export async function openLookahead(LookaheadSession, { took = 1, origin = ORIGI
       for (const { finish } of due) finish();
       await flush();
       moveScout(world);
-      world.session.onScoutState({ ...world.scout });
+      world.session.onScoutState(overTheWire(world.scout));
       moveMain(world);
       await flush();
       world.maxBuffered = Math.max(world.maxBuffered, world.session.transcriber.buffered());

@@ -34,7 +34,7 @@ Most live-caption tools show each line **after** it's spoken, upload your audio 
 ### ⏱️ On time, not late
 - **Lookahead mode:** a muted copy of the video plays a few seconds ahead in a collapsed tab, so each line appears **with** the speech, or a moment before
 - **Live mode** for live streams and any other tab: subtitles 3–5 s late
-- Follows seeks, speed changes, ads and video changes, and pauses briefly until subtitles are ready
+- Follows seeks, speed changes, ads and video changes, and pauses until subtitles are ready, also when they run out during playback
 
 </td>
 <td width="50%" valign="top">
@@ -371,7 +371,7 @@ your tab ── main-state (time, paused, rate) ──▶ background ◀── s
 - The hidden tab's audio comes from `video.captureStream()` and is stamped with video time.
 - Audio is cut into 8 s windows that don't overlap. Each window starts where the last *complete* Whisper segment ended. A segment within 1 s of the window edge may be cut mid-word, so it is redone in the next window.
 - Segment timestamps place each cue at an exact video time. Your tab shows the cue at `currentTime + showEarlySec`.
-- The hidden tab follows seeks, video changes and playback rate. It pauses once it is 45 s ahead, or when enough audio is waiting for a slow whisper-server. When an ad there delays subtitles, the badge on your video says so and, once YouTube offers skipping, links to the Titl tab so you can press "Skip" yourself.
+- The hidden tab follows seeks, video changes and playback rate. It pauses once it is 45 s ahead, or when enough audio is waiting for a slow whisper-server. Your video pauses when its subtitles run out and goes on once the next ones are ready. If you press play instead of waiting, the hidden tab moves ahead of your video, so subtitles return while it plays. When an ad there delays subtitles, the badge on your video says so and, once YouTube offers skipping, links to the Titl tab so you can press "Skip" yourself.
 - Cost: the video streams twice.
 
 ### Live mode

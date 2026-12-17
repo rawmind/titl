@@ -2,8 +2,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { A, B, ORIGIN, STEP_MS, openLookahead } from './fake-lookahead.js';
 import { openYouTube } from './fake-youtube.js';
-import { BUFFER_PAUSE_MARGIN_SEC, BUFFER_PAUSE_MIN_MS, BUFFER_WINDOWS, LookaheadSession, LookaheadTranscriber, NOTICE, NO_AUDIO_LIMIT_MS, RETRY_DELAY_MS, SLOW_REQUESTS, SpeedCheck } from '../src/lookahead.js';
-import { DEFAULTS, MODE } from '../src/settings.js';
+import { BUFFER_PAUSE_MARGIN_SEC, BUFFER_PAUSE_MIN_MS, BUFFER_WINDOWS, LookaheadSession, LookaheadTranscriber, NOTICE, NO_AUDIO_LIMIT_MS, RETRY_DELAY_MS, SLOW_CLEAR_RATIO, SLOW_REQUESTS, SpeedCheck } from '../src/lookahead.js';
+import { DEFAULTS, ENGINE, MODE } from '../src/settings.js';
 import { ERROR_CODE, SOURCE } from '../src/diagnostics.js';
 
 const TIMES = [5, 10, 14, 16, 18, 25, 29];
@@ -164,6 +164,17 @@ test('seeking a little back to a part that was never captured goes there at once
   assert.equal(w.coverage[0][0], 90);
 });
 
+test('seeking back goes there at once while the Titl tab is only a little ahead', async () => {
+  const w = await open({ took: SLOW, time: 100 });
+  await w.run(5);
+  w.main.time = 95;
+  assert.ok(w.scout.time < 95 + DEFAULTS.maxWindowSec);
+  await w.run(1);
+  assert.deepEqual(w.seeks.map(({ to }) => to), [95]);
+  await w.run(60);
+  assert.equal(w.coverage[0][0], 95);
+});
+
 test('seeking inside the buffered audio keeps it', async () => {
   const w = await open({ took: VERY_SLOW });
   await w.run(30);
@@ -266,7 +277,7 @@ test('a small drift after a pause does not throw the buffer away', () => {
   const samples = new Float32Array(16000).fill(0.3);
   for (let i = 0; i < 12; i++) t.addAudio({ t0: i, rate: 1, samples });
   const { gen } = t;
-  t.addAudio({ t0: 12.6, rate: 1, samples });
+  t.addAudio({ t0: 12.4, rate: 1, samples });
   t.addAudio({ t0: 13, rate: 1, samples });
   assert.equal(t.gen, gen);
   assert.equal(t.commitT, 0);
@@ -279,6 +290,21 @@ test('no stall notice while Titl paused the Titl tab itself, also between retrie
     await w.run(FIVE_MINUTES);
     assert.deepEqual(w.notices, []);
   }
+});
+
+test('no stall notice while Titl paused the Titl tab and every connection is refused at once', async () => {
+  const w = await open({ took: VERY_SLOW });
+  await w.run(30);
+  assert.equal(w.requests.length, 1);
+  globalThis.fetch = async () => throwing();
+  await w.run(30);
+  for (let sec = 0; sec < FIVE_MINUTES; sec += STEP_MS / 1000) {
+    await w.run(STEP_MS / 1000);
+    assert.deepEqual([w.scout.paused, w.session.transcriber.busy], [true, false]);
+    assert.equal(w.session.audioNeeded(Date.now()), false);
+  }
+  assert.ok(w.session.transcriber.stats.failures > 50);
+  assert.deepEqual(w.notices, []);
 });
 
 test('the stall notice still appears when the Titl tab should go on and does not', async () => {
@@ -331,6 +357,40 @@ test('the same requests are too slow at a higher playback rate', () => {
   assert.equal(speed.update(1), false);
 });
 
+const full = (tookSec, videoSec = 12) => ({ tookSec, videoSec, fullWindow: true });
+const speedAfter = (...requests) => {
+  const speed = new SpeedCheck();
+  for (const request of requests) {
+    speed.record(request, 1);
+    speed.update(1);
+  }
+  return speed;
+};
+
+test('the first request only warms up and never counts', () => {
+  const slow = Array.from({ length: SLOW_REQUESTS }, () => full(16));
+  assert.equal(speedAfter(...slow).slow, false);
+  assert.equal(speedAfter(...slow, full(16)).slow, true);
+  assert.equal(speedAfter(full(VERY_SLOW), full(6), full(6)).requests.length, 2);
+});
+
+test('a slow computer is called fast again only clearly below real time', () => {
+  const slow = Array.from({ length: SLOW_REQUESTS + 1 }, () => full(16));
+  const times = (ratio) => Array.from({ length: SLOW_REQUESTS }, () => full(12 * ratio));
+  const between = (1 + SLOW_CLEAR_RATIO) / 2;
+  assert.equal(speedAfter(full(1), ...times(between)).slow, false);
+  assert.equal(speedAfter(...slow, ...times(between)).slow, true);
+  assert.equal(speedAfter(...slow, ...times(SLOW_CLEAR_RATIO - 0.05)).slow, false);
+});
+
+test('slow requests for short windows say nothing about the speed, fast ones do', () => {
+  const short = (tookSec) => ({ tookSec, videoSec: 4, fullWindow: false });
+  const times = (tookSec) => Array.from({ length: SLOW_REQUESTS }, () => short(tookSec));
+  assert.deepEqual(speedAfter(full(1), ...times(6)).requests, []);
+  assert.equal(speedAfter(full(1), ...times(6)).slow, false);
+  assert.equal(speedAfter(full(1), ...times(1)).requests.length, SLOW_REQUESTS);
+});
+
 async function waitingPage() {
   const page = openYouTube(A);
   page.send({ type: 'overlay-start', mode: MODE.LOOKAHEAD, options: { ...DEFAULTS } });
@@ -349,6 +409,32 @@ test('the slow-computer text replaces the preparing text only while the video wa
   page.send({ type: 'slow', slow: true });
   page.send({ type: 'cues', videoId: A, cues: [], coverage: [[0, 8]] });
   assert.equal(page.video.paused, false);
+  assert.equal(page.badge(), '');
+  page.tick();
+  assert.equal(page.badgeVisible(), false);
+});
+
+test('the slow-computer text is not shown while the video waits only for a translation', async () => {
+  const page = openYouTube(A);
+  page.send({ type: 'overlay-start', mode: MODE.LOOKAHEAD, options: { ...DEFAULTS, language: 'en', translateTo: 'ru', translationEngine: ENGINE.LLM } });
+  await new Promise((resolve) => {
+    setImmediate(resolve);
+  });
+  page.video.startPlaying();
+  page.tick();
+  page.send({ type: 'slow', slow: true });
+  assert.equal(page.badge(), 'transcriptionSlow');
+  page.send({ type: 'cues', videoId: A, cues: [{ start: 0, end: 5, text: 'Hello there.' }], coverage: [[0, 20]] });
+  page.tick();
+  assert.equal(page.video.paused, true);
+  assert.ok(page.waitingForSubtitles(), page.badge());
+});
+
+test('the slow-computer text is not shown in live mode', () => {
+  const page = openYouTube(A);
+  page.send({ type: 'overlay-start', mode: MODE.LIVE, options: { ...DEFAULTS } });
+  page.video.startPlaying();
+  page.send({ type: 'slow', slow: true });
   assert.equal(page.badge(), '');
   page.tick();
   assert.equal(page.badgeVisible(), false);

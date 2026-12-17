@@ -5,6 +5,7 @@
   const LIVE_CLEAR_AFTER_MS = 6000;
   const LIVE_MAX_CHARS = 220;
   const CUE_HOLD_SEC = 0.6;
+  const JOIN_TOLERANCE_SEC = 0.5;
   const TICK_MS = 100;
   const REPORT_MS = 500;
   const TRANSLATOR_SOURCE_FALLBACK = { sr: 'hr', bs: 'hr' };
@@ -27,6 +28,7 @@
   const END_TOLERANCE_SEC = 1;
   const CATCH_UP_MIN_SEC = 0.1;
   const FAILURE_RESUME_MS = 5000;
+  const RELOAD_PLAY_MS = 1000;
   const NOTICE_NO_SPEECH = 'noSpeechYet';
   const t = (key, ...subs) => chrome.i18n?.getMessage(key, subs.map(String)) || key;
 
@@ -63,6 +65,7 @@
   let playOnFrom = null;
   let holdUntil = 0;
   let resumingByUs = false;
+  let reloadedAt = null;
   let checkOnPlay = false;
   let scoutAd = false;
   let scoutAdAt = 0;
@@ -262,7 +265,7 @@
   }
 
   function updateBadge() {
-    if (!ensureOverlay()) return;
+    if (mode === null || !ensureOverlay()) return;
     const text = waiting ? waitingText() : translationNotice || statusText || scoutAdNote() || lookaheadNotice;
     const aboutAd = waiting ? adInTitlTab() : text !== '' && text === scoutAdNote();
     const canSkip = aboutAd && scoutSkippable;
@@ -557,13 +560,17 @@
     translateChain = Promise.resolve();
   }
 
+  function rangeAt(time) {
+    return coverage.find(([a, b]) => time >= a - JOIN_TOLERANCE_SEC && time <= b);
+  }
+
   function transcribedAhead(time) {
-    const range = coverage.find(([a, b]) => time >= a - 1 && time <= b);
+    const range = rangeAt(time);
     return range ? range[1] - time : -1;
   }
 
   function coveredTo(time) {
-    const range = coverage.find(([a, b]) => time >= a - 1 && time <= b);
+    const range = rangeAt(time);
     if (!range) return null;
     let end = range[1];
     if (translator && !skipTranslationWait) {
@@ -628,12 +635,14 @@
     ranOut = false;
     updateBadge();
     resumingByUs = video.paused;
-    video.play().catch(() => {});
+    video.play().catch(() => {
+      resumingByUs = false;
+    });
   }
 
   function maybeResume() {
     const video = getVideo();
-    if (waiting && video && isReady(video) && Date.now() >= holdUntil) resume(video);
+    if (waiting && video && isReady(video) && (document.hidden || Date.now() >= holdUntil)) resume(video);
   }
 
   function runOutLimit(video) {
@@ -657,9 +666,7 @@
   function watchWait(video) {
     maybeResume();
     if (!waiting || !ranOut || failedAt === null || Date.now() - failedAt < FAILURE_RESUME_MS) return;
-    if (!transcriptionShort(video.currentTime)) return;
-    playOn(video);
-    resume(video);
+    if (transcriptionShort(video.currentTime)) resume(video);
   }
 
   function watchCoverage(video, cue) {
@@ -669,8 +676,7 @@
     if (playOnFrom !== null || video.paused || video.readyState < HTMLMediaElement.HAVE_FUTURE_DATA) return;
     const untranslated = cue && translator && !skipTranslationWait && !translationReady(cue);
     if (!untranslated && coveredAhead(video.currentTime) > runOutLimit(video)) return;
-    if (failedAt !== null && transcriptionShort(video.currentTime)) playOn(video);
-    else pauseUntilReady(video, true);
+    if (failedAt === null || !transcriptionShort(video.currentTime)) pauseUntilReady(video, true);
   }
 
   function attachVideo(video) {
@@ -691,7 +697,10 @@
         waiting = false;
         ranOut = false;
         skipTranslationWait = true;
-        if (!isAd()) playOn(video);
+        if (!isAd()) {
+          checkOnPlay = false;
+          playOn(video);
+        }
         updateBadge();
       }
     });
@@ -705,6 +714,7 @@
       if (!active()) return;
       if (!video.paused) waiting = false;
       resumingByUs = waiting;
+      reloadedAt = Date.now();
       checkOnPlay = true;
       ranOut = false;
       playOnFrom = null;
@@ -738,6 +748,11 @@
     if (checkOnPlay && !video.paused && !isAd() && video.readyState >= HTMLMediaElement.HAVE_FUTURE_DATA) {
       checkOnPlay = false;
       pauseUntilReady(video);
+    }
+
+    if (reloadedAt !== null && Date.now() - reloadedAt >= RELOAD_PLAY_MS) {
+      reloadedAt = null;
+      if (video.paused) resumingByUs = false;
     }
 
     updateBadge();
@@ -788,6 +803,8 @@
     ranOut = false;
     playOnFrom = null;
     holdUntil = 0;
+    resumingByUs = false;
+    reloadedAt = null;
     errorShown = false;
     stallShown = false;
     failedAt = null;

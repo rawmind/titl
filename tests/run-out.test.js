@@ -285,7 +285,7 @@ const FAILURES = [
 ];
 
 for (const [name, fail, clear, badge] of FAILURES) {
-  test(`${name} shown before subtitles run out keeps the video playing; pausing works again later`, async () => {
+  test(`${name} shown before subtitles run out keeps the video playing; pausing works again as soon as it is cleared`, async () => {
     const page = await playing();
     page.send(fail);
     play(page, 20);
@@ -293,7 +293,7 @@ for (const [name, fail, clear, badge] of FAILURES) {
     assert.equal(page.badge(), badge);
     page.send(clear);
     play(page, 1);
-    assert.equal(page.video.paused, false);
+    assert.equal(page.video.paused, true);
     cover(page, [0, 40]);
     play(page, 5);
     assert.equal(page.video.paused, false);
@@ -360,6 +360,26 @@ test('a whisper-server that dies before subtitles run out never pauses the video
   assertCovered(w, back);
 });
 
+for (const took of [16, 25]) {
+  test(`a whisper-server that dies and comes back with requests of ${took} s: pausing returns and nothing more is uncovered`, async () => {
+    const w = await open({ took });
+    await w.run(40);
+    const { answer } = w;
+    w.answer = throwing;
+    await w.run(60);
+    assert.equal(w.page.video.paused, false);
+    assert.ok(w.page.badge().startsWith('⚠'));
+    w.answer = answer;
+    await w.run(60);
+    assert.ok(!w.page.badge().startsWith('⚠'));
+    const back = w.main.time;
+    await w.run(FIVE_MINUTES);
+    assertCovered(w, back);
+    assert.ok(laterPauses(w).length > 0);
+    assert.ok(w.main.time > back + 60, `from ${back} to ${w.main.time}`);
+  });
+}
+
 test('a whisper-server that dies during the pause does not freeze the video', async () => {
   const w = await open({ took: 16 });
   while (laterPauses(w).length === 0) await w.run(0.5);
@@ -424,10 +444,12 @@ test('a seek further back after nothing was captured at the end still gets subti
   assert.ok(w.cues.some(({ start }) => start >= duration - 16 && start < duration - 10), JSON.stringify(w.coverage));
 });
 
-test('a part the Titl tab can never capture does not stop the video for good', async () => {
-  const w = await open({ took: 1 });
-  w.lost = [40, 45];
-  await w.run(120);
-  assert.ok(w.lostBlocks > 5);
-  assert.ok(w.main.time > 60, `stopped at ${w.main.time}`);
-});
+for (const [took, seconds] of [[1, 120], [5, 120], [16, 300], [25, 400]]) {
+  test(`a part the Titl tab can never capture does not stop the video for good, requests of ${took} s`, async () => {
+    const w = await open({ took });
+    w.lost = [40, 45];
+    await w.run(seconds);
+    assert.ok(w.lostBlocks > 5);
+    assert.ok(w.main.time > 60, `stopped at ${w.main.time}`);
+  });
+}

@@ -97,6 +97,7 @@ export class FakeVideo extends FakeElement {
     this.duration = 600;
     this.playbackRate = 1;
     this.readyState = HAVE_ENOUGH_DATA;
+    this.rejectsPlay = false;
   }
 
   fire(type) {
@@ -104,6 +105,7 @@ export class FakeVideo extends FakeElement {
   }
 
   play() {
+    if (this.rejectsPlay) return Promise.reject(new Error('NotAllowedError'));
     if (this.paused) {
       this.paused = false;
       this.fire('play');
@@ -162,6 +164,7 @@ export function openYouTube(videoId, { translate = () => new Promise(() => {}) }
   const window = new EventTarget();
   const location = { href: `https://www.youtube.com/watch?v=${videoId}` };
   const clock = { now: Date.now() };
+  const page = { hidden: false };
   const context = vm.createContext({
     window,
     self: window,
@@ -179,6 +182,9 @@ export function openYouTube(videoId, { translate = () => new Promise(() => {}) }
     },
     HTMLMediaElement: { HAVE_FUTURE_DATA: 3 },
     document: {
+      get hidden() {
+        return page.hidden;
+      },
       createElement: (tag) => new FakeElement(tag),
       createElementNS: (_ns, tag) => new FakeElement(tag),
       querySelector: (selector) => body.querySelector(selector),
@@ -196,7 +202,7 @@ export function openYouTube(videoId, { translate = () => new Promise(() => {}) }
   });
   vm.runInContext(CONTENT, context);
 
-  const page = {
+  Object.assign(page, {
     player,
     video,
     sent,
@@ -222,6 +228,6 @@ export function openYouTube(videoId, { translate = () => new Promise(() => {}) }
       page.tick();
       return next;
     },
-  };
+  });
   return page;
 }
