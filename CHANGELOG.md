@@ -2,6 +2,20 @@
 
 All notable changes to this project. Versions follow [Semantic Versioning](https://semver.org).
 
+## [0.1.36](https://github.com/rawmind/titl/releases/tag/v0.1.36) - 2026-12-17
+
+### Fixed
+- **The end of a video is reached in lookahead mode** when the Titl tab stops just short of the end without saying it ended.
+- **Seeking back into subtitles that are already known** no longer sends the Titl tab to the middle of them; it continues from where they end.
+- **The browser blocking autoplay in the Titl tab** is now named: the notice says to open the Titl tab and start the video there. The other "not playing" notice says the same instead of an unspecified click.
+
+### Added
+- **Debug info has an event log** of what the video tab, the Titl tab and the session did, with checks that flag a wait stuck without progress, the Titl tab stalled at the end, an ignored seek, too many seeks and subtitles that disagree with the page. It also shows the video tab's wait state and why the Titl tab refused to play.
+- **Uninstall answers say how well subtitles kept up and on what kind of computer.** If you press **Send** on the uninstall page, the answer also includes counts of waits for subtitles and of Titl's internal checks, the share of playing time with subtitles ready, transcription speed, minutes used, failed translations, and coarse hardware details: processor type and threads, memory and GPU memory in whole gigabytes, the GPU system and maker (never its model), the Whisper model's short name and the OS major version. The page shows them before you send; see the [privacy policy](PRIVACY.md).
+
+### Upgrade
+- Chrome updates the extension from the Chrome Web Store, and Options offers to update the helper. The helper adds memory, GPU and GPU memory details to its answers; with an older helper the extension uses the browser's rounded figures.
+
 ## [0.1.35](https://github.com/rawmind/titl/releases/tag/v0.1.35) - 2026-12-17
 
 ### Fixed
