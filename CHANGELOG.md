@@ -2,6 +2,23 @@
 
 All notable changes to this project. Versions follow [Semantic Versioning](https://semver.org).
 
+## [0.1.35](https://github.com/rawmind/titl/releases/tag/v0.1.35) - 2026-12-17
+
+### Fixed
+- **Lookahead mode keeps up on slow computers.** When whisper takes longer than the video, the Titl tab pauses once enough audio is buffered and keeps the result of slow requests, instead of seeking back and losing it.
+- **The video pauses when its subtitles run out** and goes on when they are ready, also in the middle of a video, not only after a start, a seek or a video change. **Pause until ready** at 0 still never pauses.
+- **Lookahead mode recovers** from a failed whisper request, short gaps in the captured audio, an ad in your video and a skipped wait. After you press play to skip a wait, subtitles come back while the video plays.
+- **YouTube's autoplay of the next video waits for its subtitles**, however late YouTube starts it. A click on the video or a play key still starts it at once.
+- **A seek during playback** sends the Titl tab straight to the new place.
+- **No line is shown twice** after a seek to just before already transcribed video.
+- **Lookahead mode says why no subtitles appear:** the Titl tab is not loaded, paused or gives no audio, or no speech was heard yet. These notices are no longer hidden behind "Preparing subtitles…".
+
+### Added
+- **`titl status` warns when a browser starts an older helper**, for example a copy left by an earlier source install, and prints the command that fixes it.
+
+### Upgrade
+- Chrome updates the extension from the Chrome Web Store, and Options offers to update the helper. The helper only adds the `titl status` warning; the lookahead fixes are in the extension.
+
 ## [0.1.34](https://github.com/rawmind/titl/releases/tag/v0.1.34) - 2026-12-15
 
 ### Fixed
