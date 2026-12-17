@@ -61,8 +61,40 @@ export const PAGE_EVENTS = new Set([
   EVENT.HOLD,
 ]);
 
+export const SEC_DECIMALS = 2;
+export const TOOK_DECIMALS = 3;
+export const MS_DECIMALS = 0;
+
+const DECIMALS = Object.freeze({
+  time: SEC_DECIMALS,
+  from: SEC_DECIMALS,
+  to: SEC_DECIMALS,
+  coveredTo: SEC_DECIMALS,
+  took: TOOK_DECIMALS,
+  holdMs: MS_DECIMALS,
+  holdLeftMs: MS_DECIMALS,
+});
+
+export const MERGED_EVENTS = new Set([EVENT.CMD_SEEK, EVENT.CMD_PLAY, EVENT.CMD_PAUSE, EVENT.CMD_RATE, EVENT.STALL]);
+
 const PAGE_VALUES = new Set(Object.values(WAIT_END));
-const RESERVED = new Set(['at', 'src', 'type']);
+const RESERVED = new Set(['at', 'src', 'type', 'count']);
+
+function rounded(fields) {
+  const round = ([key, value]) => {
+    const decimals = DECIMALS[key];
+    if (decimals === undefined || !Number.isFinite(value)) return [key, value];
+    const scale = 10 ** decimals;
+    return [key, Math.round(value * scale) / scale];
+  };
+  return Object.fromEntries(Object.entries(fields).map(round));
+}
+
+function sameFields(event, fields) {
+  const keys = Object.keys(fields);
+  const own = Object.keys(event).filter((key) => !RESERVED.has(key));
+  return own.length === keys.length && keys.every((key) => event[key] === fields[key]);
+}
 
 function pageFields(event) {
   const kept = Object.entries(event).filter(([key, value]) => !RESERVED.has(key) && (Number.isFinite(value) || typeof value === 'boolean' || PAGE_VALUES.has(value)));
@@ -74,10 +106,19 @@ export class EventLog {
     this.startedAt = startedAt;
     this.size = size;
     this.items = [];
+    this.lastOwn = null;
   }
 
   add(src, type, fields = {}, at = Date.now()) {
-    this.items.push({ at: Math.round(at - this.startedAt), src, type, ...fields });
+    const values = rounded(fields);
+    const last = this.lastOwn;
+    if (src === EVENT_SRC.SESSION && MERGED_EVENTS.has(type) && last?.src === src && last.type === type && sameFields(last, values)) {
+      last.count = (last.count ?? 1) + 1;
+      return;
+    }
+    const event = { at: Math.round(at - this.startedAt), src, type, ...values };
+    this.items.push(event);
+    if (src !== EVENT_SRC.PAGE) this.lastOwn = event;
     if (this.items.length >= this.size * 2) this.items = this.list();
   }
 
@@ -96,6 +137,7 @@ export class EventLog {
   clear(startedAt = Date.now()) {
     this.startedAt = startedAt;
     this.items = [];
+    this.lastOwn = null;
   }
 }
 

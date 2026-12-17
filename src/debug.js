@@ -294,7 +294,8 @@ const EVENT_TEXT = Object.freeze({
 
 export function describeEvent(e) {
   const details = EVENT_TEXT[e.type]?.(e) ?? '';
-  return [`+${(e.at / MS_PER_SEC).toFixed(1)} s `, e.src.padEnd(SRC_WIDTH), e.type, details].filter((part) => part !== '').join(' ');
+  const count = e.count > 1 ? `×${e.count}` : '';
+  return [`+${(e.at / MS_PER_SEC).toFixed(1)} s `, e.src.padEnd(SRC_WIDTH), e.type, details, count].filter((part) => part !== '').join(' ');
 }
 
 function sessionEvents(state, info) {
