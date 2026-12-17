@@ -386,6 +386,9 @@
   "scoutNotPlaying": {
     "message": "⚠ YouTube, Titl sekmesinde oynatılmıyor. Sekmeyi açın: oturum açmanız veya tıklamanız gerekebilir."
   },
+  "scoutAutoplayBlocked": {
+    "message": "⚠ Tarayıcı, Titl sekmesinde otomatik oynatmayı engelledi. Sekmeyi açın ve orada oynat düğmesine tıklayın."
+  },
   "scoutNoSound": {
     "message": "⚠ Titl sekmesinden ses gelmiyor. Sekmeyi açıp kontrol edin."
   },

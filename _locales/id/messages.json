@@ -386,6 +386,9 @@
   "scoutNotPlaying": {
     "message": "⚠ YouTube tidak diputar di tab Titl. Buka tab itu: mungkin perlu login atau klik."
   },
+  "scoutAutoplayBlocked": {
+    "message": "⚠ Browser memblokir putar otomatis di tab Titl. Buka tab itu dan klik putar di sana."
+  },
   "scoutNoSound": {
     "message": "⚠ Tidak ada suara dari tab Titl. Buka dan periksa tab itu."
   },

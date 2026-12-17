@@ -386,6 +386,9 @@
   "scoutNotPlaying": {
     "message": "⚠ YouTube 未在 Titl 标签页中播放。请打开它：可能需要登录或点击。"
   },
+  "scoutAutoplayBlocked": {
+    "message": "⚠ 浏览器阻止了 Titl 标签页中的自动播放。请打开它并在那里点击播放。"
+  },
   "scoutNoSound": {
     "message": "⚠ Titl 标签页没有声音。请打开它检查。"
   },

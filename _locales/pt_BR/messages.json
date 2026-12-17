@@ -386,6 +386,9 @@
   "scoutNotPlaying": {
     "message": "⚠ O YouTube não está tocando na aba do Titl. Abra-a: pode ser preciso fazer login ou clicar."
   },
+  "scoutAutoplayBlocked": {
+    "message": "⚠ O navegador bloqueou a reprodução automática na aba do Titl. Abra-a e clique em reproduzir lá."
+  },
   "scoutNoSound": {
     "message": "⚠ Nenhum som está vindo da aba do Titl. Abra-a e verifique."
   },

@@ -94,6 +94,7 @@ function fakeWorld({ took, origin, time, duration, rate, answer }) {
     took,
     answer,
     plays: true,
+    refuses: null,
     stallsAtEnd: false,
     lateAudio: false,
     late: [],
@@ -144,6 +145,8 @@ function fakeWorld({ took, origin, time, duration, rate, answer }) {
       world.startsAt = world.seekDelay > 0 ? world.elapsed + world.seekDelay : null;
     }
     const paused = msg.pause ? true : scout.paused && !(msg.play && world.plays);
+    if (msg.play && paused && world.refuses !== null) scout.playRefused = world.refuses;
+    if (!paused) scout.playRefused = null;
     if (paused !== scout.paused) world.flips.push({ at: world.elapsed, paused });
     scout.paused = paused;
   };
@@ -265,7 +268,7 @@ async function openPage(world, { pageOptions, translate }) {
   await flush();
 }
 
-export async function openLookahead(LookaheadSession, { took = 1, origin = ORIGIN.PAUSED, time = 0, duration = 3600, rate = 1, answer = speech, pageOptions = {}, translate, language = 'en', pageReports = false } = {}) {
+export async function openLookahead(LookaheadSession, { took = 1, origin = ORIGIN.PAUSED, time = 0, duration = 3600, rate = 1, answer = speech, pageOptions = {}, translate, language = 'en', pageReports = false, quality } = {}) {
   const world = fakeWorld({ took, origin, time, duration, rate, answer });
   world.pageReports = pageReports;
   world.origin = origin;
@@ -274,6 +277,7 @@ export async function openLookahead(LookaheadSession, { took = 1, origin = ORIGI
   world.session = new LookaheadSession(MAIN_TAB, { ...DEFAULTS, language, minLeadSec: pageOptions.minLeadSec ?? DEFAULTS.minLeadSec }, {
     onError: (source, error) => world.errors.push([source, error?.message ?? error]),
     onLanguage: (detected) => world.languages.push(detected),
+    ...(quality ? { quality } : {}),
   });
   if (origin === ORIGIN.PAGE) await openPage(world, { pageOptions, translate });
   const { setTimeout: realSetTimeout } = globalThis;

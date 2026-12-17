@@ -7,7 +7,9 @@ import { pushError } from './errors.js';
 import { uiLocale } from './i18n.js';
 import { RATING_KEY, countSession, sessionCounts } from './rating.js';
 import { HELPER } from './helper.js';
-import { ERROR_CODE, SOURCE, backendFrom, browserVersion, changes, diagnosticParams, errorCode, exitCode, helperBackend, helperStatusCode, isStartSource, loadDiagnostics, recordDiagnostics, seedDiagnostics } from './diagnostics.js';
+import { ERROR_CODE, SOURCE, backendFrom, browserVersion, changes, diagnosticParams, errorCode, exitCode, helperBackend, helperStatusCode, isStartSource, isTranslationSource, loadDiagnostics, recordDiagnostics, seedDiagnostics } from './diagnostics.js';
+import { FlushTimer, QualityCounter } from './quality.js';
+import { PLATFORM_HINTS, answeredHardware, browserHardware, helperHardware, modelName } from './hardware.js';
 
 const OFFSCREEN_URL = 'src/offscreen.html';
 
@@ -36,6 +38,20 @@ function note(change) {
   return recordDiagnostics(change, { seed: seedNow, onChange: setUninstallPage });
 }
 
+const quality = new QualityCounter();
+const flusher = new FlushTimer(flushQuality, { delay: () => quality.flushDelay() });
+
+function flushQuality() {
+  const delta = quality.take();
+  if (quality.running) flusher.poke();
+  return delta ? note(changes.quality(delta)) : Promise.resolve();
+}
+
+function endQuality() {
+  quality.stop();
+  return flusher.now();
+}
+
 function noteError(source, error, message) {
   const code = errorCode(source, message);
   if (error?.helperReplied) note(changes.helperReplied);
@@ -46,6 +62,10 @@ function recordError(source, error) {
   const message = error?.message ?? error;
   if (!message) return errorWrites;
   noteError(source, error, message);
+  if (isTranslationSource(source)) {
+    quality.translationFailed();
+    flusher.poke();
+  }
   errorWrites = errorWrites
     .then(async () => {
       const { errors } = await chrome.storage.session.get('errors');
@@ -104,6 +124,7 @@ function start(tabId, startedAt) {
 }
 
 async function abandonStart(tabId) {
+  endQuality();
   await setState({ tabId, scoutTabId: lookahead?.scoutTabId ?? null });
   await stop(false);
 }
@@ -136,6 +157,8 @@ let subtitlesCounted = false;
 let subtitleCount = Promise.resolve();
 
 function noteTiming(timing) {
+  quality.timing(timing);
+  flusher.poke();
   timingSamples += 1;
   if (timingSamples === ESTIMATE_AT_SAMPLE) note(changes.backend(backendFrom(timing), false));
 }
@@ -159,8 +182,29 @@ function noteSubtitles() {
 }
 
 async function noteHelperBackend() {
-  const backend = helperBackend(await helperInfo());
+  const info = await helperInfo();
+  const backend = helperBackend(info);
   if (backend) await note(changes.backend(backend, true));
+  await noteHelperHardware(info);
+}
+
+async function readBrowserHardware() {
+  const nav = self.navigator;
+  const { arch } = await chrome.runtime.getPlatformInfo();
+  const agent = nav?.userAgentData;
+  const high = typeof agent?.getHighEntropyValues === 'function' ? await agent.getHighEntropyValues([...PLATFORM_HINTS]).catch(() => null) : null;
+  return browserHardware({ arch, threads: nav?.hardwareConcurrency, deviceMemory: nav?.deviceMemory, platformVersion: high?.platformVersion });
+}
+
+async function noteBrowserHardware() {
+  return note(changes.browserHardware(await readBrowserHardware()));
+}
+
+async function noteHelperHardware(info) {
+  const fields = helperHardware(info);
+  if (!answeredHardware(fields)) return;
+  const fallback = await readBrowserHardware().catch(() => ({}));
+  await note(changes.helperHardware(fields, fallback));
 }
 
 async function startOn(tabId, config, startedAt = Date.now(), fresh = false) {
@@ -192,6 +236,7 @@ async function startOn(tabId, config, startedAt = Date.now(), fresh = false) {
   });
   if (mode === MODE.LOOKAHEAD) {
     lookahead = new LookaheadSession(tabId, config, {
+      quality,
       onLanguage: announceLanguage,
       onTiming: (timing) => {
         noteTiming(timing);
@@ -219,6 +264,10 @@ async function startOn(tabId, config, startedAt = Date.now(), fresh = false) {
     error: null,
   });
   note(changes.running(mode));
+  note(changes.model(viaHelper ? modelName(serverModel) : null));
+  noteBrowserHardware().catch(() => {});
+  quality.run(startedAt);
+  flusher.poke();
 }
 
 async function recordSession(durationMs) {
@@ -258,6 +307,7 @@ async function stopSession(record) {
   }
   await setState({ tabId: null, scoutTabId: null, mode: null, language: null, status: 'idle', startedAt: null, lag: 0, delayed: false, error: null });
   await sendToTab(tabId, { type: 'overlay-stop' });
+  if (record) await endQuality();
   if (counts) await recordSession(durationMs);
 }
 
@@ -265,6 +315,7 @@ let stopRequests = 0;
 
 function requestStop() {
   stopRequests += 1;
+  quality.userStopped();
   return stop();
 }
 
@@ -274,8 +325,16 @@ async function restart() {
   if (status !== 'running' || tabId == null) return { restarted: false };
   const stopsBefore = stopRequests;
   await stop(false);
-  if (stopRequests !== stopsBefore) return { restarted: false };
-  await start(tabId, startedAt);
+  if (stopRequests !== stopsBefore) {
+    await endQuality();
+    return { restarted: false };
+  }
+  try {
+    await start(tabId, startedAt);
+  } catch (err) {
+    await endQuality();
+    throw err;
+  }
   return { restarted: true };
 }
 
@@ -347,7 +406,7 @@ async function handle(msg, sender) {
     case 'helper-status': {
       if (msg.state !== HELPER.CONNECTED) return note(changes.helperFailed(helperStatusCode(msg.state, msg.error)));
       const backend = helperBackend(msg);
-      return Promise.all([note(changes.helperReplied), backend && note(changes.backend(backend, false))]);
+      return Promise.all([note(changes.helperReplied), backend && note(changes.backend(backend, false)), noteHelperHardware(msg.info)]);
     }
     case 'report-error':
       recordError(msg.source, msg.message);

@@ -4,8 +4,9 @@ import { Pace, SAMPLE_RATE, transcribe } from './whisper.js';
 import { Transcript, applyScript, cleanText, splitCue, translationSource } from './text.js';
 import { LanguageLock } from './detect.js';
 import { SERBIAN, scriptFor } from './settings.js';
-import { ERROR_CODE, SOURCE } from './diagnostics.js';
+import { ERROR_CODE, SOURCE, WATCH_CODES } from './diagnostics.js';
 import { EVENT, EVENT_SRC, Episode, EventLog } from './events.js';
+import { QualityCounter } from './quality.js';
 
 const TAIL_SEC = 1;
 const RESUME_LEAD_MARGIN_SEC = 10;
@@ -27,13 +28,7 @@ export const SEEK_REACHED_SEC = 2;
 export const SEEK_STORM_LIMIT = 5;
 export const SEEK_STORM_MS = 60000;
 export const MISMATCH_REPORTS = 2;
-export const WATCH_CODES = Object.freeze([
-  ERROR_CODE.WATCH_STUCK_WAIT,
-  ERROR_CODE.WATCH_SCOUT_STALLED_END,
-  ERROR_CODE.WATCH_SEEK_IGNORED,
-  ERROR_CODE.WATCH_SEEK_STORM,
-  ERROR_CODE.WATCH_COVERAGE_MISMATCH,
-]);
+export { WATCH_CODES };
 
 export const NEXT_CUES_MARGIN_SEC = 1;
 export const REQUESTS_AHEAD = 2;
@@ -62,7 +57,22 @@ export const NOTICE = Object.freeze({
   SCOUT_PAUSED: 'scoutNotPlaying',
   SCOUT_NO_AUDIO: 'scoutNoSound',
   NO_SPEECH: 'noSpeechYet',
+  SCOUT_AUTOPLAY_BLOCKED: 'scoutAutoplayBlocked',
 });
+
+export const PLAY_REFUSED = Object.freeze({
+  NOT_ALLOWED: 'NotAllowedError',
+  NOT_SUPPORTED: 'NotSupportedError',
+  ABORT: 'AbortError',
+  OTHER: 'other',
+});
+
+const PLAY_REFUSED_CODES = new Set(Object.values(PLAY_REFUSED));
+
+export function playRefusedCode(code) {
+  if (code == null) return null;
+  return PLAY_REFUSED_CODES.has(code) ? code : PLAY_REFUSED.OTHER;
+}
 
 const WATCH_LOG_ONLY = new Set([ERROR_CODE.WATCH_SCOUT_STALLED_END]);
 const WHISPER_ACTIVITY = new Set([EVENT.REQUEST, EVENT.ANSWER, EVENT.FAIL]);
@@ -347,8 +357,11 @@ function decodeInt16Base64(data) {
 }
 
 export class LookaheadSession {
-  constructor(mainTabId, config, { onLanguage = () => {}, onTiming = () => {}, onError = () => {}, onCues = () => {} } = {}) {
+  playRefused = null;
+
+  constructor(mainTabId, config, { onLanguage = () => {}, onTiming = () => {}, onError = () => {}, onCues = () => {}, quality = new QualityCounter() } = {}) {
     this.mainTabId = mainTabId;
+    this.quality = quality;
     this.config = config;
     this.scoutTabId = null;
     this.videoId = null;
@@ -647,6 +660,7 @@ export class LookaheadSession {
     const captureError = state.capture?.error ?? null;
     if (captureError && captureError !== this.captureError) this.onError(SOURCE.SCOUT_CAPTURE, captureError);
     this.captureError = captureError;
+    this.notePlayRefused(playRefusedCode(state.playRefused));
     const ad = state.ad && state.videoId === this.videoId;
     const skippable = ad && state.skippable;
     const now = Date.now();
@@ -680,6 +694,12 @@ export class LookaheadSession {
     this.watchScout(state, now);
   }
 
+  notePlayRefused(code) {
+    if (code === this.playRefused) return;
+    this.playRefused = code;
+    if (code !== null) this.logEvent(EVENT.PLAY_REFUSED, { code }, EVENT_SRC.SCOUT);
+  }
+
   onMainState(state) {
     const now = Date.now();
     if (!this.stopped) this.log.addPage(state.events, state.sentAt, now);
@@ -687,6 +707,7 @@ export class LookaheadSession {
     const jumped = this.main !== null && this.jumped(this.main, state, now - this.mainAt);
     if (jumped) this.restartAudioWait();
     if (jumped && !this.main.ad && !state.ad) this.forgetFailure();
+    if (!this.stopped) this.countPlay(state, now);
     this.main = state;
     this.mainAt = now;
     if (state.wait) this.pageWait = { ...state.wait, at: now };
@@ -699,6 +720,12 @@ export class LookaheadSession {
     this.steer();
     this.watchAudio();
     this.watchPage(state, now);
+  }
+
+  countPlay(state, now) {
+    const sameVideo = !state.videoId || state.videoId === this.videoId;
+    const playing = sameVideo && !state.paused && !state.seeking && !state.ad;
+    this.quality.page(state, now, playing, playing && this.coverage.endAt(state.time) !== null);
   }
 
   logScout(before, after, elapsedMs) {
@@ -716,6 +743,7 @@ export class LookaheadSession {
 
   watch(code, on, now) {
     if (!this.watches.get(code).update(on, now) || this.stopped) return;
+    this.quality.watch(code);
     this.logEvent(EVENT.WATCH, { code });
     if (!WATCH_LOG_ONLY.has(code)) this.onError(SOURCE.LOOKAHEAD, code);
   }
@@ -907,6 +935,7 @@ export class LookaheadSession {
   currentNotice() {
     const { main } = this;
     if (main?.ad || (main?.videoId && main.videoId !== this.videoId)) return null;
+    if (this.stall === ERROR_CODE.SCOUT_PAUSED && this.playRefused === PLAY_REFUSED.NOT_ALLOWED) return NOTICE.SCOUT_AUTOPLAY_BLOCKED;
     return STALL_NOTICES[this.stall] ?? (this.noSpeech ? NOTICE.NO_SPEECH : null);
   }
 
@@ -1036,6 +1065,7 @@ export class LookaheadSession {
       scoutTabId: this.scoutTabId,
       main: main && { time: main.time, paused: main.paused, ad: main.ad },
       scout: scout && { videoId: scout.videoId, time: scout.time, paused: scout.paused, ad: scout.ad, capture: scout.capture },
+      playRefused: this.playRefused,
       ad: { playing: this.scoutAd, skippable: this.scoutSkippable, shown: this.scoutShown, noAdStates: this.noAdStates },
       coveredTo: main ? (coverage.endAt(main.time) ?? null) : null,
       transcriber: { ...transcriber.stats, buffered: transcriber.buffered() },

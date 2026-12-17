@@ -386,6 +386,9 @@
   "scoutNotPlaying": {
     "message": "⚠ YouTube n'est pas en lecture dans l'onglet Titl. Ouvrez-le : il faut peut-être se connecter ou cliquer."
   },
+  "scoutAutoplayBlocked": {
+    "message": "⚠ Le navigateur a bloqué la lecture automatique dans l'onglet Titl. Ouvrez-le et cliquez sur lecture."
+  },
   "scoutNoSound": {
     "message": "⚠ Aucun son ne provient de l'onglet Titl. Ouvrez-le pour vérifier."
   },

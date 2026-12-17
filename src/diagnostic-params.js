@@ -1,1 +1,1 @@
-export const DIAGNOSTIC_PARAMS = ['since', 'helper', 'starts', 'shown', 'start', 'error', 'translation', 'exit', 'backend', 'mode', 'browser'];
+export const DIAGNOSTIC_PARAMS = ['since', 'helper', 'starts', 'shown', 'start', 'error', 'translation', 'exit', 'backend', 'mode', 'browser', 'watch', 'waits', 'gaveup', 'cover', 'speed', 'watched', 'last', 'trfail', 'cpu', 'ram', 'gpu', 'gpuv', 'vram', 'model', 'osv'];
