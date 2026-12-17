@@ -1,4 +1,8 @@
+import { JOIN_TOLERANCE_SEC } from './coverage.js';
 import { CROATIAN, MODE, SERBIAN } from './settings.js';
+
+const HAVE_FUTURE_DATA = 3;
+const MS_PER_SEC = 1000;
 
 export function formatDebugInfo(sections) {
   return sections
@@ -71,6 +75,83 @@ function scoutAdsSeen(info) {
   return `${info.ads}, ${((info.adMs ?? 0) / 1000).toFixed(1)} s in all, Titl tab opened ${info.scoutOpens ?? 0} times`;
 }
 
+function seconds(ms) {
+  return `${(ms / MS_PER_SEC).toFixed(1)} s`;
+}
+
+function pageAgo(page, agoMs, now) {
+  return agoMs == null ? null : `${seconds(agoMs + now - page.at)} ago`;
+}
+
+function readyText(page) {
+  if (page.ready) {
+    const reasons = {
+      end: 'at the end of the video',
+      lastPart: 'covered to the last part',
+      lead: `covered at least ${page.minLeadSec} s ahead`,
+    };
+    return `ready: ${reasons[page.readyBy] ?? page.readyBy}`;
+  }
+  return `ready: no, needs ${page.minLeadSec} s ahead or cover to the last part`;
+}
+
+function pageWait(page, now) {
+  if (!page) return 'not reported (old page script?)';
+  let state = 'not waiting';
+  if (page.waiting) state = page.ranOut ? 'waiting, ran out' : 'waiting for subtitles';
+  return `${state}, ${readyText(page)} (reported ${seconds(now - page.at)} ago)`;
+}
+
+function pageCoveredTo(page, info) {
+  if (!page) return null;
+  const parts = [page.coveredTo == null ? 'none' : `${clock(page.coveredTo)} (${(page.coveredTo - page.time).toFixed(1)} s ahead)`];
+  if (page.translationPending && page.transcribedAhead >= 0) parts.push(`transcribed ${page.transcribedAhead.toFixed(1)} s ahead`);
+  parts.push(page.range ? `range ${clock(page.range[0])} to ${clock(page.range[1])}` : 'no range at this time');
+  parts.push(`${page.ranges} ranges`);
+  parts.push(`video ends at ${clock(page.duration)}`);
+  const session = info.coveredTo ?? null;
+  const mine = page.coveredTo ?? null;
+  const differs = (session === null) !== (mine === null) || (session !== null && Math.abs(session - mine) > JOIN_TOLERANCE_SEC);
+  if (differs) parts.push(`differs from the session (${session === null ? 'none' : clock(session)})`);
+  return parts.join(', ');
+}
+
+function pageHold(page) {
+  if (!page || (page.holdLeftMs === 0 && !(page.holdMs > 0))) return null;
+  const last = page.holdMs == null ? 'none' : seconds(page.holdMs);
+  return `${seconds(page.holdLeftMs)} left when reported, last asked ${last}`;
+}
+
+function pageCues(page, now) {
+  if (!page) return null;
+  return `${page.cuesMessages} messages, last ${pageAgo(page, page.lastCuesAgoMs, now) ?? 'never'}`;
+}
+
+function pageNotes(page, now) {
+  if (!page) return null;
+  const notes = [
+    page.skipTranslationWait ? 'translation wait skipped' : null,
+    page.translationPending ? 'translation pending' : null,
+    page.playOnFrom != null ? `playing on from ${clock(page.playOnFrom)}` : null,
+    page.errorShown ? 'error shown' : null,
+    page.stallShown ? 'stall notice shown' : null,
+    page.failedAgoMs != null ? `failure ${pageAgo(page, page.failedAgoMs, now)}` : null,
+    page.pressedAgoMs != null ? `last press ${pageAgo(page, page.pressedAgoMs, now)}` : null,
+    page.resumingByUs ? 'resuming' : null,
+    page.checkOnPlay ? 'checks on play' : null,
+    page.seeking ? 'seeking' : null,
+    page.readyState < HAVE_FUTURE_DATA ? `video not loaded (readyState ${page.readyState})` : null,
+    page.hidden ? 'tab hidden' : null,
+  ];
+  return notes.filter((note) => note !== null).join(', ');
+}
+
+function sentToPage(sent, now) {
+  if (!sent) return null;
+  const covered = sent.coveredTo == null ? 'none' : clock(sent.coveredTo);
+  return `covered to ${covered} at ${clock(sent.mainTime)}, hold ${seconds(sent.holdMs)}, ${ago(sent.at, now)}`;
+}
+
 export function describeLookahead(state, info, now = Date.now()) {
   if (state?.mode !== MODE.LOOKAHEAD || state.status !== 'running') return [];
   if (!info) return [['problem', 'the background worker has no lookahead session; stop and start subtitles again']];
@@ -92,6 +173,12 @@ export function describeLookahead(state, info, now = Date.now()) {
     ['whisper requests', `${t.requests ?? 0} sent, ${t.failures ?? 0} failed, ${t.silent ?? 0} silent windows skipped`],
     ['last request error', t.lastError ? `${t.lastError} (${ago(t.lastErrorAt, now)})` : null],
     ['subtitles ready ahead', lead != null ? `${lead.toFixed(1)} s` : 'none'],
+    ['subtitles last sent to page', sentToPage(info.sentToPage, now)],
+    ['page wait', pageWait(info.page, now)],
+    ['page covered to', pageCoveredTo(info.page, info)],
+    ['page hold', pageHold(info.page)],
+    ['page cues', pageCues(info.page, now)],
+    ['page notes', pageNotes(info.page, now)],
     ['subtitle lines', info.cues],
     ['scout seeks', info.seeks],
   ];
