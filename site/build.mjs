@@ -271,7 +271,7 @@ export function renderLlms(text, posts = loadPosts()) {
 
 export function lastModified(paths) {
   try {
-    const date = execFileSync('git', ['log', '-1', '--format=%cs', '--', ...paths], { cwd: root, encoding: 'utf8' }).trim();
+    const date = execFileSync('git', ['log', '-1', '--date=format-local:%Y-%m-%d', '--format=%cd', '--', ...paths], { cwd: root, encoding: 'utf8', env: { ...process.env, TZ: 'UTC' } }).trim();
     if (/^\d{4}-\d{2}-\d{2}$/.test(date)) return date;
   } catch {}
   return new Date().toISOString().slice(0, 10);
