@@ -168,6 +168,7 @@ export function describeLookahead(state, info, now = Date.now()) {
     ['scout reports', `${info.scoutStates}, last ${ago(info.scoutAt, now)}`],
     ['scout capture', capture ? `track ${capture.track ?? 'none'}, ${capture.reads} frames read, ${capture.blocks} blocks, ${capture.sent} sent, ${capture.recaptures ?? 0} re-captures` : 'not reported (old scout script?)'],
     ['scout capture error', capture?.error],
+    ['scout play refused', info.playRefused ?? 'none'],
     ['audio received', `${info.audioBlocks} blocks, ${info.audioSec.toFixed(1)} s, last ${ago(info.audioAt, now)}`],
     ['audio for another video', info.otherVideoAudio || null],
     ['audio waiting for a window', `${(t.buffered ?? 0).toFixed(1)} s`],
@@ -290,6 +291,7 @@ const EVENT_TEXT = Object.freeze({
   [EVENT.SCOUT_AD]: timeEvent,
   [EVENT.SCOUT_AD_END]: timeEvent,
   [EVENT.SCOUT_VIDEO]: (e) => (e.other ? 'other video' : 'this video'),
+  [EVENT.PLAY_REFUSED]: (e) => e.code,
 });
 
 export function describeEvent(e) {

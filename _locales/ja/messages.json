@@ -386,6 +386,9 @@
   "scoutNotPlaying": {
     "message": "⚠ Titl タブで YouTube が再生されていません。タブを開いてください。ログインまたはクリックが必要な場合があります。"
   },
+  "scoutAutoplayBlocked": {
+    "message": "⚠ ブラウザが Titl タブでの自動再生をブロックしました。タブを開いて、そこで再生をクリックしてください。"
+  },
   "scoutNoSound": {
     "message": "⚠ Titl タブから音声が届いていません。タブを開いて確認してください。"
   },

@@ -94,6 +94,7 @@ function fakeWorld({ took, origin, time, duration, rate, answer }) {
     took,
     answer,
     plays: true,
+    refuses: null,
     stallsAtEnd: false,
     lateAudio: false,
     late: [],
@@ -144,6 +145,8 @@ function fakeWorld({ took, origin, time, duration, rate, answer }) {
       world.startsAt = world.seekDelay > 0 ? world.elapsed + world.seekDelay : null;
     }
     const paused = msg.pause ? true : scout.paused && !(msg.play && world.plays);
+    if (msg.play && paused && world.refuses !== null) scout.playRefused = world.refuses;
+    if (!paused) scout.playRefused = null;
     if (paused !== scout.paused) world.flips.push({ at: world.elapsed, paused });
     scout.paused = paused;
   };

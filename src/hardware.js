@@ -8,6 +8,7 @@ export const PLATFORM_HINTS = Object.freeze(['platformVersion']);
 export const HELPER_HARDWARE_KEYS = Object.freeze(['ram_gb', 'cpu_arch', 'cpus', 'gpu_backend', 'gpu_vendor', 'vram_gb', 'vram_shared', 'arch', 'threads', 'backend']);
 
 const THREADS_MAX = 4096;
+const CPU_THREADS_SEPARATOR = '.';
 const RAM_GB_MAX = 65_536;
 const VRAM_GB_MAX = 65_536;
 const CPU_BACKEND = 'CPU';
@@ -50,7 +51,12 @@ export function cpuParam(arch, threads) {
   const code = archCode(arch);
   if (code === null) return null;
   const count = wholeIn(threads, THREADS_MAX);
-  return count === null ? code : `${code}.${count}`;
+  return count === null ? code : `${code}${CPU_THREADS_SEPARATOR}${count}`;
+}
+
+export function cpuWithThreads(cpu, ...known) {
+  if (typeof cpu !== 'string' || cpu.includes(CPU_THREADS_SEPARATOR)) return cpu;
+  return known.find((other) => typeof other === 'string' && other.startsWith(`${cpu}${CPU_THREADS_SEPARATOR}`)) ?? cpu;
 }
 
 function loggedThreads(threads) {

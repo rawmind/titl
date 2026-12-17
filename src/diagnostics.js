@@ -2,7 +2,7 @@ import { HELPER_MISSING, HELPER_STOPPED_PREFIX, START_FAILURES } from './server.
 import { HELPER } from './helper.js';
 import { CPU_MIN_RATIO, GPU_MAX_RATIO, browserFromBrands, browserName } from './debug.js';
 import { DIAGNOSTIC_PARAMS } from './diagnostic-params.js';
-import { GPU_BACKEND, HELPER_FIELDS, browserMemory } from './hardware.js';
+import { GPU_BACKEND, HELPER_FIELDS, browserMemory, cpuWithThreads } from './hardware.js';
 import { GAVE_UP_KEYS, MINUTE_MS, PERCENT, WAIT_KEYS, addCounts, capped, count, speedParam } from './quality.js';
 
 export { DIAGNOSTIC_PARAMS };
@@ -261,7 +261,8 @@ export const changes = Object.freeze({
   }),
   helperHardware: (fields, fallback = {}) => (d) => {
     const kept = { ram: browserMemory(d.ram) };
-    return Object.fromEntries(HELPER_FIELDS.map((key) => [key, fields[key] ?? fallback[key] ?? kept[key] ?? CLEARED]));
+    const answer = { ...fields, cpu: cpuWithThreads(fields.cpu, fallback.cpu, d.cpu) };
+    return Object.fromEntries(HELPER_FIELDS.map((key) => [key, answer[key] ?? fallback[key] ?? kept[key] ?? CLEARED]));
   },
   model: (name) => () => ({ model: name ?? CLEARED }),
   browserHardware: ({ osv, ...fallback }) => (d) => ({

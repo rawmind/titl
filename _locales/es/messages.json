@@ -386,6 +386,9 @@
   "scoutNotPlaying": {
     "message": "⚠ YouTube no se está reproduciendo en la pestaña de Titl. Ábrela: puede que haya que iniciar sesión o hacer clic."
   },
+  "scoutAutoplayBlocked": {
+    "message": "⚠ El navegador bloqueó la reproducción automática en la pestaña de Titl. Ábrela y haz clic en reproducir allí."
+  },
   "scoutNoSound": {
     "message": "⚠ No llega sonido de la pestaña de Titl. Ábrela y compruébala."
   },

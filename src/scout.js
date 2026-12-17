@@ -7,6 +7,8 @@
   const STATE_MS = 500;
   const STALL_MS = 2000;
   const HAVE_FUTURE_DATA = 3;
+  const PLAY_REFUSAL_NAMES = new Set(['NotAllowedError', 'NotSupportedError', 'AbortError']);
+  const PLAY_REFUSAL_OTHER = 'other';
 
   let video = null;
   let stream = null;
@@ -21,6 +23,7 @@
   let sendChain = Promise.resolve();
   let stateTimer = null;
   let orphaned = false;
+  let playRefused = null;
   const capture = { reads: 0, blocks: 0, sent: 0, recaptures: 0, error: null, track: null };
 
   const sleep = (ms) =>
@@ -69,6 +72,7 @@
       ad: isAd(),
       skippable: isAd() && skipButton(),
       capture,
+      playRefused,
     });
   }
 
@@ -82,6 +86,9 @@
       if (video === v) recapture();
     };
     for (const ev of ['loadedmetadata', 'emptied']) v.addEventListener(ev, onSwap);
+    v.addEventListener('playing', () => {
+      playRefused = null;
+    });
   }
 
   function closeReader() {
@@ -240,6 +247,19 @@
     }
   }
 
+  const refusalCode = (err) => (PLAY_REFUSAL_NAMES.has(err?.name) ? err.name : PLAY_REFUSAL_OTHER);
+
+  function play(v) {
+    v.play().then(
+      () => {
+        playRefused = null;
+      },
+      (err) => {
+        playRefused = refusalCode(err);
+      },
+    );
+  }
+
   const visible = (el) => el.checkVisibility?.() ?? el.offsetParent !== null;
   const skipButton = () => [...document.querySelectorAll(SKIP_BUTTONS)].some(visible);
 
@@ -251,7 +271,7 @@
       video.currentTime = msg.seek;
     }
     if (msg.pause) video.pause();
-    if (msg.play) video.play().catch(() => {});
+    if (msg.play) play(video);
   });
 
   stateTimer = setInterval(() => reportState(), STATE_MS);

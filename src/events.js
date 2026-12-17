@@ -40,6 +40,7 @@ export const EVENT = Object.freeze({
   SCOUT_AD: 'scout-ad',
   SCOUT_AD_END: 'scout-ad-end',
   SCOUT_VIDEO: 'scout-video',
+  PLAY_REFUSED: 'play-refused',
 });
 
 export const WAIT_END = Object.freeze({ LEAD: 'lead', LAST_PART: 'lastPart', AT_END: 'end', USER: 'user', FAILURE: 'failure', LOAD: 'load' });

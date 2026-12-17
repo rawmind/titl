@@ -57,7 +57,22 @@ export const NOTICE = Object.freeze({
   SCOUT_PAUSED: 'scoutNotPlaying',
   SCOUT_NO_AUDIO: 'scoutNoSound',
   NO_SPEECH: 'noSpeechYet',
+  SCOUT_AUTOPLAY_BLOCKED: 'scoutAutoplayBlocked',
 });
+
+export const PLAY_REFUSED = Object.freeze({
+  NOT_ALLOWED: 'NotAllowedError',
+  NOT_SUPPORTED: 'NotSupportedError',
+  ABORT: 'AbortError',
+  OTHER: 'other',
+});
+
+const PLAY_REFUSED_CODES = new Set(Object.values(PLAY_REFUSED));
+
+export function playRefusedCode(code) {
+  if (code == null) return null;
+  return PLAY_REFUSED_CODES.has(code) ? code : PLAY_REFUSED.OTHER;
+}
 
 const WATCH_LOG_ONLY = new Set([ERROR_CODE.WATCH_SCOUT_STALLED_END]);
 const WHISPER_ACTIVITY = new Set([EVENT.REQUEST, EVENT.ANSWER, EVENT.FAIL]);
@@ -342,6 +357,8 @@ function decodeInt16Base64(data) {
 }
 
 export class LookaheadSession {
+  playRefused = null;
+
   constructor(mainTabId, config, { onLanguage = () => {}, onTiming = () => {}, onError = () => {}, onCues = () => {}, quality = new QualityCounter() } = {}) {
     this.mainTabId = mainTabId;
     this.quality = quality;
@@ -643,6 +660,7 @@ export class LookaheadSession {
     const captureError = state.capture?.error ?? null;
     if (captureError && captureError !== this.captureError) this.onError(SOURCE.SCOUT_CAPTURE, captureError);
     this.captureError = captureError;
+    this.notePlayRefused(playRefusedCode(state.playRefused));
     const ad = state.ad && state.videoId === this.videoId;
     const skippable = ad && state.skippable;
     const now = Date.now();
@@ -674,6 +692,12 @@ export class LookaheadSession {
     this.steer();
     this.watchAudio();
     this.watchScout(state, now);
+  }
+
+  notePlayRefused(code) {
+    if (code === this.playRefused) return;
+    this.playRefused = code;
+    if (code !== null) this.logEvent(EVENT.PLAY_REFUSED, { code }, EVENT_SRC.SCOUT);
   }
 
   onMainState(state) {
@@ -911,6 +935,7 @@ export class LookaheadSession {
   currentNotice() {
     const { main } = this;
     if (main?.ad || (main?.videoId && main.videoId !== this.videoId)) return null;
+    if (this.stall === ERROR_CODE.SCOUT_PAUSED && this.playRefused === PLAY_REFUSED.NOT_ALLOWED) return NOTICE.SCOUT_AUTOPLAY_BLOCKED;
     return STALL_NOTICES[this.stall] ?? (this.noSpeech ? NOTICE.NO_SPEECH : null);
   }
 
@@ -1040,6 +1065,7 @@ export class LookaheadSession {
       scoutTabId: this.scoutTabId,
       main: main && { time: main.time, paused: main.paused, ad: main.ad },
       scout: scout && { videoId: scout.videoId, time: scout.time, paused: scout.paused, ad: scout.ad, capture: scout.capture },
+      playRefused: this.playRefused,
       ad: { playing: this.scoutAd, skippable: this.scoutSkippable, shown: this.scoutShown, noAdStates: this.noAdStates },
       coveredTo: main ? (coverage.endAt(main.time) ?? null) : null,
       transcriber: { ...transcriber.stats, buffered: transcriber.buffered() },

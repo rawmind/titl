@@ -231,6 +231,16 @@ test('an older helper without memory keeps the browser\'s memory guess, and only
   assert.equal(step({ cpu: 'x64.8' }, changes.helperHardware(helperHardware({ status: 'info', backend: 'CPU' }), { cpu: 'x64.8' })).cpu, 'x64.8');
 });
 
+test('a helper that gives the architecture without threads keeps the browser\'s thread count for the same architecture', () => {
+  const oldHelper = { status: 'info', arch: 'aarch64', backend: 'GPU (MTL0)' };
+  assert.equal(helperHardware(oldHelper).cpu, 'arm64');
+  assert.equal(step({}, changes.helperHardware(helperHardware(oldHelper), { cpu: 'arm64.14' })).cpu, 'arm64.14');
+  assert.equal(step({ cpu: 'arm64.14' }, changes.helperHardware(helperHardware(oldHelper))).cpu, 'arm64.14');
+  assert.equal(step({}, changes.helperHardware(helperHardware(oldHelper), { cpu: 'x64.8' })).cpu, 'arm64');
+  assert.equal(step({}, changes.helperHardware(helperHardware({ ...oldHelper, threads: '4 / 10' }), { cpu: 'arm64.14' })).cpu, 'arm64.10');
+  assert.equal(step({ cpu: 'arm64.14' }, changes.helperHardware(helperHardware({ status: 'info', backend: 'CPU' }))).cpu, undefined);
+});
+
 test('a helper that cannot tell any hardware is not a hardware answer and leaves what is stored', () => {
   assert.equal(answeredHardware(helperHardware(null)), false);
   assert.equal(answeredHardware(helperHardware({ error: 'unknown command' })), false);
